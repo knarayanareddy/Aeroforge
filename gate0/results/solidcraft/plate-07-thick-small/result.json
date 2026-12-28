@@ -1,0 +1,42 @@
+{
+  "example": "plate-07-thick-small",
+  "engine": "solidcraft",
+  "version": "0.75.0",
+  "expected_volume_mm3": 97363.257,
+  "cad": {
+    "status": "passed",
+    "run_seconds": 0.659,
+    "exit_code": 0,
+    "step": "gate0/artifacts/solidcraft/plate-07-thick-small/part.step",
+    "step_bytes": 32514,
+    "step_sha256": "67c6136b72ef979a963f134a5f2041c9af382352e2287d738f32a7020cadfbbe",
+    "volume_mm3": 97363.257,
+    "volume_error_pct": 0.0,
+    "faces": 14,
+    "edges": 36,
+    "bbox_mm": null,
+    "default_mass_g": 125.59860132623554,
+    "note": "Default SolidCraft material was not set to steel; mass_g is not compared to steel. Volume and face counts are the CAD checks."
+  },
+  "drawing": {
+    "status": "passed",
+    "pdf": "gate0/artifacts/solidcraft/plate-07-thick-small/drawing.pdf",
+    "pdf_info": {
+      "pages": 1,
+      "text_chars": 396,
+      "searchable_text": true,
+      "bytes": 71248
+    },
+    "dxf": null,
+    "dxf_info": {
+      "not_kept": "DXF is about 1.2 MB per part; only plate-01-standard is kept in the repo. The runner writes every DXF under WORK."
+    },
+    "dimensions_added_from_model": 3,
+    "note": "Standard three-view + isometric drawing with model dimensions imported where supported. DXF is line geometry; dimensions are not DIMENSION entities (see dxf_info)."
+  },
+  "fea": {
+    "status": "not_supported",
+    "note": "solidcraft-cli 0.75.0 command registry has no structural FEA/stress solve command. FieldCraft is a separate application and was not part of this comparison."
+  },
+  "binary_sha256_note": "binary hash 5be996abbcf045e3bf942070857447320dcde81f9880d817359af54a037a72cb differs from archive hash 958562d0abc017656ba40feeff3d001ae7eaf769f72542215eda43d373886565"
+}

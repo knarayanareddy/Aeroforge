@@ -1,0 +1,86 @@
+[
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~5e753c58dd16",
+    "area_mm2": 170.0,
+    "at_mm": "-90.00, 0.00, 2.50",
+    "description": "plane, normal -X, 5th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~f14780bdc056",
+    "area_mm2": 23.56,
+    "at_mm": "-88.91, -18.91, 2.50",
+    "description": "cylinder, 11th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~a14459540c8a",
+    "area_mm2": 23.56,
+    "at_mm": "-88.91, 18.91, 2.50",
+    "description": "cylinder, 12th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~45d60eaae1e1",
+    "area_mm2": 7079.18,
+    "at_mm": "-0.00, 0.00, 0.00",
+    "description": "plane, normal -Z, largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~ca57d7090967",
+    "area_mm2": 7079.18,
+    "at_mm": "-0.00, 0.00, 5.00",
+    "description": "plane, normal +Z, 2nd largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~32c469cc66d3",
+    "area_mm2": 870.0,
+    "at_mm": "-0.00, -20.00, 2.50",
+    "description": "plane, normal -Y, 3rd largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~a021247ef3bb",
+    "area_mm2": 870.0,
+    "at_mm": "-0.00, 20.00, 2.50",
+    "description": "plane, normal +Y, 4th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~cd850b34abb2",
+    "area_mm2": 23.56,
+    "at_mm": "88.91, -18.91, 2.50",
+    "description": "cylinder, 13th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~8196357c963a",
+    "area_mm2": 23.56,
+    "at_mm": "88.91, 18.91, 2.50",
+    "description": "cylinder, 14th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~2845d7689e38",
+    "area_mm2": 170.0,
+    "at_mm": "90.00, 0.00, 2.50",
+    "description": "plane, normal +X, 6th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~7473710074d5",
+    "area_mm2": 94.25,
+    "at_mm": "-81.00, -11.00, 2.50",
+    "description": "cylinder, 7th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~88cbe8aed01f",
+    "area_mm2": 94.25,
+    "at_mm": "81.00, -11.00, 2.50",
+    "description": "cylinder, 8th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~7784af8d007c",
+    "area_mm2": 94.25,
+    "at_mm": "-81.00, 11.00, 2.50",
+    "description": "cylinder, 9th largest"
+  },
+  {
+    "ref": "mounting_plate/f:mounting_plate.cut1~1873beee733b",
+    "area_mm2": 94.25,
+    "at_mm": "81.00, 11.00, 2.50",
+    "description": "cylinder, 10th largest"
+  }
+]

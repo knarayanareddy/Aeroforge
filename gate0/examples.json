@@ -1,0 +1,31 @@
+{
+  "schema": "loop.gate0.examples.v1",
+  "description": "Ten representative mounting-plate configurations used to compare CAD engines for the loop repository. All dimensions are metres. Plates lie in the XY plane and are centred in X and Y for the Gate 0 builders (X in [-length_m/2, +length_m/2], Y in [-width_m/2, +width_m/2], Z in [0, thickness_m]). Each has one through hole near each corner and a fillet on each vertical corner.",
+  "material": {
+    "id": "steel_1018_nominal",
+    "name": "Steel 1018 (nominal test values, not design allowables)",
+    "elastic_modulus_pa": 205000000000.0,
+    "poisson_ratio": 0.29,
+    "yield_strength_pa": 370000000.0,
+    "density_kg_m3": 7850.0
+  },
+  "analysis": {
+    "load_case": "clamp_face_x_min_then_push_negative_z_at_far_end",
+    "fixed_face": "x = 0",
+    "force": {"vector_n": [0.0, 0.0, -500.0], "applied_at": "centre of the far short end (x = length_m)"},
+    "limits": {"max_deflection_m": 0.001, "min_safety_factor": 2.0},
+    "notes": "One simply supported cantilever test case for every plate. A 500 N tip load is a screening case, not a customer load."
+  },
+  "examples": [
+    {"id": "plate-01-standard", "label": "Standard equipment mounting plate", "length_m": 0.120, "width_m": 0.080, "thickness_m": 0.006, "corner_radius_m": 0.004, "hole_diameter_m": 0.008, "hole_inset_m": 0.012, "hole_count": 4},
+    {"id": "plate-02-thin", "label": "Thin cover mounting plate", "length_m": 0.100, "width_m": 0.060, "thickness_m": 0.003, "corner_radius_m": 0.003, "hole_diameter_m": 0.006, "hole_inset_m": 0.010, "hole_count": 4},
+    {"id": "plate-03-heavy", "label": "Heavy motor adapter plate", "length_m": 0.160, "width_m": 0.100, "thickness_m": 0.010, "corner_radius_m": 0.006, "hole_diameter_m": 0.010, "hole_inset_m": 0.015, "hole_count": 4},
+    {"id": "plate-04-compact", "label": "Compact sensor bracket plate", "length_m": 0.080, "width_m": 0.050, "thickness_m": 0.005, "corner_radius_m": 0.0025, "hole_diameter_m": 0.006, "hole_inset_m": 0.009, "hole_count": 4},
+    {"id": "plate-05-long", "label": "Long rail mounting plate", "length_m": 0.220, "width_m": 0.070, "thickness_m": 0.008, "corner_radius_m": 0.005, "hole_diameter_m": 0.009, "hole_inset_m": 0.012, "hole_count": 4},
+    {"id": "plate-06-wide", "label": "Wide enclosure base plate", "length_m": 0.140, "width_m": 0.120, "thickness_m": 0.006, "corner_radius_m": 0.008, "hole_diameter_m": 0.010, "hole_inset_m": 0.018, "hole_count": 4},
+    {"id": "plate-07-thick-small", "label": "Thick tooling fixture plate", "length_m": 0.090, "width_m": 0.070, "thickness_m": 0.016, "corner_radius_m": 0.004, "hole_diameter_m": 0.008, "hole_inset_m": 0.011, "hole_count": 4},
+    {"id": "plate-08-large", "label": "Large machine base plate", "length_m": 0.300, "width_m": 0.200, "thickness_m": 0.012, "corner_radius_m": 0.010, "hole_diameter_m": 0.012, "hole_inset_m": 0.024, "hole_count": 4},
+    {"id": "plate-09-narrow", "label": "Narrow actuator mounting strip", "length_m": 0.180, "width_m": 0.040, "thickness_m": 0.005, "corner_radius_m": 0.003, "hole_diameter_m": 0.006, "hole_inset_m": 0.009, "hole_count": 4},
+    {"id": "plate-10-custom", "label": "Custom pump foot plate", "length_m": 0.125, "width_m": 0.085, "thickness_m": 0.0075, "corner_radius_m": 0.005, "hole_diameter_m": 0.009, "hole_inset_m": 0.014, "hole_count": 4}
+  ]
+}

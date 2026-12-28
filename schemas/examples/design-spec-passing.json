@@ -1,0 +1,14 @@
+{
+  "schema": "loop.design-spec.v1",
+  "family": "mounting_plate",
+  "material_id": "steel_1018_nominal",
+  "parameters": {
+    "length_m": 0.12,
+    "width_m": 0.08,
+    "thickness_m": 0.008,
+    "corner_radius_m": 0.004,
+    "hole_diameter_m": 0.008,
+    "hole_inset_m": 0.012,
+    "hole_count": 4
+  }
+}

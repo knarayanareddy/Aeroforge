@@ -1,0 +1,237 @@
+{
+ "ok": false,
+ "path": "/workspace/chats/6d9ee179e346a5eed704484f/gate0/artifacts/text_to_cad/plate-09-narrow/model.step",
+ "findings": [
+  {
+   "severity": "error",
+   "code": "yields",
+   "message": "The model yields: peak stress 1171 MPa is above the 370 MPa yield strength of steel_1018_nominal",
+   "location": "mounting_plate/f:mounting_plate.cut1~ca57d7090967",
+   "hint": "safety factor 0.3",
+   "items": [],
+   "rule": null,
+   "value": null,
+   "limit": null,
+   "unit": null,
+   "op": null,
+   "source": null,
+   "refs": []
+  },
+  {
+   "severity": "error",
+   "code": "displacement_over_limit",
+   "message": "'tip deflection' moves 11.8 mm, more than the 1 mm allowed",
+   "location": "mounting_plate/f:mounting_plate.extrude1~2845d7689e38",
+   "hint": "largest displacement 11.85 mm, 11.85\u00d7 the 1 mm limit",
+   "items": [],
+   "rule": null,
+   "value": null,
+   "limit": null,
+   "unit": null,
+   "op": null,
+   "source": null,
+   "refs": []
+  },
+  {
+   "severity": "warning",
+   "code": "large_displacement",
+   "message": "It moves 11.8 mm, about 6% of its size: check the fit if it mates with another part",
+   "location": "(90, 0.63, 0)",
+   "hint": "maximum displacement 11.85 mm, bounding-box diagonal 184.5 mm",
+   "items": [],
+   "rule": null,
+   "value": null,
+   "limit": null,
+   "unit": null,
+   "op": null,
+   "source": null,
+   "refs": []
+  },
+  {
+   "severity": "warning",
+   "code": "solver_note",
+   "message": "no pictures were drawn (no X display for OpenGL: OCP's Linux build draws through GLX on an X server, and neither the request (DISPLAY) nor the engine has one: install Xvfb and Mesa's OpenGL (Debian, Ubuntu: sudo apt-get install xvfb libgl1 libgl1-mesa-dri; Fedora: sudo dnf install xorg-x11-server-Xvfb mesa-libGL mesa-dri-drivers), and the engine starts Xvfb itself (run cad stop, then try again); or set DISPLAY); result.glb and the numbers are written",
+   "location": null,
+   "hint": null,
+   "items": [],
+   "rule": null,
+   "value": null,
+   "limit": null,
+   "unit": null,
+   "op": null,
+   "source": null,
+   "refs": []
+  }
+ ],
+ "summary": "solved mounting_plate of model.step: peak 1171.3896 MPa, safety factor 0.315",
+ "measurements": {
+  "max_von_mises_MPa": 1171.3896,
+  "max_von_mises_gauss_MPa": 1060.4806,
+  "max_von_mises_at_mm": [
+   -81.475,
+   8.038,
+   5.0
+  ],
+  "yield_MPa": 370.0,
+  "max_displacement_mm": 11.84802,
+  "max_displacement_at_mm": [
+   90.0,
+   0.63,
+   0.0
+  ],
+  "applied_force_N": [
+   0.0,
+   0.0,
+   -500.0
+  ],
+  "reaction_force_N": [
+   -0.0,
+   -0.0,
+   500.0002
+  ],
+  "deformation_scale": 1.0,
+  "safety_factor": 0.315,
+  "checks": [
+   {
+    "kind": "displacement",
+    "label": "tip deflection",
+    "value": 11.84802,
+    "limit": 1.0,
+    "unit": "mm",
+    "ratio": 11.84802,
+    "close_at": 0.9,
+    "status": "fails",
+    "where": {
+     "ref": "mounting_plate/f:mounting_plate.extrude1~2845d7689e38",
+     "at": [
+      90.0,
+      0.63,
+      0.0
+     ]
+    },
+    "faces": [
+     "mounting_plate/f:mounting_plate.extrude1~2845d7689e38"
+    ]
+   }
+  ],
+  "mesh": {
+   "elements": 18275,
+   "straightened": 0,
+   "nodes": 32893,
+   "dofs": 98679,
+   "size_mm": 2.3199,
+   "order": 2,
+   "mesher": "netgen",
+   "solver": "calculix 2.23 (C3D10)"
+  },
+  "timings": {
+   "mesh_s": 2.354,
+   "solve_s": 9.466,
+   "stress_s": 0.033
+  },
+  "study": {
+   "fixtures": [
+    {
+     "faces": [
+      "mounting_plate/f:mounting_plate.extrude1~5e753c58dd16"
+     ],
+     "type": "fixed"
+    }
+   ],
+   "loads": [
+    {
+     "faces": [
+      "mounting_plate/f:mounting_plate.extrude1~2845d7689e38"
+     ],
+     "type": "force",
+     "vector_N": [
+      0.0,
+      0.0,
+      -500.0
+     ]
+    }
+   ],
+   "material": {
+    "name": "steel_1018_nominal",
+    "E_MPa": 205000.0,
+    "nu": 0.29,
+    "yield_MPa": 370.0,
+    "density_t_per_mm3": 7.85e-09
+   },
+   "margin": 2.0,
+   "checks": [
+    {
+     "kind": "displacement",
+     "limit_mm": 1.0,
+     "faces": [
+      "mounting_plate/f:mounting_plate.extrude1~2845d7689e38"
+     ],
+     "label": "tip deflection"
+    }
+   ]
+  },
+  "material": {
+   "name": "steel_1018_nominal",
+   "E_MPa": 205000.0,
+   "nu": 0.29,
+   "yield_MPa": 370.0,
+   "density_t_per_mm3": 7.85e-09,
+   "source": "study"
+  },
+  "fixtures": [
+   {
+    "faces": [
+     "mounting_plate/f:mounting_plate.extrude1~5e753c58dd16"
+    ],
+    "type": "fixed",
+    "reaction_N": [
+     -0.0,
+     -0.0,
+     500.0002
+    ]
+   }
+  ],
+  "connections": [],
+  "overlaps": [],
+  "refined": {
+   "from_size_mm": 4.6115,
+   "from_max_von_mises_MPa": 1100.2804,
+   "size_mm": 2.3199,
+   "max_von_mises_MPa": 1171.3896
+  },
+  "named_faces": {
+   "mounting_plate/f:mounting_plate.extrude1~5e753c58dd16": {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~5e753c58dd16",
+    "ordinal": 1,
+    "area": 170.0,
+    "center": [
+     -90.0,
+     5.828670879282072e-16,
+     2.5
+    ]
+   },
+   "mounting_plate/f:mounting_plate.extrude1~2845d7689e38": {
+    "ref": "mounting_plate/f:mounting_plate.extrude1~2845d7689e38",
+    "ordinal": 10,
+    "area": 170.0,
+    "center": [
+     90.0,
+     5.828670879282072e-16,
+     2.5
+    ]
+   }
+  }
+ },
+ "status": "failed",
+ "reason": null,
+ "occurrence": "mounting_plate",
+ "written": [
+  "/tmp/loop-tools/gate0-work/text_to_cad/plate-09-narrow/fea/result.json",
+  "/tmp/loop-tools/gate0-work/text_to_cad/plate-09-narrow/fea/result.glb",
+  "/tmp/loop-tools/gate0-work/text_to_cad/plate-09-narrow/fea/result.vtu"
+ ],
+ "contact_tolerance_mm": null,
+ "parts": [],
+ "pairs": [],
+ "faces": []
+}

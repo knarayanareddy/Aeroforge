@@ -1,0 +1,194 @@
+{
+  "example": "plate-10-custom",
+  "engine": "text_to_cad",
+  "version": "0.11.30",
+  "expected_volume_mm3": 77618.031,
+  "cad": {
+    "status": "passed",
+    "model_id": "b224fe2c-86cc-51a9-8b75-61506cb5197e",
+    "run_seconds": 5.16,
+    "build_line": "built model.py::mounting_plate cold in 4.95s: bodies 1 run; 31 misses, 0 hits; body 0.36s, names 0.01s, document 0.01s",
+    "step": "gate0/artifacts/text_to_cad/plate-10-custom/model.step",
+    "step_bytes": 51635,
+    "step_sha256": "220523e198d4b945bf306b93c54a0db73ebe5ca091f26268540a6c013295e9dc",
+    "solid_count": 1,
+    "is_valid": true,
+    "volume_mm3": 77618.03108549268,
+    "bbox_mm": {
+      "x": [
+        -62.5,
+        62.5
+      ],
+      "y": [
+        -42.5,
+        42.5
+      ],
+      "z": [
+        0.0,
+        7.5
+      ]
+    },
+    "cylinders": [
+      {
+        "radius_mm": 5.0,
+        "center_mm": [
+          -60.683,
+          -40.683,
+          3.75
+        ],
+        "area_mm2": 58.905
+      },
+      {
+        "radius_mm": 5.0,
+        "center_mm": [
+          -60.683,
+          40.683,
+          3.75
+        ],
+        "area_mm2": 58.905
+      },
+      {
+        "radius_mm": 5.0,
+        "center_mm": [
+          60.683,
+          -40.683,
+          3.75
+        ],
+        "area_mm2": 58.905
+      },
+      {
+        "radius_mm": 5.0,
+        "center_mm": [
+          60.683,
+          40.683,
+          3.75
+        ],
+        "area_mm2": 58.905
+      },
+      {
+        "radius_mm": 4.5,
+        "center_mm": [
+          -48.5,
+          -28.5,
+          3.75
+        ],
+        "area_mm2": 212.058
+      },
+      {
+        "radius_mm": 4.5,
+        "center_mm": [
+          48.5,
+          -28.5,
+          3.75
+        ],
+        "area_mm2": 212.058
+      },
+      {
+        "radius_mm": 4.5,
+        "center_mm": [
+          -48.5,
+          28.5,
+          3.75
+        ],
+        "area_mm2": 212.058
+      },
+      {
+        "radius_mm": 4.5,
+        "center_mm": [
+          48.5,
+          28.5,
+          3.75
+        ],
+        "area_mm2": 212.058
+      }
+    ],
+    "hole_count": 4,
+    "fillet_count": 4,
+    "holes_match": true,
+    "volume_error_pct": 0.0,
+    "bounds_ok": true,
+    "passed": true
+  },
+  "drawing": {
+    "status": "passed",
+    "pdf": "gate0/artifacts/text_to_cad/plate-10-custom/drawing.pdf",
+    "pdf_info": {
+      "pages": 1,
+      "text_chars": 0,
+      "searchable_text": false,
+      "bytes": 57270
+    },
+    "draw_seconds": 4.434,
+    "scale": 1.0,
+    "note": "Dimensioned A3 PDF with overall dimensions, 4x hole callout and thickness dimension. Text is drawn as outlines, so PDF has no extractable text."
+  },
+  "fea": {
+    "status": "passed",
+    "solved": true,
+    "ok": true,
+    "exit_code": 0,
+    "seconds": 25.199,
+    "result_json": "gate0/artifacts/text_to_cad/plate-10-custom/fea-result.json",
+    "max_von_mises_MPa": 146.8493,
+    "yield_MPa": 370.0,
+    "safety_factor": 2.519,
+    "max_displacement_mm": 0.55201,
+    "applied_force_N": [
+      0.0,
+      0.0,
+      -500.0
+    ],
+    "reaction_force_N": [
+      0.0002,
+      -0.0,
+      500.0
+    ],
+    "mesh": {
+      "elements": 16060,
+      "straightened": 0,
+      "nodes": 30122,
+      "dofs": 90366,
+      "size_mm": 2.5352,
+      "order": 2,
+      "mesher": "netgen",
+      "solver": "calculix 2.23 (C3D10)"
+    },
+    "checks": [
+      {
+        "kind": "displacement",
+        "label": "tip deflection",
+        "value": 0.55201,
+        "limit": 1.0,
+        "unit": "mm",
+        "ratio": 0.55201,
+        "close_at": 0.9,
+        "status": "passes",
+        "where": {
+          "ref": "mounting_plate/f:mounting_plate.extrude1~2845d7689e38",
+          "at": [
+            62.5,
+            -0.038,
+            0.0
+          ]
+        },
+        "faces": [
+          "mounting_plate/f:mounting_plate.extrude1~2845d7689e38"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "solver_note",
+        "message": "no pictures were drawn (no X display for OpenGL: OCP's Linux build draws through GLX on an X server, and neither the request (DISPLAY) nor the engine has one: install Xvfb and Mesa's OpenGL (Debian, Ubuntu: sudo apt-get install xvfb libgl1 libgl1-mesa-dri; Fedora: sudo dnf install xorg-x11-server-Xvfb mesa-libGL mesa-dri-drivers), and the engine starts Xvfb itself (run cad stop, then try again); or set DISPLAY); result.glb and the numbers are written"
+      }
+    ],
+    "note": "Linear static FEA solved by text-to-cad's pinned CalculiX (C3D10, netgen). Exit 1 means a finding failed a check; results are still written and recorded.",
+    "limits": {
+      "min_safety_factor": 2.0,
+      "max_deflection_mm": 1.0
+    },
+    "within_loop_limits": true,
+    "engine_ok": true
+  }
+}

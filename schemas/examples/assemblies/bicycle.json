@@ -1,0 +1,2938 @@
+{
+  "assembly_id": "bicycle-city-01",
+  "components": [
+    {
+      "id": "wheels.rear_wheel",
+      "kind": "wheel",
+      "material_id": "rubber_tire",
+      "name": "Rear wheel, 700c, 24 spokes",
+      "parameters": {
+        "hub_diameter_m": 0.055,
+        "hub_width_m": 0.01,
+        "outer_diameter_m": 0.68,
+        "rim_diameter_m": 0.6,
+        "rim_inner_diameter_m": 0.585,
+        "rim_width_m": 0.012,
+        "spoke_count": 24,
+        "spoke_depth_m": 0.003,
+        "spoke_width_m": 0.003,
+        "tire_thickness_m": 0.004,
+        "width_m": 0.035
+      },
+      "part_number": "BIKE-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.34,
+        0.0,
+        0.34
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.rear_axle",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear through axle",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.34,
+          0.06,
+          0.34
+        ],
+        "start_m": [
+          0.34,
+          -0.06,
+          0.34
+        ]
+      },
+      "parent": "wheels.rear_wheel",
+      "part_number": "BIKE-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.rear_brake_disc",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear brake rotor",
+      "parameters": {
+        "diameter_m": 0.16,
+        "end_m": [
+          0.34,
+          0.001,
+          0.34
+        ],
+        "start_m": [
+          0.34,
+          -0.001,
+          0.34
+        ]
+      },
+      "part_number": "BIKE-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "wheels.front_wheel",
+      "kind": "wheel",
+      "material_id": "rubber_tire",
+      "name": "Front wheel, 700c, 24 spokes",
+      "parameters": {
+        "hub_diameter_m": 0.055,
+        "hub_width_m": 0.01,
+        "outer_diameter_m": 0.68,
+        "rim_diameter_m": 0.6,
+        "rim_inner_diameter_m": 0.585,
+        "rim_width_m": 0.012,
+        "spoke_count": 24,
+        "spoke_depth_m": 0.003,
+        "spoke_width_m": 0.003,
+        "tire_thickness_m": 0.004,
+        "width_m": 0.035
+      },
+      "parent": "wheels.rear_wheel",
+      "part_number": "BIKE-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.46,
+        0.0,
+        0.34
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.front_axle",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front through axle",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          1.46,
+          0.06,
+          0.34
+        ],
+        "start_m": [
+          1.46,
+          -0.06,
+          0.34
+        ]
+      },
+      "parent": "wheels.rear_wheel",
+      "part_number": "BIKE-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.front_brake_disc",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front brake rotor",
+      "parameters": {
+        "diameter_m": 0.16,
+        "end_m": [
+          1.46,
+          0.001,
+          0.34
+        ],
+        "start_m": [
+          1.46,
+          -0.001,
+          0.34
+        ]
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "frame.head_tube",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Head tube",
+      "parameters": {
+        "end_m": [
+          1.3,
+          0.0,
+          0.92
+        ],
+        "outer_diameter_m": 0.04,
+        "start_m": [
+          1.34,
+          0.0,
+          0.78
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "part_number": "BIKE-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.top_tube",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Top tube",
+      "parameters": {
+        "end_m": [
+          1.3,
+          0.0,
+          0.885
+        ],
+        "outer_diameter_m": 0.035,
+        "start_m": [
+          0.62,
+          0.0,
+          0.855
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.down_tube",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Down tube",
+      "parameters": {
+        "end_m": [
+          1.34,
+          0.0,
+          0.775
+        ],
+        "outer_diameter_m": 0.04,
+        "start_m": [
+          0.72,
+          0.0,
+          0.3
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.seat_tube",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Seat tube",
+      "parameters": {
+        "end_m": [
+          0.62,
+          0.0,
+          0.86
+        ],
+        "outer_diameter_m": 0.036,
+        "start_m": [
+          0.72,
+          0.0,
+          0.3
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.chain_stay_left",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Chain stay, left",
+      "parameters": {
+        "end_m": [
+          0.34,
+          -0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.022,
+        "start_m": [
+          0.72,
+          -0.045,
+          0.3
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.seat_stay_left",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Seat stay, left",
+      "parameters": {
+        "end_m": [
+          0.34,
+          -0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.018,
+        "start_m": [
+          0.62,
+          -0.035,
+          0.845
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fork_blade_left",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fork blade, left",
+      "parameters": {
+        "end_m": [
+          1.46,
+          -0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.024,
+        "start_m": [
+          1.365,
+          -0.055,
+          0.755
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.rear_dropout_left",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear dropout, left",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.012,
+          0.07
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.34,
+        -0.066,
+        0.34
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.rack_strut_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rack stay, left",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          0.34,
+          -0.066,
+          0.36
+        ],
+        "start_m": [
+          0.12,
+          -0.06,
+          0.705
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.chain_stay_right",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Chain stay, right",
+      "parameters": {
+        "end_m": [
+          0.34,
+          0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.022,
+        "start_m": [
+          0.72,
+          0.045,
+          0.3
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.seat_stay_right",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Seat stay, right",
+      "parameters": {
+        "end_m": [
+          0.34,
+          0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.018,
+        "start_m": [
+          0.62,
+          0.035,
+          0.845
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fork_blade_right",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fork blade, right",
+      "parameters": {
+        "end_m": [
+          1.46,
+          0.055,
+          0.34
+        ],
+        "outer_diameter_m": 0.024,
+        "start_m": [
+          1.365,
+          0.055,
+          0.755
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.rear_dropout_right",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear dropout, right",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.012,
+          0.07
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0019",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.34,
+        0.066,
+        0.34
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.rack_strut_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rack stay, right",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          0.34,
+          0.066,
+          0.36
+        ],
+        "start_m": [
+          0.12,
+          0.06,
+          0.705
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fork_crown",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fork crown",
+      "parameters": {
+        "size_m": [
+          0.055,
+          0.135,
+          0.012
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0021",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.362,
+        0.0,
+        0.76
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.seat_post",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Seat post",
+      "parameters": {
+        "end_m": [
+          0.58,
+          0.0,
+          1.06
+        ],
+        "outer_diameter_m": 0.026,
+        "start_m": [
+          0.62,
+          0.0,
+          0.86
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0022",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.stem",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Handlebar stem",
+      "parameters": {
+        "end_m": [
+          1.28,
+          0.0,
+          1.015
+        ],
+        "outer_diameter_m": 0.028,
+        "start_m": [
+          1.3,
+          0.0,
+          0.92
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0023",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.bottom_bracket",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Bottom bracket shell",
+      "parameters": {
+        "diameter_m": 0.036,
+        "end_m": [
+          0.72,
+          0.034,
+          0.3
+        ],
+        "start_m": [
+          0.72,
+          -0.034,
+          0.3
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0024",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.kickstand",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Kickstand",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.58,
+          0.17,
+          0.13
+        ],
+        "start_m": [
+          0.66,
+          0.06,
+          0.3
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0025",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "cockpit.handlebar",
+      "kind": "tube",
+      "material_id": "aluminum_6061_t6",
+      "name": "Handlebar",
+      "parameters": {
+        "end_m": [
+          1.28,
+          0.24,
+          1.02
+        ],
+        "outer_diameter_m": 0.028,
+        "start_m": [
+          1.28,
+          -0.24,
+          1.02
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "part_number": "BIKE-0026",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.grip_left",
+      "kind": "tube",
+      "material_id": "rubber_tire",
+      "name": "Left grip",
+      "parameters": {
+        "end_m": [
+          1.28,
+          -0.24,
+          1.02
+        ],
+        "outer_diameter_m": 0.032,
+        "start_m": [
+          1.28,
+          -0.31,
+          1.02
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0027",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.grip_right",
+      "kind": "tube",
+      "material_id": "rubber_tire",
+      "name": "Right grip",
+      "parameters": {
+        "end_m": [
+          1.28,
+          0.31,
+          1.02
+        ],
+        "outer_diameter_m": 0.032,
+        "start_m": [
+          1.28,
+          0.24,
+          1.02
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0028",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.saddle",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "Saddle",
+      "parameters": {
+        "size_m": [
+          0.25,
+          0.14,
+          0.03
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0029",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.58,
+        0.0,
+        1.085
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.saddle_nose",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "Saddle nose",
+      "parameters": {
+        "size_m": [
+          0.14,
+          0.055,
+          0.028
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0030",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.73,
+        0.0,
+        1.082
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.seat_clamp",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Seat clamp",
+      "parameters": {
+        "size_m": [
+          0.04,
+          0.055,
+          0.035
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0031",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.58,
+        0.0,
+        1.052
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.saddle_rail_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Saddle rail, left",
+      "parameters": {
+        "diameter_m": 0.007,
+        "end_m": [
+          0.66,
+          -0.03,
+          1.062
+        ],
+        "start_m": [
+          0.5,
+          -0.03,
+          1.062
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0032",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.reflector_left",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "Fork reflector, left",
+      "parameters": {
+        "size_m": [
+          0.012,
+          0.035,
+          0.025
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0033",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.37,
+        -0.078,
+        0.6
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.saddle_rail_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Saddle rail, right",
+      "parameters": {
+        "diameter_m": 0.007,
+        "end_m": [
+          0.66,
+          0.03,
+          1.062
+        ],
+        "start_m": [
+          0.5,
+          0.03,
+          1.062
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0034",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.reflector_right",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "Fork reflector, right",
+      "parameters": {
+        "size_m": [
+          0.012,
+          0.035,
+          0.025
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0035",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.37,
+        0.078,
+        0.6
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.bell",
+      "kind": "rod",
+      "material_id": "aluminum_6061_t6",
+      "name": "Bell",
+      "parameters": {
+        "diameter_m": 0.035,
+        "end_m": [
+          1.24,
+          0.18,
+          1.045
+        ],
+        "start_m": [
+          1.24,
+          0.15,
+          1.045
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0036",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.headlight_housing",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Headlight housing",
+      "parameters": {
+        "size_m": [
+          0.03,
+          0.06,
+          0.04
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0037",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.745,
+        0.0,
+        0.8
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.headlight_lens",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "Headlight lens",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.05,
+          0.035
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0038",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.79,
+        0.0,
+        0.8
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.taillight_housing",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Tail light housing",
+      "parameters": {
+        "size_m": [
+          0.03,
+          0.06,
+          0.04
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0039",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.065,
+        0.0,
+        0.74
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "cockpit.taillight_lens",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "Tail light lens",
+      "parameters": {
+        "size_m": [
+          0.012,
+          0.045,
+          0.03
+        ]
+      },
+      "parent": "cockpit.handlebar",
+      "part_number": "BIKE-0040",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.041,
+        0.0,
+        0.74
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cockpit"
+    },
+    {
+      "id": "drivetrain.chainring",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Chainring",
+      "parameters": {
+        "diameter_m": 0.2,
+        "end_m": [
+          0.72,
+          -0.051,
+          0.3
+        ],
+        "start_m": [
+          0.72,
+          -0.054,
+          0.3
+        ]
+      },
+      "part_number": "BIKE-0041",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chainring_bolt_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Chainring bolt 0",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          0.7949999999999999,
+          -0.046,
+          0.3
+        ],
+        "start_m": [
+          0.7949999999999999,
+          -0.064,
+          0.3
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0042",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chainring_bolt_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Chainring bolt 1",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          0.72,
+          -0.046,
+          0.375
+        ],
+        "start_m": [
+          0.72,
+          -0.064,
+          0.375
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0043",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chainring_bolt_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Chainring bolt 2",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          0.645,
+          -0.046,
+          0.3
+        ],
+        "start_m": [
+          0.645,
+          -0.064,
+          0.3
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0044",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chainring_bolt_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Chainring bolt 3",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          0.72,
+          -0.046,
+          0.22499999999999998
+        ],
+        "start_m": [
+          0.72,
+          -0.064,
+          0.22499999999999998
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0045",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.crank_right",
+      "kind": "rod",
+      "material_id": "aluminum_6061_t6",
+      "name": "Right crank arm",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          0.8,
+          0.06,
+          0.45
+        ],
+        "start_m": [
+          0.72,
+          0.06,
+          0.3
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0046",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.crank_left",
+      "kind": "rod",
+      "material_id": "aluminum_6061_t6",
+      "name": "Left crank arm",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          0.64,
+          -0.06,
+          0.15
+        ],
+        "start_m": [
+          0.72,
+          -0.06,
+          0.3
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0047",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.pedal_right",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Right pedal",
+      "parameters": {
+        "size_m": [
+          0.09,
+          0.075,
+          0.018
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0048",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.8,
+        0.1,
+        0.45
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.pedal_left",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Left pedal",
+      "parameters": {
+        "size_m": [
+          0.09,
+          0.075,
+          0.018
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0049",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.64,
+        -0.1,
+        0.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.cassette",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Cassette",
+      "parameters": {
+        "diameter_m": 0.11,
+        "end_m": [
+          0.34,
+          -0.052,
+          0.34
+        ],
+        "start_m": [
+          0.34,
+          -0.058,
+          0.34
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0050",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chain_top",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Chain, upper run",
+      "parameters": {
+        "end_m": [
+          0.34,
+          -0.045,
+          0.4
+        ],
+        "outer_diameter_m": 0.008,
+        "start_m": [
+          0.72,
+          -0.05,
+          0.4
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0051",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.chain_bottom",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Chain, lower run",
+      "parameters": {
+        "end_m": [
+          0.34,
+          -0.045,
+          0.28
+        ],
+        "outer_diameter_m": 0.008,
+        "start_m": [
+          0.72,
+          -0.05,
+          0.2
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0052",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.rear_derailleur",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear derailleur body",
+      "parameters": {
+        "size_m": [
+          0.025,
+          0.022,
+          0.08
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0053",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.4,
+        -0.075,
+        0.27
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.derailleur_hanger",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Derailleur hanger",
+      "parameters": {
+        "size_m": [
+          0.015,
+          0.006,
+          0.04
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0054",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.36,
+        -0.064,
+        0.31
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.jockey_upper",
+      "kind": "rod",
+      "material_id": "rubber_tire",
+      "name": "Upper jockey wheel",
+      "parameters": {
+        "diameter_m": 0.04,
+        "end_m": [
+          0.43,
+          -0.082,
+          0.31
+        ],
+        "start_m": [
+          0.43,
+          -0.098,
+          0.31
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0055",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.jockey_lower",
+      "kind": "rod",
+      "material_id": "rubber_tire",
+      "name": "Lower jockey wheel",
+      "parameters": {
+        "diameter_m": 0.04,
+        "end_m": [
+          0.38,
+          -0.082,
+          0.24
+        ],
+        "start_m": [
+          0.38,
+          -0.098,
+          0.24
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0056",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "drivetrain.front_derailleur",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Front derailleur",
+      "parameters": {
+        "size_m": [
+          0.04,
+          0.035,
+          0.06
+        ]
+      },
+      "parent": "drivetrain.chainring",
+      "part_number": "BIKE-0057",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.7,
+        -0.05,
+        0.4
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "drivetrain"
+    },
+    {
+      "id": "brakes.caliper_front",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Front disc caliper",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.045,
+          0.05
+        ]
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0058",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.42,
+        0.03,
+        0.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.caliper_rear",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear disc caliper",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.045,
+          0.05
+        ]
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0059",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.38,
+        -0.03,
+        0.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.lever_left",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Left brake lever",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.018,
+          0.045
+        ]
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0060",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.305,
+        -0.215,
+        0.992
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.lever_right",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Right brake lever",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.018,
+          0.045
+        ]
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0061",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.305,
+        0.215,
+        0.992
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.cable_front",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Front brake cable",
+      "parameters": {
+        "end_m": [
+          1.42,
+          0.05,
+          0.43
+        ],
+        "outer_diameter_m": 0.006,
+        "start_m": [
+          1.305,
+          0.215,
+          0.992
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0062",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.cable_rear_upper",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear brake cable, upper",
+      "parameters": {
+        "end_m": [
+          0.7,
+          -0.06,
+          0.86
+        ],
+        "outer_diameter_m": 0.006,
+        "start_m": [
+          1.305,
+          -0.215,
+          0.992
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0063",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.cable_rear_lower",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear brake cable, lower",
+      "parameters": {
+        "end_m": [
+          0.38,
+          -0.05,
+          0.43
+        ],
+        "outer_diameter_m": 0.006,
+        "start_m": [
+          0.7,
+          -0.06,
+          0.86
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "wheels.rear_brake_disc",
+      "part_number": "BIKE-0064",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "frame.rack_platform",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear rack platform",
+      "parameters": {
+        "size_m": [
+          0.34,
+          0.14,
+          0.004
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0065",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.25,
+        0.0,
+        0.72
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.rack_bolt_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rack mounting bolt",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          0.1,
+          0.05,
+          0.735
+        ],
+        "start_m": [
+          0.1,
+          0.02,
+          0.735
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0066",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          0.09,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_rear_top",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear fender, top",
+      "parameters": {
+        "size_m": [
+          0.36,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0067",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.34,
+        0.0,
+        0.688
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_rear_front",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear fender, front slope",
+      "parameters": {
+        "size_m": [
+          0.16,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0068",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.57,
+        0.0,
+        0.645
+      ],
+      "rotation_deg": [
+        0.0,
+        -35.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_rear_back",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Rear fender, rear slope",
+      "parameters": {
+        "size_m": [
+          0.16,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0069",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.11,
+        0.0,
+        0.645
+      ],
+      "rotation_deg": [
+        0.0,
+        35.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_front_top",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Front fender, top",
+      "parameters": {
+        "size_m": [
+          0.36,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0070",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.46,
+        0.0,
+        0.688
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_front_rear",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Front fender, rear slope",
+      "parameters": {
+        "size_m": [
+          0.16,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0071",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.23,
+        0.0,
+        0.645
+      ],
+      "rotation_deg": [
+        0.0,
+        -35.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_front_front",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Front fender, front slope",
+      "parameters": {
+        "size_m": [
+          0.16,
+          0.06,
+          0.006
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0072",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.69,
+        0.0,
+        0.645
+      ],
+      "rotation_deg": [
+        0.0,
+        35.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_stay_rear_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear fender stay, left",
+      "parameters": {
+        "diameter_m": 0.005,
+        "end_m": [
+          0.34,
+          -0.066,
+          0.36
+        ],
+        "start_m": [
+          0.22,
+          -0.04,
+          0.665
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0073",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_stay_front_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front fender stay, left",
+      "parameters": {
+        "diameter_m": 0.005,
+        "end_m": [
+          1.46,
+          -0.066,
+          0.36
+        ],
+        "start_m": [
+          1.25,
+          -0.04,
+          0.665
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0074",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_stay_rear_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear fender stay, right",
+      "parameters": {
+        "diameter_m": 0.005,
+        "end_m": [
+          0.34,
+          0.066,
+          0.36
+        ],
+        "start_m": [
+          0.22,
+          0.04,
+          0.665
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0075",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.fender_stay_front_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front fender stay, right",
+      "parameters": {
+        "diameter_m": 0.005,
+        "end_m": [
+          1.46,
+          0.066,
+          0.36
+        ],
+        "start_m": [
+          1.25,
+          0.04,
+          0.665
+        ]
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-0076",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    },
+    {
+      "id": "frame.mounting_plate",
+      "kind": "plate",
+      "material_id": "steel_1018_nominal",
+      "name": "Mounting plate bracket",
+      "parameters": {
+        "corner_radius_m": 0.006,
+        "hole_count": 4,
+        "hole_diameter_m": 0.008,
+        "hole_inset_m": 0.014,
+        "length_m": 0.12,
+        "thickness_m": 0.012,
+        "width_m": 0.08
+      },
+      "parent": "frame.head_tube",
+      "part_number": "BIKE-PLT-001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.84,
+        -0.04,
+        0.32
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "frame"
+    }
+  ],
+  "description": "Diamond-frame city bicycle with 700c wheels, 24 spokes per wheel, drivetrain, brakes, lights, rack, and fenders.",
+  "designation": "City bicycle concept, 1.80 m long",
+  "envelope_m": {
+    "height": 1.1,
+    "length": 1.8,
+    "width": 0.62
+  },
+  "mass_budget_kg": 20.0,
+  "schema": "loop.assembly-spec.v1",
+  "vehicle_class": "bicycle"
+}

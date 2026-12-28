@@ -1,0 +1,221 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 24631.99108828642,
+      "bbox": {
+        "max": [
+          62.5,
+          42.5,
+          7.5
+        ],
+        "min": [
+          -62.5,
+          -42.5,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        7.270021901105771e-15,
+        5.952560434598165e-16,
+        3.75
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 36,
+      "face_types": {
+        "cylinder": 8,
+        "plane": 6
+      },
+      "faces": 14,
+      "kernel": {
+        "edges": 36,
+        "faces": 14,
+        "shells": 1,
+        "vertices": 24
+      },
+      "mass_g": 100.12726010028508,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Plate",
+      "notes": [],
+      "vertices": 24,
+      "volume_mm3": 77618.03108549232
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "display_value": 125.0,
+      "error": null,
+      "expression": "125.0 mm",
+      "model": false,
+      "name": "L",
+      "unit": "mm",
+      "value": 125.0
+    },
+    {
+      "comment": "",
+      "display_value": 85.0,
+      "error": null,
+      "expression": "85.0 mm",
+      "model": false,
+      "name": "W",
+      "unit": "mm",
+      "value": 85.0
+    },
+    {
+      "comment": "",
+      "display_value": 7.5,
+      "error": null,
+      "expression": "7.5 mm",
+      "model": false,
+      "name": "T",
+      "unit": "mm",
+      "value": 7.5
+    },
+    {
+      "comment": "",
+      "display_value": 5.0,
+      "error": null,
+      "expression": "5.0 mm",
+      "model": false,
+      "name": "corner_r",
+      "unit": "mm",
+      "value": 5.0
+    },
+    {
+      "comment": "",
+      "display_value": 14.0,
+      "error": null,
+      "expression": "14.0 mm",
+      "model": false,
+      "name": "inset",
+      "unit": "mm",
+      "value": 14.0
+    },
+    {
+      "comment": "",
+      "display_value": 9.0,
+      "error": null,
+      "expression": "9.0 mm",
+      "model": false,
+      "name": "hole_d",
+      "unit": "mm",
+      "value": 9.0
+    },
+    {
+      "comment": "",
+      "display_value": 85.0,
+      "error": null,
+      "expression": "W",
+      "model": true,
+      "name": "d1",
+      "unit": "mm",
+      "value": 85.0
+    },
+    {
+      "comment": "",
+      "display_value": 125.0,
+      "error": null,
+      "expression": "L",
+      "model": true,
+      "name": "d2",
+      "unit": "mm",
+      "value": 125.0
+    }
+  ],
+  "sketches": [
+    {
+      "curves": 6,
+      "dof": 0,
+      "id": 1,
+      "name": "PlateSketch",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    },
+    {
+      "curves": 0,
+      "dof": 2,
+      "id": 4,
+      "name": "HolePts",
+      "profiles": 0,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": null,
+      "name": "PlateSketch",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": null,
+      "name": "Plate",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 3,
+      "ms": null,
+      "name": "Corners",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "FilletFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 4,
+      "ms": null,
+      "name": "HolePts",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 5,
+      "ms": null,
+      "name": "Hole",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "HoleFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 6,
+      "ms": null,
+      "name": "Holes",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "RectangularPatternFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 24631.99108828642,
+    "edges": 36,
+    "faces": 14,
+    "mass_g": 100.12726010028508,
+    "open_bodies_skipped": 0,
+    "vertices": 24,
+    "volume_mm3": 77618.03108549232
+  }
+}

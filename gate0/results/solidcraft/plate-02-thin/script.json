@@ -1,0 +1,208 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "L",
+        "expression": "100.0 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "W",
+        "expression": "60.0 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "T",
+        "expression": "3.0 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "corner_r",
+        "expression": "3.0 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "inset",
+        "expression": "10.0 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hole_d",
+        "expression": "6.0 mm"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "PlateSketch"
+      }
+    },
+    {
+      "command": "sketch.draw.dimensioned",
+      "params": {
+        "command": "sketch.rectangle.center",
+        "params": {
+          "center": [
+            0,
+            0
+          ],
+          "corner": [
+            50.0,
+            30.0
+          ]
+        },
+        "dimensions": {
+          "width": "L",
+          "height": "W"
+        }
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "T",
+        "name": "Plate",
+        "body_name": "Plate"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            50.0,
+            30.0,
+            1.5
+          ],
+          [
+            -50.0,
+            30.0,
+            1.5
+          ],
+          [
+            50.0,
+            -30.0,
+            1.5
+          ],
+          [
+            -50.0,
+            -30.0,
+            1.5
+          ]
+        ],
+        "radius": "corner_r",
+        "name": "Corners"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "HolePts",
+        "offset": "T"
+      }
+    },
+    {
+      "command": "sketch.point",
+      "params": {
+        "point": [
+          40.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "sketch": "HolePts",
+        "diameter": "hole_d",
+        "name": "Hole"
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "features": [
+          "Hole"
+        ],
+        "dir1": [
+          -1,
+          0,
+          0
+        ],
+        "count1": 2,
+        "spacing1": 80.0,
+        "dir2": [
+          0,
+          -1,
+          0
+        ],
+        "count2": 2,
+        "spacing2": 40.0,
+        "name": "Holes"
+      }
+    },
+    {
+      "command": "drawing.create",
+      "params": {
+        "name": "PlateDrawing",
+        "standard_views": true,
+        "reply": "short"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "Front"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "Above Front"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "Right of Front"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "Sheet 1",
+        "format": "pdf",
+        "path": "/workspace/chats/6d9ee179e346a5eed704484f/gate0/artifacts/solidcraft/plate-02-thin/drawing.pdf"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "Sheet 1",
+        "format": "dxf",
+        "path": "/tmp/loop-tools/gate0-work/solidcraft/plate-02-thin/drawing.dxf"
+      }
+    }
+  ]
+}

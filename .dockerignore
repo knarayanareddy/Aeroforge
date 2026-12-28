@@ -1,0 +1,12 @@
+.git
+.gitignore
+.runs
+target
+review
+gate0
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+node_modules
+*.log

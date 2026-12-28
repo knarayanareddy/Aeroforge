@@ -1,0 +1,6586 @@
+{
+  "assembly_id": "boeing-757-200-concept",
+  "components": [
+    {
+      "id": "fuselage.nose",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Nose and radome shell",
+      "parameters": {
+        "end_height_m": 4.01,
+        "end_width_m": 3.7,
+        "length_m": 5.4,
+        "start_height_m": 0.24,
+        "start_width_m": 0.24,
+        "wall_thickness_m": 0.02
+      },
+      "part_number": "B752-FUS-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.cabin",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Constant-section cabin barrel",
+      "parameters": {
+        "end_height_m": 4.01,
+        "end_width_m": 3.7,
+        "length_m": 35.1,
+        "start_height_m": 4.01,
+        "start_width_m": 3.7,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        5.4,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Tail cone and APU bay shell",
+      "parameters": {
+        "end_height_m": 0.45,
+        "end_width_m": 0.3,
+        "length_m": 6.82,
+        "start_height_m": 4.01,
+        "start_width_m": 3.7,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        40.5,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.belly_fairing",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Wing-body belly fairing",
+      "parameters": {
+        "size_m": [
+          9.0,
+          1.3,
+          0.3
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        16.0,
+        0.0,
+        4.1
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.dorsal_fairing",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Dorsal fin fairing",
+      "parameters": {
+        "size_m": [
+          4.2,
+          0.45,
+          0.65
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        41.3,
+        0.0,
+        7.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "wing.l",
+      "kind": "wing",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L wing torsion box",
+      "parameters": {
+        "dihedral_deg": 5.0,
+        "root_chord_m": 7.4,
+        "semi_span_m": 19.025,
+        "side": -1,
+        "skin_thickness_m": 0.012,
+        "sweep_deg": 25.0,
+        "thickness_ratio": 0.12,
+        "tip_chord_m": 2.2
+      },
+      "part_number": "B752-WIN-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        14.0,
+        0.0,
+        4.3
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.winglet.l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L wingtip fairing",
+      "parameters": {
+        "size_m": [
+          1.4,
+          0.1,
+          0.55
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        5.55,
+        -18.55,
+        6.02
+      ],
+      "rotation_deg": [
+        0.0,
+        55.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.aileron.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "L aileron",
+      "parameters": {
+        "size_m": [
+          0.7,
+          3.2,
+          0.06
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.0,
+        -15.7,
+        5.58
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_inboard.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "L inboard flap",
+      "parameters": {
+        "size_m": [
+          1.2,
+          3.3,
+          0.07
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.9,
+        -6.0,
+        4.78
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_outboard.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "L outboard flap",
+      "parameters": {
+        "size_m": [
+          0.9,
+          2.8,
+          0.06
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        11.1,
+        -10.4,
+        5.2
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.l.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L flap track fairing 1",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.39758078469431,
+        -8.0,
+        4.419909308207392
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.l.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L flap track fairing 2",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.561219976084857,
+        -12.5,
+        4.81360829407405
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.l.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L flap track fairing 3",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.04001036843201,
+        -16.5,
+        5.163562948177746
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.r",
+      "kind": "wing",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R wing torsion box",
+      "parameters": {
+        "dihedral_deg": 5.0,
+        "root_chord_m": 7.4,
+        "semi_span_m": 19.025,
+        "side": 1,
+        "skin_thickness_m": 0.012,
+        "sweep_deg": 25.0,
+        "thickness_ratio": 0.12,
+        "tip_chord_m": 2.2
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        14.0,
+        0.0,
+        4.3
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.winglet.r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R wingtip fairing",
+      "parameters": {
+        "size_m": [
+          1.4,
+          0.1,
+          0.55
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        5.55,
+        18.55,
+        6.02
+      ],
+      "rotation_deg": [
+        0.0,
+        55.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.aileron.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "R aileron",
+      "parameters": {
+        "size_m": [
+          0.7,
+          3.2,
+          0.06
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.0,
+        15.7,
+        5.58
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_inboard.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "R inboard flap",
+      "parameters": {
+        "size_m": [
+          1.2,
+          3.3,
+          0.07
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.9,
+        6.0,
+        4.78
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_outboard.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "R outboard flap",
+      "parameters": {
+        "size_m": [
+          0.9,
+          2.8,
+          0.06
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        11.1,
+        10.4,
+        5.2
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.r.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R flap track fairing 1",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.39758078469431,
+        8.0,
+        4.419909308207392
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.r.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R flap track fairing 2",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.561219976084857,
+        12.5,
+        4.81360829407405
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.flap_fairing.r.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R flap track fairing 3",
+      "parameters": {
+        "size_m": [
+          2.1,
+          0.2,
+          0.38
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.04001036843201,
+        16.5,
+        5.163562948177746
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.r.g0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 R wing rib group 1",
+      "parameters": {
+        "size_m": [
+          3.8,
+          0.08,
+          0.42
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0017",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.6994614872324979,
+          1.5,
+          0.13123299528888602
+        ]
+      },
+      "position_m": [
+        15.891090166139472,
+        3.0,
+        4.562465990577772
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.r.g1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 R wing rib group 2",
+      "parameters": {
+        "size_m": [
+          2.6,
+          0.07,
+          0.3
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0018",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.7460922530479978,
+          1.6,
+          0.1399818616414784
+        ]
+      },
+      "position_m": [
+        12.15267650949438,
+        9.2,
+        5.1048957044385
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.r.g2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 R wing rib group 3",
+      "parameters": {
+        "size_m": [
+          1.5,
+          0.06,
+          0.2
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0019",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.5828845726937483,
+          1.25,
+          0.109360829407405
+        ]
+      },
+      "position_m": [
+        8.534856841773324,
+        15.2,
+        5.629827685594044
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.l.g0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 L wing rib group 1",
+      "parameters": {
+        "size_m": [
+          3.8,
+          0.08,
+          0.42
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0020",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.6994614872324979,
+          -1.5,
+          0.13123299528888602
+        ]
+      },
+      "position_m": [
+        15.891090166139472,
+        -3.0,
+        4.562465990577772
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.l.g1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 L wing rib group 2",
+      "parameters": {
+        "size_m": [
+          2.6,
+          0.07,
+          0.3
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0021",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.7460922530479978,
+          -1.6,
+          0.1399818616414784
+        ]
+      },
+      "position_m": [
+        12.15267650949438,
+        -9.2,
+        5.1048957044385
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.rib.757.l.g2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 L wing rib group 3",
+      "parameters": {
+        "size_m": [
+          1.5,
+          0.06,
+          0.2
+        ]
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0022",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          -0.5828845726937483,
+          -1.25,
+          0.109360829407405
+        ]
+      },
+      "position_m": [
+        8.534856841773324,
+        -15.2,
+        5.629827685594044
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.spar.757.r.s0",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 R wing spar 1",
+      "parameters": {
+        "end_m": [
+          5.836233405886015,
+          18.6,
+          5.927289141582186
+        ],
+        "outer_diameter_m": 0.1,
+        "start_m": [
+          14.575121871600647,
+          2.0,
+          4.474977327051848
+        ],
+        "wall_thickness_m": 0.012
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0023",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.spar.757.r.s1",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 R wing spar 2",
+      "parameters": {
+        "end_m": [
+          6.901668359893899,
+          18.6,
+          5.927289141582186
+        ],
+        "outer_diameter_m": 0.1,
+        "start_m": [
+          17.72766326450472,
+          2.0,
+          4.474977327051848
+        ],
+        "wall_thickness_m": 0.012
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0024",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.spar.757.l.s0",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 L wing spar 1",
+      "parameters": {
+        "end_m": [
+          5.836233405886015,
+          -18.6,
+          5.927289141582186
+        ],
+        "outer_diameter_m": 0.1,
+        "start_m": [
+          14.575121871600647,
+          -2.0,
+          4.474977327051848
+        ],
+        "wall_thickness_m": 0.012
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0025",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "wing.spar.757.l.s1",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "757 L wing spar 2",
+      "parameters": {
+        "end_m": [
+          6.901668359893899,
+          -18.6,
+          5.927289141582186
+        ],
+        "outer_diameter_m": 0.1,
+        "start_m": [
+          17.72766326450472,
+          -2.0,
+          4.474977327051848
+        ],
+        "wall_thickness_m": 0.012
+      },
+      "parent": "wing.l",
+      "part_number": "B752-WIN-0026",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wing"
+    },
+    {
+      "id": "empennage.hstab.l",
+      "kind": "wing",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L horizontal stabiliser",
+      "parameters": {
+        "dihedral_deg": 5.0,
+        "root_chord_m": 4.2,
+        "semi_span_m": 7.2,
+        "side": -1,
+        "skin_thickness_m": 0.01,
+        "sweep_deg": 30.0,
+        "thickness_ratio": 0.1,
+        "tip_chord_m": 1.5
+      },
+      "part_number": "B752-EMP-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        41.2,
+        0.0,
+        6.1
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.elevator.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "L elevator",
+      "parameters": {
+        "size_m": [
+          0.55,
+          3.6,
+          0.09
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        44.35,
+        -4.9,
+        6.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.l.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser inboard rib 1",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        42.22920962313452,
+        -1.4,
+        6.222484128936293
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.l.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser inboard rib 2",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        41.311389300106974,
+        -2.5999999999999996,
+        6.327470525167402
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.l.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser inboard rib 3",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        40.393568977079426,
+        -3.8,
+        6.4324569213985106
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.l.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser outboard rib 1",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.78168876172772,
+        -4.6,
+        6.50244785221925
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.l.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser outboard rib 2",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.169808546376025,
+        -5.3999999999999995,
+        6.572438783039989
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.l.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L stabiliser outboard rib 3",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        38.55792833102432,
+        -6.199999999999999,
+        6.642429713860729
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab.r",
+      "kind": "wing",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R horizontal stabiliser",
+      "parameters": {
+        "dihedral_deg": 5.0,
+        "root_chord_m": 4.2,
+        "semi_span_m": 7.2,
+        "side": 1,
+        "skin_thickness_m": 0.01,
+        "sweep_deg": 30.0,
+        "thickness_ratio": 0.1,
+        "tip_chord_m": 1.5
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        41.2,
+        0.0,
+        6.1
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.elevator.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "R elevator",
+      "parameters": {
+        "size_m": [
+          0.55,
+          3.6,
+          0.09
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        44.35,
+        4.9,
+        6.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.r.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser inboard rib 1",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        42.22920962313452,
+        1.4,
+        6.222484128936293
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.r.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser inboard rib 2",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        41.311389300106974,
+        2.5999999999999996,
+        6.327470525167402
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_in.r.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser inboard rib 3",
+      "parameters": {
+        "size_m": [
+          1.6,
+          0.05,
+          0.22
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        40.393568977079426,
+        3.8,
+        6.4324569213985106
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.r.0",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser outboard rib 1",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.78168876172772,
+        4.6,
+        6.50244785221925
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.r.1",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser outboard rib 2",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.169808546376025,
+        5.3999999999999995,
+        6.572438783039989
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.hstab_rib_out.r.2",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R stabiliser outboard rib 3",
+      "parameters": {
+        "size_m": [
+          1.0,
+          0.05,
+          0.14
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        38.55792833102432,
+        6.199999999999999,
+        6.642429713860729
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.fin",
+      "kind": "wing",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Vertical fin torsion box",
+      "parameters": {
+        "dihedral_deg": 0.0,
+        "root_chord_m": 5.0,
+        "semi_span_m": 7.16,
+        "side": 1,
+        "skin_thickness_m": 0.012,
+        "sweep_deg": 40.0,
+        "thickness_ratio": 0.08,
+        "tip_chord_m": 2.2
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.5,
+        0.0,
+        6.4
+      ],
+      "rotation_deg": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.fin_spar.0",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Fin spar 1",
+      "parameters": {
+        "end_m": [
+          34.355910217491704,
+          0.0,
+          13.2
+        ],
+        "outer_diameter_m": 0.08,
+        "start_m": [
+          40.32681824808775,
+          0.0,
+          6.800000000000001
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.fin_spar.1",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Fin spar 2",
+      "parameters": {
+        "end_m": [
+          35.43266999402801,
+          0.0,
+          13.2
+        ],
+        "outer_diameter_m": 0.08,
+        "start_m": [
+          42.554862940825174,
+          0.0,
+          6.800000000000001
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0019",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.fin_tip",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Fin tip fairing",
+      "parameters": {
+        "size_m": [
+          1.3,
+          0.12,
+          0.35
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        36.3,
+        0.0,
+        13.37
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "empennage.rudder_actuator",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "Rudder actuator",
+      "parameters": {
+        "diameter_m": 0.14,
+        "end_m": [
+          44.0,
+          0.0,
+          7.2
+        ],
+        "start_m": [
+          43.3,
+          0.0,
+          7.2
+        ]
+      },
+      "parent": "empennage.hstab.l",
+      "part_number": "B752-EMP-0021",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "empennage"
+    },
+    {
+      "id": "propulsion.b752_l.nacelle",
+      "kind": "nacelle",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "b752_l nacelle",
+      "parameters": {
+        "inlet_diameter_m": 2.2,
+        "length_m": 4.8,
+        "outlet_diameter_m": 1.75,
+        "wall_thickness_m": 0.02
+      },
+      "part_number": "B752-PRO-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.2,
+        -5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.fan",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l fan disk",
+      "parameters": {
+        "diameter_m": 2.02,
+        "end_m": [
+          11.459999999999999,
+          -5.7,
+          3.75
+        ],
+        "start_m": [
+          11.399999999999999,
+          -5.7,
+          3.75
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.spinner",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "b752_l spinner",
+      "parameters": {
+        "end_height_m": 0.52,
+        "end_width_m": 0.52,
+        "length_m": 0.85,
+        "start_height_m": 0.18,
+        "start_width_m": 0.18,
+        "wall_thickness_m": 0.020800000000000003
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.489999999999998,
+        -5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.exhaust",
+      "kind": "fuselage",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l exhaust nozzle",
+      "parameters": {
+        "end_height_m": 0.55,
+        "end_width_m": 0.55,
+        "length_m": 2.0,
+        "start_height_m": 1.505,
+        "start_width_m": 1.505,
+        "wall_thickness_m": 0.012
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.0,
+        -5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.pylon",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "b752_l pylon",
+      "parameters": {
+        "size_m": [
+          3.2,
+          0.2,
+          0.55
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.0,
+        -5.7,
+        5.05
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.gearbox",
+      "kind": "box",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l accessory gearbox",
+      "parameters": {
+        "size_m": [
+          0.9,
+          0.45,
+          0.42
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        11.799999999999999,
+        -5.7,
+        2.23
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.reverser_r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "b752_l thrust reverser cascade right",
+      "parameters": {
+        "size_m": [
+          2.16,
+          0.08,
+          0.7480000000000001
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        12.216,
+        -4.6,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.reverser_l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "b752_l thrust reverser cascade left",
+      "parameters": {
+        "size_m": [
+          2.16,
+          0.08,
+          0.7480000000000001
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        12.216,
+        -6.800000000000001,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.fuel_line",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l fuel feed line",
+      "parameters": {
+        "end_m": [
+          13.8,
+          -2.2,
+          4.45
+        ],
+        "outer_diameter_m": 0.06,
+        "start_m": [
+          13.8,
+          -5.7,
+          2.4699999999999998
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.mount_front",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l forward engine mount",
+      "parameters": {
+        "diameter_m": 0.2,
+        "end_m": [
+          11.879999999999999,
+          -5.7,
+          5.114
+        ],
+        "start_m": [
+          11.879999999999999,
+          -5.7,
+          4.74
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.mount_aft",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_l aft engine mount",
+      "parameters": {
+        "diameter_m": 0.18,
+        "end_m": [
+          13.655999999999999,
+          -5.7,
+          5.026
+        ],
+        "start_m": [
+          13.655999999999999,
+          -5.7,
+          4.45
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.nacelle",
+      "kind": "nacelle",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "b752_r nacelle",
+      "parameters": {
+        "inlet_diameter_m": 2.2,
+        "length_m": 4.8,
+        "outlet_diameter_m": 1.75,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.2,
+        5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.fan",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r fan disk",
+      "parameters": {
+        "diameter_m": 2.02,
+        "end_m": [
+          11.459999999999999,
+          5.7,
+          3.75
+        ],
+        "start_m": [
+          11.399999999999999,
+          5.7,
+          3.75
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.spinner",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "b752_r spinner",
+      "parameters": {
+        "end_height_m": 0.52,
+        "end_width_m": 0.52,
+        "length_m": 0.85,
+        "start_height_m": 0.18,
+        "start_width_m": 0.18,
+        "wall_thickness_m": 0.020800000000000003
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.489999999999998,
+        5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.exhaust",
+      "kind": "fuselage",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r exhaust nozzle",
+      "parameters": {
+        "end_height_m": 0.55,
+        "end_width_m": 0.55,
+        "length_m": 2.0,
+        "start_height_m": 1.505,
+        "start_width_m": 1.505,
+        "wall_thickness_m": 0.012
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.0,
+        5.7,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.pylon",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "b752_r pylon",
+      "parameters": {
+        "size_m": [
+          3.2,
+          0.2,
+          0.55
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.0,
+        5.7,
+        5.05
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.gearbox",
+      "kind": "box",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r accessory gearbox",
+      "parameters": {
+        "size_m": [
+          0.9,
+          0.45,
+          0.42
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        11.799999999999999,
+        5.7,
+        2.23
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.reverser_r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "b752_r thrust reverser cascade right",
+      "parameters": {
+        "size_m": [
+          2.16,
+          0.08,
+          0.7480000000000001
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        12.216,
+        6.800000000000001,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.reverser_l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "b752_r thrust reverser cascade left",
+      "parameters": {
+        "size_m": [
+          2.16,
+          0.08,
+          0.7480000000000001
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0019",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        12.216,
+        4.6,
+        3.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.fuel_line",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r fuel feed line",
+      "parameters": {
+        "end_m": [
+          13.8,
+          2.2,
+          4.45
+        ],
+        "outer_diameter_m": 0.06,
+        "start_m": [
+          13.8,
+          5.7,
+          2.4699999999999998
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.mount_front",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r forward engine mount",
+      "parameters": {
+        "diameter_m": 0.2,
+        "end_m": [
+          11.879999999999999,
+          5.7,
+          5.114
+        ],
+        "start_m": [
+          11.879999999999999,
+          5.7,
+          4.74
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0021",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.mount_aft",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "b752_r aft engine mount",
+      "parameters": {
+        "diameter_m": 0.18,
+        "end_m": [
+          13.655999999999999,
+          5.7,
+          5.026
+        ],
+        "start_m": [
+          13.655999999999999,
+          5.7,
+          4.45
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0022",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "landing_gear.nose_wheel",
+      "kind": "wheel",
+      "material_id": "rubber_tire",
+      "name": "Nose gear wheel pair",
+      "parameters": {
+        "hub_diameter_m": 0.16,
+        "hub_width_m": 0.18,
+        "outer_diameter_m": 0.92,
+        "rim_diameter_m": 0.52,
+        "rim_inner_diameter_m": 0.36,
+        "rim_width_m": 0.24,
+        "spoke_count": 8,
+        "spoke_depth_m": 0.06,
+        "spoke_width_m": 0.035,
+        "tire_thickness_m": 0.035,
+        "width_m": 0.3
+      },
+      "part_number": "B752-LAN-0001",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.54,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.5,
+        -0.27,
+        0.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_strut",
+      "kind": "rod",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "Nose gear strut",
+      "parameters": {
+        "diameter_m": 0.22,
+        "end_m": [
+          4.5,
+          0.0,
+          0.62
+        ],
+        "start_m": [
+          4.5,
+          0.0,
+          2.75
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_axle",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Nose gear axle",
+      "parameters": {
+        "diameter_m": 0.12,
+        "end_m": [
+          4.5,
+          0.46,
+          0.46
+        ],
+        "start_m": [
+          4.5,
+          -0.46,
+          0.46
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_torque_link",
+      "kind": "box",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "Nose gear torque link",
+      "parameters": {
+        "size_m": [
+          0.12,
+          0.1,
+          0.62
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.4,
+        0.0,
+        1.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_drag_brace",
+      "kind": "tube",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "Nose gear drag brace",
+      "parameters": {
+        "end_m": [
+          3.45,
+          0.0,
+          3.55
+        ],
+        "outer_diameter_m": 0.11,
+        "start_m": [
+          4.5,
+          0.0,
+          2.2
+        ],
+        "wall_thickness_m": 0.014
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_door_l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Nose gear door left",
+      "parameters": {
+        "size_m": [
+          1.7,
+          0.52,
+          0.05
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.1,
+        -0.85,
+        3.45
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.nose_door_r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Nose gear door right",
+      "parameters": {
+        "size_m": [
+          1.7,
+          0.52,
+          0.05
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.1,
+        0.85,
+        3.45
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_wheels.l",
+      "kind": "wheel",
+      "material_id": "rubber_tire",
+      "name": "L main gear wheel pair",
+      "parameters": {
+        "hub_diameter_m": 0.18,
+        "hub_width_m": 0.22,
+        "outer_diameter_m": 1.1,
+        "rim_diameter_m": 0.6,
+        "rim_inner_diameter_m": 0.42,
+        "rim_width_m": 0.3,
+        "spoke_count": 10,
+        "spoke_depth_m": 0.08,
+        "spoke_width_m": 0.04,
+        "tire_thickness_m": 0.04,
+        "width_m": 0.36
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0008",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          1.4,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.0,
+        -3.25,
+        0.55
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_strut.l",
+      "kind": "rod",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "L main gear strut",
+      "parameters": {
+        "diameter_m": 0.28,
+        "end_m": [
+          21.7,
+          -3.25,
+          0.72
+        ],
+        "start_m": [
+          21.7,
+          -3.25,
+          3.35
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_bogie.l",
+      "kind": "box",
+      "material_id": "titanium_ti6al4v",
+      "name": "L main gear bogie beam",
+      "parameters": {
+        "size_m": [
+          2.05,
+          0.26,
+          0.22
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.7,
+        -3.25,
+        0.72
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_axle.l",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "L main gear axle",
+      "parameters": {
+        "diameter_m": 0.14,
+        "end_m": [
+          22.7,
+          -3.25,
+          0.55
+        ],
+        "start_m": [
+          20.7,
+          -3.25,
+          0.55
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_drag_brace.l",
+      "kind": "tube",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "L main gear drag brace",
+      "parameters": {
+        "end_m": [
+          22.9,
+          -3.25,
+          3.75
+        ],
+        "outer_diameter_m": 0.13,
+        "start_m": [
+          21.7,
+          -3.25,
+          2.85
+        ],
+        "wall_thickness_m": 0.016
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_side_brace.l",
+      "kind": "tube",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "L main gear side brace",
+      "parameters": {
+        "end_m": [
+          21.7,
+          -1.75,
+          3.35
+        ],
+        "outer_diameter_m": 0.12,
+        "start_m": [
+          21.7,
+          -3.25,
+          2.55
+        ],
+        "wall_thickness_m": 0.016
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_torque_link.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "L main gear torque link",
+      "parameters": {
+        "size_m": [
+          0.14,
+          0.12,
+          0.78
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.55,
+        -3.25,
+        1.55
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_door.l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L main gear door",
+      "parameters": {
+        "size_m": [
+          2.6,
+          0.62,
+          0.05
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.7,
+        -2.15,
+        3.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_wheels.r",
+      "kind": "wheel",
+      "material_id": "rubber_tire",
+      "name": "R main gear wheel pair",
+      "parameters": {
+        "hub_diameter_m": 0.18,
+        "hub_width_m": 0.22,
+        "outer_diameter_m": 1.1,
+        "rim_diameter_m": 0.6,
+        "rim_inner_diameter_m": 0.42,
+        "rim_width_m": 0.3,
+        "spoke_count": 10,
+        "spoke_depth_m": 0.08,
+        "spoke_width_m": 0.04,
+        "tire_thickness_m": 0.04,
+        "width_m": 0.36
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0016",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          1.4,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.0,
+        3.25,
+        0.55
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_strut.r",
+      "kind": "rod",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "R main gear strut",
+      "parameters": {
+        "diameter_m": 0.28,
+        "end_m": [
+          21.7,
+          3.25,
+          0.72
+        ],
+        "start_m": [
+          21.7,
+          3.25,
+          3.35
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_bogie.r",
+      "kind": "box",
+      "material_id": "titanium_ti6al4v",
+      "name": "R main gear bogie beam",
+      "parameters": {
+        "size_m": [
+          2.05,
+          0.26,
+          0.22
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.7,
+        3.25,
+        0.72
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_axle.r",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "R main gear axle",
+      "parameters": {
+        "diameter_m": 0.14,
+        "end_m": [
+          22.7,
+          3.25,
+          0.55
+        ],
+        "start_m": [
+          20.7,
+          3.25,
+          0.55
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0019",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_drag_brace.r",
+      "kind": "tube",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "R main gear drag brace",
+      "parameters": {
+        "end_m": [
+          22.9,
+          3.25,
+          3.75
+        ],
+        "outer_diameter_m": 0.13,
+        "start_m": [
+          21.7,
+          3.25,
+          2.85
+        ],
+        "wall_thickness_m": 0.016
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_side_brace.r",
+      "kind": "tube",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "R main gear side brace",
+      "parameters": {
+        "end_m": [
+          21.7,
+          1.75,
+          3.35
+        ],
+        "outer_diameter_m": 0.12,
+        "start_m": [
+          21.7,
+          3.25,
+          2.55
+        ],
+        "wall_thickness_m": 0.016
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0021",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_torque_link.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_7075_t6",
+      "name": "R main gear torque link",
+      "parameters": {
+        "size_m": [
+          0.14,
+          0.12,
+          0.78
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0022",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.55,
+        3.25,
+        1.55
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_door.r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R main gear door",
+      "parameters": {
+        "size_m": [
+          2.6,
+          0.62,
+          0.05
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0023",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        21.7,
+        2.15,
+        3.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "fuselage.cabin_window.l",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "L cabin window row",
+      "parameters": {
+        "size_m": [
+          0.27,
+          0.025,
+          0.36
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0006",
+      "pattern": {
+        "count": 36,
+        "offset_m": [
+          0.82,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.0,
+        -1.765,
+        6.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.passenger_door.l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "L passenger doors",
+      "parameters": {
+        "size_m": [
+          0.95,
+          0.05,
+          1.5
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0007",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          11.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.3,
+        -1.7,
+        5.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "payload.cargo_door.l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "L cargo doors",
+      "parameters": {
+        "size_m": [
+          1.3,
+          0.05,
+          0.85
+        ]
+      },
+      "part_number": "B752-PAY-0001",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          18.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        9.0,
+        -1.5,
+        4.3
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "fuselage.cockpit_side_window.l",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "L cockpit side window",
+      "parameters": {
+        "size_m": [
+          0.58,
+          0.04,
+          0.42
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.45,
+        -1.28,
+        5.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.windshield.l",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "L cockpit windshield",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.82,
+          0.56
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.8,
+        -0.55,
+        6.12
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.cabin_window.r",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "R cabin window row",
+      "parameters": {
+        "size_m": [
+          0.27,
+          0.025,
+          0.36
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0010",
+      "pattern": {
+        "count": 36,
+        "offset_m": [
+          0.82,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.0,
+        1.765,
+        6.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.passenger_door.r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "R passenger doors",
+      "parameters": {
+        "size_m": [
+          0.95,
+          0.05,
+          1.5
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0011",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          11.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.3,
+        1.7,
+        5.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "payload.cargo_door.r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "R cargo doors",
+      "parameters": {
+        "size_m": [
+          1.3,
+          0.05,
+          0.85
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0002",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          18.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        9.0,
+        1.5,
+        4.3
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "fuselage.cockpit_side_window.r",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "R cockpit side window",
+      "parameters": {
+        "size_m": [
+          0.58,
+          0.04,
+          0.42
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.45,
+        1.28,
+        5.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.windshield.r",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "R cockpit windshield",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.82,
+          0.56
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.8,
+        0.55,
+        6.12
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.door_1l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Forward left service door",
+      "parameters": {
+        "size_m": [
+          0.86,
+          0.05,
+          1.3
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.4,
+        -1.7,
+        5.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "cabin.seat.premium.cushion.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat cushion column 1",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.52,
+          0.12
+        ]
+      },
+      "part_number": "B752-CAB-0001",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.2,
+        -1.05,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.back.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat backrest column 1",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.52,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0002",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        -1.05,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.head.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat headrest column 1",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.3744,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0003",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        -1.05,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.cushion.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat cushion column 2",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.52,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0004",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.2,
+        -0.5,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.back.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat backrest column 2",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.52,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0005",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        -0.5,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.head.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat headrest column 2",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.3744,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0006",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        -0.5,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.cushion.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat cushion column 3",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.52,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0007",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.2,
+        0.5,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.back.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat backrest column 3",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.52,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0008",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        0.5,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.head.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat headrest column 3",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.3744,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0009",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        0.5,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.cushion.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat cushion column 4",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.52,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0010",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.2,
+        1.05,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.back.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat backrest column 4",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.52,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0011",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        1.05,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.premium.head.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "premium seat headrest column 4",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.3744,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0012",
+      "pattern": {
+        "count": 8,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        7.3950000000000005,
+        1.05,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 1",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0013",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        -1.19,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 1",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0014",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -1.19,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c0",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 1",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0015",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -1.19,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 2",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0016",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        -0.72,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 2",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0017",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -0.72,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c1",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 2",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0018",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -0.72,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 3",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0019",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        -0.25,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 3",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0020",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -0.25,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c2",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 3",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0021",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        -0.25,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 4",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0022",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        0.25,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 4",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0023",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        0.25,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c3",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 4",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0024",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        0.25,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c4",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 5",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0025",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        0.72,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c4",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 5",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0026",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        0.72,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c4",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 5",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0027",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        0.72,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.cushion.c5",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat cushion column 6",
+      "parameters": {
+        "size_m": [
+          0.48,
+          0.44,
+          0.12
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0028",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.0,
+        1.19,
+        5.06
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.back.c5",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat backrest column 6",
+      "parameters": {
+        "size_m": [
+          0.11,
+          0.44,
+          0.64
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0029",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        1.19,
+        5.46
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.seat.economy.head.c5",
+      "kind": "box",
+      "material_id": "seat_foam",
+      "name": "economy seat headrest column 6",
+      "parameters": {
+        "size_m": [
+          0.1,
+          0.31679999999999997,
+          0.16
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0030",
+      "pattern": {
+        "count": 28,
+        "offset_m": [
+          0.78,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        17.195,
+        1.19,
+        5.87
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.floor_beam",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Cabin floor beam",
+      "parameters": {
+        "size_m": [
+          0.1,
+          3.3,
+          0.14
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0031",
+      "pattern": {
+        "count": 41,
+        "offset_m": [
+          0.85,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.0,
+        0.0,
+        4.93
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.frame.l",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "L cabin frame",
+      "parameters": {
+        "size_m": [
+          0.08,
+          0.08,
+          1.8
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0032",
+      "pattern": {
+        "count": 20,
+        "offset_m": [
+          1.72,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.6,
+        -1.25,
+        5.85
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.overhead_bin.l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L overhead bin",
+      "parameters": {
+        "size_m": [
+          1.4,
+          0.2,
+          0.22
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0033",
+      "pattern": {
+        "count": 14,
+        "offset_m": [
+          2.2,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.0,
+        -1.12,
+        6.86
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.frame.r",
+      "kind": "box",
+      "material_id": "aviation_aluminum_2024_t3",
+      "name": "R cabin frame",
+      "parameters": {
+        "size_m": [
+          0.08,
+          0.08,
+          1.8
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0034",
+      "pattern": {
+        "count": 20,
+        "offset_m": [
+          1.72,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.6,
+        1.25,
+        5.85
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.overhead_bin.r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R overhead bin",
+      "parameters": {
+        "size_m": [
+          1.4,
+          0.2,
+          0.22
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0035",
+      "pattern": {
+        "count": 14,
+        "offset_m": [
+          2.2,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.0,
+        1.12,
+        6.86
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.galley_fwd_l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Forward galley left",
+      "parameters": {
+        "size_m": [
+          0.8,
+          0.7,
+          1.55
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0036",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.15,
+        -0.85,
+        5.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.galley_fwd_r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Forward galley right",
+      "parameters": {
+        "size_m": [
+          0.8,
+          0.7,
+          1.55
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0037",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.15,
+        0.85,
+        5.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.lavatory_aft_l",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Aft lavatory left",
+      "parameters": {
+        "size_m": [
+          0.85,
+          0.7,
+          1.5
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0038",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.35,
+        -1.05,
+        5.92
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.lavatory_aft_r",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Aft lavatory right",
+      "parameters": {
+        "size_m": [
+          0.85,
+          0.7,
+          1.5
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0039",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        39.35,
+        1.05,
+        5.92
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.ceiling",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Cabin ceiling panel",
+      "parameters": {
+        "size_m": [
+          30.0,
+          1.2,
+          0.03
+        ]
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-CAB-0040",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        23.0,
+        0.0,
+        7.1
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "payload.cargo_container_l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Lower-hold loaded container left",
+      "parameters": {
+        "size_m": [
+          0.55,
+          0.42,
+          0.34
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0003",
+      "pattern": {
+        "count": 12,
+        "offset_m": [
+          2.5,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        9.5,
+        -0.7,
+        4.25
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "payload.cargo_container_r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Lower-hold loaded container right",
+      "parameters": {
+        "size_m": [
+          0.55,
+          0.42,
+          0.34
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0004",
+      "pattern": {
+        "count": 12,
+        "offset_m": [
+          2.5,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        9.5,
+        0.7,
+        4.25
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "payload.cargo_barrier_fwd",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Forward cargo barrier",
+      "parameters": {
+        "size_m": [
+          0.08,
+          2.1,
+          0.1
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.75,
+        0.0,
+        4.52
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "payload.cargo_barrier_aft",
+      "kind": "box",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Aft cargo barrier",
+      "parameters": {
+        "size_m": [
+          0.08,
+          2.1,
+          0.1
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        38.45,
+        0.0,
+        4.52
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "systems.avionics_rack.0",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Avionics rack 1",
+      "parameters": {
+        "size_m": [
+          0.42,
+          0.72,
+          0.72
+        ]
+      },
+      "part_number": "B752-SYS-0001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        2.3,
+        0.0,
+        5.65
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.avionics_rack.1",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Avionics rack 2",
+      "parameters": {
+        "size_m": [
+          0.42,
+          0.72,
+          0.72
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        2.9,
+        0.0,
+        5.65
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.avionics_rack.2",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Avionics rack 3",
+      "parameters": {
+        "size_m": [
+          0.42,
+          0.72,
+          0.72
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.5,
+        0.0,
+        5.65
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.air_conditioning_pack_l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Air-conditioning pack left",
+      "parameters": {
+        "size_m": [
+          0.85,
+          0.62,
+          0.5
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.2,
+        -0.55,
+        4.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.air_conditioning_pack_r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Air-conditioning pack right",
+      "parameters": {
+        "size_m": [
+          0.85,
+          0.62,
+          0.5
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        8.2,
+        0.55,
+        4.15
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.oxygen_bottle.l",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "L oxygen bottle",
+      "parameters": {
+        "diameter_m": 0.22,
+        "end_m": [
+          11.6,
+          -0.72,
+          4.5
+        ],
+        "start_m": [
+          10.5,
+          -0.72,
+          4.5
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.hydraulic_line.l",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "L hydraulic line",
+      "parameters": {
+        "end_m": [
+          22.0,
+          -0.45,
+          4.5
+        ],
+        "outer_diameter_m": 0.05,
+        "start_m": [
+          6.5,
+          -0.45,
+          4.5
+        ],
+        "wall_thickness_m": 0.008
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.electrical_tray.l",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "L electrical tray",
+      "parameters": {
+        "size_m": [
+          12.0,
+          0.35,
+          0.08
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0008",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        18.0,
+        -1.05,
+        4.58
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.wiring.l",
+      "kind": "tube",
+      "material_id": "copper_wire",
+      "name": "L wiring harness",
+      "parameters": {
+        "end_m": [
+          30.0,
+          -0.9,
+          4.66
+        ],
+        "outer_diameter_m": 0.028,
+        "start_m": [
+          8.0,
+          -0.9,
+          4.66
+        ],
+        "wall_thickness_m": 0.006
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_line.l",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "L wing fuel line",
+      "parameters": {
+        "end_m": [
+          13.0,
+          -6.5,
+          4.42
+        ],
+        "outer_diameter_m": 0.045,
+        "start_m": [
+          14.0,
+          -2.5,
+          4.62
+        ],
+        "wall_thickness_m": 0.008
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_vent.l",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "L wing fuel vent",
+      "parameters": {
+        "end_m": [
+          13.9,
+          -9.0,
+          5.1
+        ],
+        "outer_diameter_m": 0.032,
+        "start_m": [
+          15.5,
+          -4.0,
+          4.75
+        ],
+        "wall_thickness_m": 0.006
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_tank.l",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "L wing fuel tank bladder",
+      "parameters": {
+        "end_m": [
+          12.875,
+          -8.0,
+          5.02
+        ],
+        "outer_diameter_m": 0.45,
+        "start_m": [
+          16.192,
+          -2.5,
+          4.52
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.flight_control_actuator_wing.l",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "L wing flight-control actuator",
+      "parameters": {
+        "diameter_m": 0.12,
+        "end_m": [
+          15.8,
+          -3.0,
+          4.52
+        ],
+        "start_m": [
+          15.0,
+          -3.0,
+          4.52
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.flight_control_actuator_stab.l",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "L stabiliser actuator",
+      "parameters": {
+        "diameter_m": 0.1,
+        "end_m": [
+          42.2,
+          -1.05,
+          6.32
+        ],
+        "start_m": [
+          41.5,
+          -1.05,
+          6.32
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.oxygen_bottle.r",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "R oxygen bottle",
+      "parameters": {
+        "diameter_m": 0.22,
+        "end_m": [
+          11.6,
+          0.72,
+          4.5
+        ],
+        "start_m": [
+          10.5,
+          0.72,
+          4.5
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.hydraulic_line.r",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "R hydraulic line",
+      "parameters": {
+        "end_m": [
+          22.0,
+          0.45,
+          4.5
+        ],
+        "outer_diameter_m": 0.05,
+        "start_m": [
+          6.5,
+          0.45,
+          4.5
+        ],
+        "wall_thickness_m": 0.008
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.electrical_tray.r",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "R electrical tray",
+      "parameters": {
+        "size_m": [
+          12.0,
+          0.35,
+          0.08
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        18.0,
+        1.05,
+        4.58
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.wiring.r",
+      "kind": "tube",
+      "material_id": "copper_wire",
+      "name": "R wiring harness",
+      "parameters": {
+        "end_m": [
+          30.0,
+          0.9,
+          4.66
+        ],
+        "outer_diameter_m": 0.028,
+        "start_m": [
+          8.0,
+          0.9,
+          4.66
+        ],
+        "wall_thickness_m": 0.006
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_line.r",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "R wing fuel line",
+      "parameters": {
+        "end_m": [
+          13.0,
+          6.5,
+          4.42
+        ],
+        "outer_diameter_m": 0.045,
+        "start_m": [
+          14.0,
+          2.5,
+          4.62
+        ],
+        "wall_thickness_m": 0.008
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0019",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_vent.r",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "R wing fuel vent",
+      "parameters": {
+        "end_m": [
+          13.9,
+          9.0,
+          5.1
+        ],
+        "outer_diameter_m": 0.032,
+        "start_m": [
+          15.5,
+          4.0,
+          4.75
+        ],
+        "wall_thickness_m": 0.006
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.fuel_tank.r",
+      "kind": "tube",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "R wing fuel tank bladder",
+      "parameters": {
+        "end_m": [
+          12.875,
+          8.0,
+          5.02
+        ],
+        "outer_diameter_m": 0.45,
+        "start_m": [
+          16.192,
+          2.5,
+          4.52
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0021",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.flight_control_actuator_wing.r",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "R wing flight-control actuator",
+      "parameters": {
+        "diameter_m": 0.12,
+        "end_m": [
+          15.8,
+          3.0,
+          4.52
+        ],
+        "start_m": [
+          15.0,
+          3.0,
+          4.52
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0022",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.flight_control_actuator_stab.r",
+      "kind": "rod",
+      "material_id": "titanium_ti6al4v",
+      "name": "R stabiliser actuator",
+      "parameters": {
+        "diameter_m": 0.1,
+        "end_m": [
+          42.2,
+          1.05,
+          6.32
+        ],
+        "start_m": [
+          41.5,
+          1.05,
+          6.32
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0023",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.apu",
+      "kind": "fuselage",
+      "material_id": "titanium_ti6al4v",
+      "name": "Auxiliary power unit shell",
+      "parameters": {
+        "end_height_m": 0.56,
+        "end_width_m": 0.56,
+        "length_m": 1.2,
+        "start_height_m": 0.75,
+        "start_width_m": 0.75,
+        "wall_thickness_m": 0.015
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0024",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        45.2,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.apu_exhaust",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "APU exhaust tube",
+      "parameters": {
+        "end_m": [
+          47.2,
+          0.0,
+          5.1
+        ],
+        "outer_diameter_m": 0.18,
+        "start_m": [
+          46.6,
+          0.0,
+          5.1
+        ],
+        "wall_thickness_m": 0.012
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0025",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.antenna.0",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fuselage antenna 1",
+      "parameters": {
+        "size_m": [
+          0.26,
+          0.04,
+          0.24
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0026",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        12.0,
+        0.0,
+        7.61
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.antenna.1",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fuselage antenna 2",
+      "parameters": {
+        "size_m": [
+          0.26,
+          0.04,
+          0.24
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0027",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        25.5,
+        0.0,
+        7.61
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.antenna.2",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fuselage antenna 3",
+      "parameters": {
+        "size_m": [
+          0.26,
+          0.04,
+          0.24
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0028",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        37.5,
+        0.0,
+        7.61
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.lithium_battery",
+      "kind": "box",
+      "material_id": "lithium_ion_cell",
+      "name": "Main aircraft battery",
+      "parameters": {
+        "size_m": [
+          0.55,
+          0.4,
+          0.3
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0029",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.75,
+        0.0,
+        4.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.electrical_bus_l",
+      "kind": "box",
+      "material_id": "copper_wire",
+      "name": "Left main electrical bus",
+      "parameters": {
+        "size_m": [
+          0.35,
+          0.12,
+          0.08
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0030",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.8,
+        -0.9,
+        4.62
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.electrical_bus_r",
+      "kind": "box",
+      "material_id": "copper_wire",
+      "name": "Right main electrical bus",
+      "parameters": {
+        "size_m": [
+          0.35,
+          0.12,
+          0.08
+        ]
+      },
+      "parent": "systems.avionics_rack.0",
+      "part_number": "B752-SYS-0031",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        10.8,
+        0.9,
+        4.62
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "cabin.mounting_plate",
+      "kind": "plate",
+      "material_id": "steel_1018_nominal",
+      "name": "Mounting plate bracket",
+      "parameters": {
+        "corner_radius_m": 0.006,
+        "hole_count": 4,
+        "hole_diameter_m": 0.008,
+        "hole_inset_m": 0.014,
+        "length_m": 0.12,
+        "thickness_m": 0.012,
+        "width_m": 0.08
+      },
+      "parent": "cabin.seat.premium.cushion.c0",
+      "part_number": "B752-PLT-001",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        20.0,
+        -0.04,
+        4.94
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    }
+  ],
+  "description": "Preliminary, to-scale 2-engine narrow-body airliner concept: fuselage shells, swept wings, empennage, engines, landing gear, windows, doors, 200 seats, cargo, and systems. Concept geometry for the loop engine; not OEM data and not airworthy.",
+  "designation": "Boeing 757-200 concept assembly",
+  "envelope_m": {
+    "height": 13.56,
+    "length": 47.32,
+    "width": 38.05
+  },
+  "mass_budget_kg": 115680.0,
+  "schema": "loop.assembly-spec.v1",
+  "vehicle_class": "airliner"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "loop.analysis-spec.v1",
+  "load_case": "tip_load",
+  "description": "Clamp the x=0 short face. Apply the force at the centre of the x=L short end.",
+  "fixed_face": "x_min",
+  "force_vector_n": [0.0, 0.0, -500.0],
+  "mesh_levels": ["coarse", "fine"]
+}

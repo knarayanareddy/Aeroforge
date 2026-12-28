@@ -1,0 +1,11 @@
+/review/
+/target/
+**/__pycache__/
+*.pyc
+.venv/
+node_modules/
+.runs/
+.pytest_cache/
+/tmp/
+/gate0/tools/
+/gate0/tmp/

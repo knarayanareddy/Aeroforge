@@ -1,0 +1,5 @@
+took model.py::mounting_plate warm in 0.03s: its document in memory holds the model's key, 1 body loaded, nothing ran
+  parts 1 · bounds 300 × 200 × 12 mm · joints 0 · sequences 0
+  id: 5409d8fb-d5a5-5759-b4c5-0e215dfb6348
+  view: http://127.0.0.1:3245/5409d8fb-d5a5-5759-b4c5-0e215dfb6348?token=32503680000.NwOk2xeVwWxjWtMXQLMS73mE15N8-9BBDYMIBfephN8
+wrote /tmp/loop-tools/gate0-work/text_to_cad/plate-08-large/drawing.pdf (1 page)

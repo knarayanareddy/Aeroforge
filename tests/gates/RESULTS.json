@@ -1,0 +1,810 @@
+{
+  "schema": "loop.gates.results.v1",
+  "generated_at": "2026-12-28T10:08:55Z",
+  "commit": "dff82e43f9af6604c553214c11f9b885cacc9141",
+  "criteria": {
+    "G0": "ten plates through text-to-cad and SolidCraft; CAD/drawing/FEA evidence and recommendation",
+    "G1": "10/10 geometry QA plus tampered STEP and invalid spec rejection",
+    "G2": "10/10 automated drawing checks; human review pending",
+    "G3": "coupon beam theory <=5%; two plates reaction <=1% and mesh change <=5%; adapter negatives",
+    "G4": "real MCP session starts at 6 mm, fails, revises to 8 mm, passes and finalizes in >=2 attempts",
+    "G5": "full CLI exit 0, all eight stages passed, hashes verified, CAM simulation clean, unsafe-ramp test rejected",
+    "G5B": "at least 8/10 Gate 0 plates finalized through real MCP loop"
+  },
+  "gates": {
+    "G0": {
+      "gate": "G0",
+      "title": "Existing-engine bake-off (text-to-cad vs SolidCraft CLI)",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "solidcraft_cad_passed": 10,
+        "solidcraft_drawings": 10,
+        "solidcraft_fea_solved": 0,
+        "solidcraft_fea_not_supported": 10,
+        "text_to_cad_cad_passed": 10,
+        "text_to_cad_drawings": 10,
+        "text_to_cad_fea_solved": 10,
+        "text_to_cad_met_loop_limits": 4,
+        "recommendation": "text-to-cad 0.11.30 first (CAD + drawings + CalculiX FEA); SolidCraft CLI 0.75.0 second (fast CAD, searchable PDF, no FEA command)",
+        "evidence": "gate0/README.md and gate0/SUMMARY.json"
+      }
+    },
+    "G1": {
+      "gate": "G1",
+      "title": "Correct geometry (ten plates + negatives)",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "plates_total": 10,
+        "plates_passed": 10,
+        "tampered_step_rejected": true,
+        "invalid_spec_rejected": true,
+        "total_adapter_seconds": 48.862
+      },
+      "results": [
+        {
+          "plate_id": "plate-01-standard",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.561,
+          "check_seconds": 2.51,
+          "volume_m3": 5.6311221316e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.442043087329,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-01-standard"
+        },
+        {
+          "plate_id": "plate-02-thin",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.452,
+          "check_seconds": 2.414,
+          "volume_m3": 1.7637530995e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.138454618311,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-02-thin"
+        },
+        {
+          "plate_id": "plate-03-heavy",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.246,
+          "check_seconds": 2.203,
+          "volume_m3": 0.000156549380702,
+          "volume_error_pct": 0.0,
+          "mass_kg": 1.228912638508,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-03-heavy"
+        },
+        {
+          "plate_id": "plate-04-compact",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.269,
+          "check_seconds": 1.986,
+          "volume_m3": 1.9407688093e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.152350351528,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-04-compact"
+        },
+        {
+          "plate_id": "plate-05-long",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.002,
+          "check_seconds": 2.374,
+          "volume_m3": 0.000120992566491,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.949791646956,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-05-long"
+        },
+        {
+          "plate_id": "plate-06-wide",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.222,
+          "check_seconds": 2.615,
+          "volume_m3": 9.8585415987e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.773895515497,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-06-wide"
+        },
+        {
+          "plate_id": "plate-07-thick-small",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.386,
+          "check_seconds": 2.337,
+          "volume_m3": 9.7363256842e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.76430156621,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-07-thick-small"
+        },
+        {
+          "plate_id": "plate-08-large",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.459,
+          "check_seconds": 2.717,
+          "volume_m3": 0.000713541239079,
+          "volume_error_pct": 0.0,
+          "mass_kg": 5.601298726769,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-08-large"
+        },
+        {
+          "plate_id": "plate-09-narrow",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.63,
+          "check_seconds": 2.529,
+          "volume_m3": 3.5395884992e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.277857697185,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-09-narrow"
+        },
+        {
+          "plate_id": "plate-10-custom",
+          "ok": true,
+          "build_ok": true,
+          "check_ok": true,
+          "build_seconds": 2.954,
+          "check_seconds": 2.996,
+          "volume_m3": 7.7618031085e-05,
+          "volume_error_pct": 0.0,
+          "mass_kg": 0.609301544021,
+          "hole_count": 4,
+          "fillet_count": 4,
+          "artifact_errors": [],
+          "job": ".runs/gates/g1/plate-10-custom"
+        }
+      ],
+      "negative_tests": {
+        "swapped_step_rejected": true,
+        "swapped_step_exit": 0,
+        "swapped_step_status": "failed",
+        "invalid_spec_rejected": true,
+        "invalid_spec_exit": 0,
+        "invalid_spec_status": "failed",
+        "swapped_job": ".runs/gates/g1/negative/swapped-step",
+        "invalid_job": ".runs/gates/g1/negative/invalid-spec"
+      },
+      "wall_seconds": 53.919
+    },
+    "G2": {
+      "gate": "G2",
+      "title": "Engineering drawings (ten plates, automated checks)",
+      "passed": true,
+      "status": "passed_automated_only",
+      "summary": {
+        "plates_total": 10,
+        "plates_passed": 10,
+        "total_adapter_seconds": 29.252,
+        "human_machinist_review": "pending",
+        "note": "All automated drawing checks passed; no human machinist has reviewed the sheets."
+      },
+      "results": [
+        {
+          "plate_id": "plate-01-standard",
+          "ok": true,
+          "elapsed_s": 2.074,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 212,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-01-standard",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-02-thin",
+          "ok": true,
+          "elapsed_s": 2.416,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 204,
+          "svg_paths": 152,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-02-thin",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-03-heavy",
+          "ok": true,
+          "elapsed_s": 2.021,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 209,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-03-heavy",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-04-compact",
+          "ok": true,
+          "elapsed_s": 2.764,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 208,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-04-compact",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-05-long",
+          "ok": true,
+          "elapsed_s": 3.131,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 205,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-05-long",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-06-wide",
+          "ok": true,
+          "elapsed_s": 3.064,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 208,
+          "svg_paths": 156,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-06-wide",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-07-thick-small",
+          "ok": true,
+          "elapsed_s": 3.174,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 208,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-07-thick-small",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-08-large",
+          "ok": true,
+          "elapsed_s": 3.535,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 208,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-08-large",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-09-narrow",
+          "ok": true,
+          "elapsed_s": 3.541,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 211,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-09-narrow",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        },
+        {
+          "plate_id": "plate-10-custom",
+          "ok": true,
+          "elapsed_s": 3.532,
+          "dxf_dimension_entities": 4,
+          "dxf_audit_errors": 0,
+          "pdf_pages": 1,
+          "pdf_text_chars": 201,
+          "svg_paths": 148,
+          "errors": [],
+          "job": ".runs/gates/g2/plate-10-custom",
+          "human_machinist_review": "pending - no human review was performed by this harness"
+        }
+      ],
+      "limitations": [
+        "No human machinist reviewed these drawings. Automated checks do not replace a shop review.",
+        "DXF contains four native dimensions and title block text; tolerances and GD&T are out of scope for v1."
+      ],
+      "wall_seconds": 30.126
+    },
+    "G3": {
+      "gate": "G3",
+      "title": "FEA verification (coupon, two plates, mesh convergence, negatives)",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "coupon_beam_theory_error_pct": 1.131,
+        "plate01_stress_change_pct": 0.899,
+        "plate01_deflection_change_pct": 0.13,
+        "plate01_reaction_balance_error_pct": 0.0,
+        "plate03_stress_change_pct": 1.736,
+        "plate03_deflection_change_pct": 0.121,
+        "fea_adapter_pytest_ok": true
+      },
+      "details": {
+        "coupon": {
+          "ok": true,
+          "elapsed_s": 0.788,
+          "beam_theory_deflection_mm": 3.9024,
+          "fea_deflection_mm": 3.8583,
+          "beam_theory_error_pct": 1.131,
+          "reaction_force_n": 500.0,
+          "reaction_error_pct": 0.0,
+          "mesh": {
+            "element_type": "C3D10",
+            "elements": 1150,
+            "nodes": 2485,
+            "target_size_mm": 4.5
+          }
+        },
+        "plate-01-standard": {
+          "levels": {
+            "coarse": {
+              "ok": true,
+              "elapsed_s": 4.083,
+              "fea": {
+                "applied_force_n": 500.0,
+                "converged": true,
+                "max_deflection_m": 0.001006427,
+                "max_von_mises_pa": 194492017.13727552,
+                "mesh": {
+                  "element_type": "C3D10",
+                  "elements": 4727,
+                  "nodes": 9693,
+                  "target_size_mm": 4.5
+                },
+                "mesh_level": "coarse",
+                "reaction_balance_error_pct": 0.0,
+                "reaction_force_n": 500.0,
+                "safety_factor": 1.902391704533807,
+                "schema": "loop.fea-result.v1",
+                "solver": "calculix",
+                "solver_version": "2.24",
+                "status": "solved",
+                "warnings": [
+                  "Linear static small-strain screening only; peak stress is the maximum integration-point von Mises value and includes clamp-edge concentration.",
+                  "Fixed support: all nodes on x=min. Load: total force vector distributed equally over nodes on x=max within a 8.00 mm band around mid-width; measured deflection is the maximum projection along the force at those nodes.",
+                  "Coarse reference target size for this plate was 4.500 mm; this request used the coarse target of 4.500 mm."
+                ]
+              }
+            },
+            "fine": {
+              "ok": true,
+              "elapsed_s": 11.203,
+              "fea": {
+                "applied_force_n": 500.0,
+                "converged": true,
+                "max_deflection_m": 0.001007737,
+                "max_von_mises_pa": 196256439.9968272,
+                "mesh": {
+                  "element_type": "C3D10",
+                  "elements": 9159,
+                  "nodes": 17060,
+                  "target_size_mm": 3.5100000000000002
+                },
+                "mesh_level": "fine",
+                "reaction_balance_error_pct": 0.0,
+                "reaction_force_n": 500.0,
+                "safety_factor": 1.8852884522208884,
+                "schema": "loop.fea-result.v1",
+                "solver": "calculix",
+                "solver_version": "2.24",
+                "status": "solved",
+                "warnings": [
+                  "Linear static small-strain screening only; peak stress is the maximum integration-point von Mises value and includes clamp-edge concentration.",
+                  "Fixed support: all nodes on x=min. Load: total force vector distributed equally over nodes on x=max within a 8.00 mm band around mid-width; measured deflection is the maximum projection along the force at those nodes.",
+                  "Coarse reference target size for this plate was 4.500 mm; this request used the fine target of 3.510 mm."
+                ]
+              }
+            }
+          },
+          "ok": true,
+          "stress_change_pct": 0.899,
+          "deflection_change_pct": 0.13,
+          "max_reaction_balance_error_pct": 0.0,
+          "coarse_metrics": {
+            "max_von_mises_mpa": 194.492,
+            "max_deflection_mm": 1.00643,
+            "safety_factor": 1.902,
+            "reaction_force_n": 500.0,
+            "nodes": 9693,
+            "elements": 4727
+          },
+          "fine_metrics": {
+            "max_von_mises_mpa": 196.256,
+            "max_deflection_mm": 1.00774,
+            "safety_factor": 1.885,
+            "reaction_force_n": 500.0,
+            "nodes": 17060,
+            "elements": 9159
+          }
+        },
+        "plate-03-heavy": {
+          "levels": {
+            "coarse": {
+              "ok": true,
+              "elapsed_s": 3.552,
+              "fea": {
+                "applied_force_n": 500.0,
+                "converged": true,
+                "max_deflection_m": 0.0004137286,
+                "max_von_mises_pa": 79226657.7352605,
+                "mesh": {
+                  "element_type": "C3D10",
+                  "elements": 3920,
+                  "nodes": 7840,
+                  "target_size_mm": 7.5
+                },
+                "mesh_level": "coarse",
+                "reaction_balance_error_pct": 0.0,
+                "reaction_force_n": 500.0,
+                "safety_factor": 4.670145258889652,
+                "schema": "loop.fea-result.v1",
+                "solver": "calculix",
+                "solver_version": "2.24",
+                "status": "solved",
+                "warnings": [
+                  "Linear static small-strain screening only; peak stress is the maximum integration-point von Mises value and includes clamp-edge concentration.",
+                  "Fixed support: all nodes on x=min. Load: total force vector distributed equally over nodes on x=max within a 10.00 mm band around mid-width; measured deflection is the maximum projection along the force at those nodes.",
+                  "Coarse reference target size for this plate was 7.500 mm; this request used the coarse target of 7.500 mm."
+                ]
+              }
+            },
+            "fine": {
+              "ok": true,
+              "elapsed_s": 7.799,
+              "fea": {
+                "applied_force_n": 500.0,
+                "converged": true,
+                "max_deflection_m": 0.00041422789999999996,
+                "max_von_mises_pa": 80626348.86153264,
+                "mesh": {
+                  "element_type": "C3D10",
+                  "elements": 6636,
+                  "nodes": 12397,
+                  "target_size_mm": 5.8500000000000005
+                },
+                "mesh_level": "fine",
+                "reaction_balance_error_pct": 0.0,
+                "reaction_force_n": 500.0,
+                "safety_factor": 4.589070511371369,
+                "schema": "loop.fea-result.v1",
+                "solver": "calculix",
+                "solver_version": "2.24",
+                "status": "solved",
+                "warnings": [
+                  "Linear static small-strain screening only; peak stress is the maximum integration-point von Mises value and includes clamp-edge concentration.",
+                  "Fixed support: all nodes on x=min. Load: total force vector distributed equally over nodes on x=max within a 10.00 mm band around mid-width; measured deflection is the maximum projection along the force at those nodes.",
+                  "Coarse reference target size for this plate was 7.500 mm; this request used the fine target of 5.850 mm."
+                ]
+              }
+            }
+          },
+          "ok": true,
+          "stress_change_pct": 1.736,
+          "deflection_change_pct": 0.121,
+          "max_reaction_balance_error_pct": 0.0,
+          "coarse_metrics": {
+            "max_von_mises_mpa": 79.227,
+            "max_deflection_mm": 0.41373,
+            "safety_factor": 4.67,
+            "reaction_force_n": 500.0,
+            "nodes": 7840,
+            "elements": 3920
+          },
+          "fine_metrics": {
+            "max_von_mises_mpa": 80.626,
+            "max_deflection_mm": 0.41423,
+            "safety_factor": 4.589,
+            "reaction_force_n": 500.0,
+            "nodes": 12397,
+            "elements": 6636
+          }
+        },
+        "fea_adapter_pytest": {
+          "ok": true,
+          "returncode": 0,
+          "summary_line": "7 passed, 7 warnings in 22.20s",
+          "log": ".runs/gates/g3/fea-adapter-pytest.log"
+        }
+      },
+      "errors": [],
+      "wall_seconds": 51.205
+    },
+    "G4": {
+      "gate": "G4",
+      "title": "Closed FEA loop through real MCP",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "elapsed_s": 16.674,
+        "session_id": "7164ab48-1509-466c-b1be-4b37bd489b25",
+        "attempt_count": 2,
+        "initial_thickness_mm": 6.0,
+        "final_thickness_mm": 8.0,
+        "attempt_statuses": [
+          {
+            "attempt": 1,
+            "thickness_mm": 6.0,
+            "status": "failed",
+            "elapsed_s": 9.764,
+            "violations": [
+              "constraints: safety_factor \u2014 computed safety factor 1.885 (yield 370.0 MPa / max von Mises 196.256 MPa), minimum 2.000",
+              "constraints: deflection \u2014 fine-mesh max deflection 0.001008 m (coarse 0.001006 m), limit 0.001000 m"
+            ]
+          },
+          {
+            "attempt": 2,
+            "thickness_mm": 8.0,
+            "status": "passed",
+            "elapsed_s": 6.875,
+            "violations": []
+          }
+        ],
+        "finalized": true,
+        "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g4/sessions/7164ab48-1509-466c-b1be-4b37bd489b25/runs/attempt-02/manifest.json",
+        "final_metrics": {
+          "cam_passed": true,
+          "mass_kg": 0.589390783105,
+          "max_deflection_coarse_m": 0.0004269797,
+          "max_deflection_fine_m": 0.0004273316,
+          "max_von_mises_pa": 116604759.33033808,
+          "mesh_change_deflection_pct": 0.08234822793353756,
+          "mesh_change_stress_pct": 1.7928000081014788,
+          "reaction_balance_error_pct": 0.0,
+          "reaction_force_n": 500.0,
+          "safety_factor": 3.1731123337067246
+        },
+        "all_stages_passed": true
+      },
+      "errors": [],
+      "summary_path": ".runs/gates/g4/summary.json",
+      "wall_seconds": 16.677
+    },
+    "G5": {
+      "gate": "G5",
+      "title": "Full CLI pass, artifact hashes, CAM stock simulation and unsafe-ramp rejection",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "elapsed_s": 19.981,
+        "evaluate_exit_code": 0,
+        "overall_status": "passed",
+        "stages": [
+          {
+            "name": "cad_build",
+            "status": "passed"
+          },
+          {
+            "name": "cad_check",
+            "status": "passed"
+          },
+          {
+            "name": "fea_coarse",
+            "status": "passed"
+          },
+          {
+            "name": "fea_fine",
+            "status": "passed"
+          },
+          {
+            "name": "mesh_convergence",
+            "status": "passed"
+          },
+          {
+            "name": "constraints",
+            "status": "passed"
+          },
+          {
+            "name": "draw",
+            "status": "passed"
+          },
+          {
+            "name": "cam",
+            "status": "passed"
+          }
+        ],
+        "artifact_count": 12,
+        "hash_errors": 0,
+        "cam_plan_passed": true,
+        "stock_simulation_passed": true,
+        "overcut_cells": 0,
+        "gcode_bytes": 19533,
+        "cam_crate_tests_ok": true,
+        "cam_crate_test_result": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s",
+        "final_design": ".runs/gates/g4/final-design.json",
+        "manifest_path": ".runs/gates/g5/full_pass/manifest.json",
+        "metrics": {
+          "mass_kg": 0.589390783105,
+          "max_von_mises_pa": 116604759.33033808,
+          "max_deflection_coarse_m": 0.0004269797,
+          "max_deflection_fine_m": 0.0004273316,
+          "safety_factor": 3.1731123337067246,
+          "reaction_force_n": 500.0,
+          "reaction_balance_error_pct": 0.0,
+          "mesh_change_deflection_pct": 0.08234822793353756,
+          "mesh_change_stress_pct": 1.7928000081014788,
+          "cam_passed": true
+        }
+      },
+      "errors": [],
+      "wall_seconds": 20.387
+    },
+    "G5B": {
+      "gate": "G5B",
+      "title": "Ten-plate MCP loop end-to-end (8/10 criterion)",
+      "passed": true,
+      "status": "passed",
+      "summary": {
+        "plates_run": 10,
+        "passed": 10,
+        "failed": 0,
+        "meets_8_of_10": true,
+        "total_elapsed_s": 300.309,
+        "results": [
+          {
+            "plate_id": "plate-01-standard",
+            "ok": true,
+            "attempt_count": 2,
+            "initial_thickness_mm": 6.0,
+            "final_thickness_mm": 8.0,
+            "elapsed_s": 42.12,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-02-thin",
+            "ok": true,
+            "attempt_count": 2,
+            "initial_thickness_mm": 3.0,
+            "final_thickness_mm": 7.0,
+            "elapsed_s": 25.405,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-03-heavy",
+            "ok": true,
+            "attempt_count": 1,
+            "initial_thickness_mm": 10.0,
+            "final_thickness_mm": 10.0,
+            "elapsed_s": 16.589,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-04-compact",
+            "ok": true,
+            "attempt_count": 2,
+            "initial_thickness_mm": 5.0,
+            "final_thickness_mm": 7.0,
+            "elapsed_s": 23.414,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-05-long",
+            "ok": true,
+            "attempt_count": 2,
+            "initial_thickness_mm": 8.0,
+            "final_thickness_mm": 12.5,
+            "elapsed_s": 37.079,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-06-wide",
+            "ok": true,
+            "attempt_count": 2,
+            "initial_thickness_mm": 6.0,
+            "final_thickness_mm": 8.0,
+            "elapsed_s": 48.131,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-07-thick-small",
+            "ok": true,
+            "attempt_count": 1,
+            "initial_thickness_mm": 16.0,
+            "final_thickness_mm": 16.0,
+            "elapsed_s": 14.492,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-08-large",
+            "ok": true,
+            "attempt_count": 1,
+            "initial_thickness_mm": 12.0,
+            "final_thickness_mm": 12.0,
+            "elapsed_s": 34.446,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-09-narrow",
+            "ok": true,
+            "attempt_count": 3,
+            "initial_thickness_mm": 5.0,
+            "final_thickness_mm": 17.0,
+            "elapsed_s": 41.205,
+            "finalized": true,
+            "error": null
+          },
+          {
+            "plate_id": "plate-10-custom",
+            "ok": true,
+            "attempt_count": 1,
+            "initial_thickness_mm": 7.5,
+            "final_thickness_mm": 7.5,
+            "elapsed_s": 17.428,
+            "finalized": true,
+            "error": null
+          }
+        ]
+      },
+      "evidence": ".runs/gates/e2e_ten/summary.json"
+    }
+  },
+  "overall": {
+    "g0_to_g5_passed": true,
+    "g5b_ten_plate_passed": true,
+    "all_gates_passed": true,
+    "limitations": [
+      "Gate 2 automated checks passed; no human machinist reviewed the drawings.",
+      "Gate 0 SolidCraft CLI 0.75.0 has no FEA command; FEA evidence for all ten plates comes from text-to-cad/CalculiX.",
+      "FEA is linear elastic static screening with a band-distributed end load; not a certified or nonlinear analysis.",
+      "CAM is a 2.5D plate heightmap simulation; no holder, fixture, or machine-dynamics collision model."
+    ]
+  }
+}

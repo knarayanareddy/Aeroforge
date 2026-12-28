@@ -1,0 +1,8 @@
+{
+  "schema": "loop.constraints.v1",
+  "min_safety_factor": 2.0,
+  "max_deflection_m": 0.001,
+  "max_mass_kg": null,
+  "max_mesh_change_pct": 5.0,
+  "max_iterations": 6
+}

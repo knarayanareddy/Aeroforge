@@ -1,0 +1,695 @@
+[
+  {
+    "display_value": 140.0,
+    "name": "L",
+    "unit": "mm",
+    "value": 140.0
+  },
+  {
+    "display_value": 120.0,
+    "name": "W",
+    "unit": "mm",
+    "value": 120.0
+  },
+  {
+    "display_value": 6.0,
+    "name": "T",
+    "unit": "mm",
+    "value": 6.0
+  },
+  {
+    "display_value": 8.0,
+    "name": "corner_r",
+    "unit": "mm",
+    "value": 8.0
+  },
+  {
+    "display_value": 18.0,
+    "name": "inset",
+    "unit": "mm",
+    "value": 18.0
+  },
+  {
+    "display_value": 10.0,
+    "name": "hole_d",
+    "unit": "mm",
+    "value": 10.0
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "name": "PlateSketch",
+    "projected": null,
+    "sketch": 1,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [
+      "k1",
+      "k2",
+      "k3",
+      "k4",
+      "k5",
+      "k6"
+    ],
+    "corners": {
+      "bottom_left": "p1",
+      "bottom_right": "p2",
+      "top_left": "p4",
+      "top_right": "p3"
+    },
+    "created": {
+      "constraints": [
+        "k1",
+        "k2",
+        "k3",
+        "k4",
+        "k5",
+        "k6"
+      ],
+      "curves": [
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5",
+        "l6"
+      ],
+      "dimensions": [
+        "k7",
+        "k8"
+      ],
+      "points": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ]
+    },
+    "curves": [
+      "l1",
+      "l2",
+      "l3",
+      "l4"
+    ],
+    "dimensions": {
+      "height": {
+        "created": {
+          "constraints": [],
+          "curves": [],
+          "dimensions": [
+            "k7"
+          ],
+          "points": []
+        },
+        "expression": "W",
+        "measured": 120.0,
+        "param": "d1",
+        "sketch": {
+          "dof": 1,
+          "solved": true
+        },
+        "type": "LinearDimension",
+        "unit": "mm"
+      },
+      "width": {
+        "created": {
+          "constraints": [],
+          "curves": [],
+          "dimensions": [
+            "k8"
+          ],
+          "points": []
+        },
+        "expression": "L",
+        "measured": 140.0,
+        "param": "d2",
+        "sketch": {
+          "dof": 0,
+          "solved": true
+        },
+        "type": "LinearDimension",
+        "unit": "mm"
+      }
+    },
+    "sides": {
+      "bottom": "l1",
+      "left": "l4",
+      "right": "l2",
+      "top": "l3"
+    },
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 1
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Plate"
+    ],
+    "feature": 2,
+    "ms": 8.389485,
+    "name": "Plate",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 3,
+    "ms": 20.471973000000002,
+    "name": "Corners",
+    "picks": [
+      {
+        "body": "Plate",
+        "distance": 0.0,
+        "edge": "F2:side:l2|F2:side:l3",
+        "index": 4,
+        "pick": [
+          70.0,
+          60.0,
+          3.0
+        ]
+      },
+      {
+        "body": "Plate",
+        "distance": 0.0,
+        "edge": "F2:side:l3|F2:side:l4",
+        "index": 6,
+        "pick": [
+          -70.0,
+          60.0,
+          3.0
+        ]
+      },
+      {
+        "body": "Plate",
+        "distance": 0.0,
+        "edge": "F2:side:l1|F2:side:l2",
+        "index": 10,
+        "pick": [
+          70.0,
+          -60.0,
+          3.0
+        ]
+      },
+      {
+        "body": "Plate",
+        "distance": 0.0,
+        "edge": "F2:side:l1|F2:side:l4",
+        "index": 8,
+        "pick": [
+          -70.0,
+          -60.0,
+          3.0
+        ]
+      }
+    ],
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "name": "HolePts",
+    "projected": null,
+    "sketch": 4,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": [
+        "p1"
+      ]
+    },
+    "point": "p1",
+    "sketch": {
+      "dof": 2,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 0,
+    "sketch": 4
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 5,
+    "ms": 22.937684,
+    "name": "Hole",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 6,
+    "ms": 58.497788,
+    "name": "Holes",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "id": "81wvawz134mcw",
+    "name": "PlateDrawing",
+    "sheets": [
+      {
+        "id": "1e2mpzmgxzx2t",
+        "name": "Sheet 1",
+        "views": 4
+      }
+    ]
+  },
+  {
+    "added": [
+      {
+        "dimension": "etp3qyky7bpbc",
+        "from": {
+          "feature": 2,
+          "kind": "feature",
+          "param": "Distance"
+        }
+      },
+      {
+        "dimension": "37cwfwwjxfksx",
+        "from": {
+          "feature": 5,
+          "kind": "feature",
+          "param": "Diameter"
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "from": {
+          "constraint": "k7",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "not_face_on",
+        "why": "the view doesn't look along the sketch's normal"
+      },
+      {
+        "from": {
+          "constraint": "k8",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "not_face_on",
+        "why": "the view doesn't look along the sketch's normal"
+      },
+      {
+        "from": {
+          "feature": 3,
+          "kind": "feature",
+          "param": "Radius"
+        },
+        "reason": "unmeasurable",
+        "why": "invalid parameters for `drawing.dimension.from_model`: edge `F2:top|F3:blend(F2:side:l1|F2:side:l4)` isn't a circle in this view (it isn't parallel to it)"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing 2"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing 2"
+      }
+    ]
+  },
+  {
+    "added": [
+      {
+        "dimension": "1n9f4rfmq7b4a",
+        "from": {
+          "feature": 3,
+          "kind": "feature",
+          "param": "Radius"
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "from": {
+          "constraint": "k7",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "value_differs",
+        "why": "what it found reads 104.00 mm, the model dimension is 120.00 mm"
+      },
+      {
+        "from": {
+          "constraint": "k8",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "value_differs",
+        "why": "what it found reads 124.00 mm, the model dimension is 140.00 mm"
+      },
+      {
+        "from": {
+          "feature": 2,
+          "kind": "feature",
+          "param": "Distance"
+        },
+        "reason": "already_shown",
+        "shown_as": "etp3qyky7bpbc",
+        "why": "dimension etp3qyky7bpbc shows it"
+      },
+      {
+        "from": {
+          "feature": 5,
+          "kind": "feature",
+          "param": "Diameter"
+        },
+        "reason": "already_shown",
+        "shown_as": "37cwfwwjxfksx",
+        "why": "dimension 37cwfwwjxfksx shows it"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing 2"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing 2"
+      }
+    ]
+  },
+  {
+    "added": [],
+    "skipped": [
+      {
+        "from": {
+          "constraint": "k7",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "not_face_on",
+        "why": "the view doesn't look along the sketch's normal"
+      },
+      {
+        "from": {
+          "constraint": "k8",
+          "kind": "sketch",
+          "sketch": 1
+        },
+        "reason": "not_face_on",
+        "why": "the view doesn't look along the sketch's normal"
+      },
+      {
+        "from": {
+          "feature": 2,
+          "kind": "feature",
+          "param": "Distance"
+        },
+        "reason": "already_shown",
+        "shown_as": "etp3qyky7bpbc",
+        "why": "dimension etp3qyky7bpbc shows it"
+      },
+      {
+        "from": {
+          "feature": 3,
+          "kind": "feature",
+          "param": "Radius"
+        },
+        "reason": "already_shown",
+        "shown_as": "1n9f4rfmq7b4a",
+        "why": "dimension 1n9f4rfmq7b4a shows it"
+      },
+      {
+        "from": {
+          "feature": 5,
+          "kind": "feature",
+          "param": "Diameter"
+        },
+        "reason": "already_shown",
+        "shown_as": "37cwfwwjxfksx",
+        "why": "dimension 37cwfwwjxfksx shows it"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing"
+      },
+      {
+        "from": {
+          "feature": 6,
+          "kind": "feature",
+          "param": "Spacing 2"
+        },
+        "reason": "not_supported",
+        "why": "not supported yet: a feature's Spacing 2"
+      }
+    ]
+  },
+  {
+    "bytes": 71632,
+    "dimensions": [
+      {
+        "dimension": "1n9f4rfmq7b4a",
+        "drawn": true,
+        "status": "ok",
+        "view": "70en6pqt2k8f7"
+      },
+      {
+        "dimension": "37cwfwwjxfksx",
+        "drawn": true,
+        "status": "ok",
+        "view": "eq9yptpvc5tkp"
+      },
+      {
+        "dimension": "etp3qyky7bpbc",
+        "drawn": true,
+        "status": "ok",
+        "view": "eq9yptpvc5tkp"
+      }
+    ],
+    "fills": [],
+    "format": "pdf",
+    "pages": [
+      "1e2mpzmgxzx2t"
+    ],
+    "path": "/workspace/chats/6d9ee179e346a5eed704484f/gate0/artifacts/solidcraft/plate-06-wide/drawing.pdf",
+    "report": {
+      "pieces_merged": 0,
+      "widths_snapped": 0
+    },
+    "sheet": "1e2mpzmgxzx2t",
+    "sketches": [],
+    "stamp": {
+      "design": "Untitled",
+      "design_hash": "d0fd516efc4c69366308d93f1ec666a75cc3c41436a11c8b1579fe6e8c777e5a",
+      "drawing": "PlateDrawing",
+      "line": "Untitled | ID d0fd516efc4c | Unsigned",
+      "version": "0.75.0"
+    },
+    "tables": [],
+    "views": [
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 4.180898,
+          "prepare_ms": 28.403855,
+          "projection_ms": 11.339559999999999,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "27618g4jad1m6"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 18.921285,
+          "prepare_ms": 0.0014249999999999998,
+          "projection_ms": 24.156251,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "70en6pqt2k8f7"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 2.981513,
+          "prepare_ms": 0.001625,
+          "projection_ms": 17.601027000000002,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "af9gjrqvk8t9y"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 3.464467,
+          "prepare_ms": 0.001398,
+          "projection_ms": 10.375716,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "eq9yptpvc5tkp"
+      }
+    ]
+  },
+  {
+    "bytes": 1234089,
+    "dimensions": [
+      {
+        "dimension": "1n9f4rfmq7b4a",
+        "drawn": true,
+        "status": "ok",
+        "view": "70en6pqt2k8f7"
+      },
+      {
+        "dimension": "37cwfwwjxfksx",
+        "drawn": true,
+        "status": "ok",
+        "view": "eq9yptpvc5tkp"
+      },
+      {
+        "dimension": "etp3qyky7bpbc",
+        "drawn": true,
+        "status": "ok",
+        "view": "eq9yptpvc5tkp"
+      }
+    ],
+    "fills": [],
+    "format": "dxf",
+    "path": "/tmp/loop-tools/gate0-work/solidcraft/plate-06-wide/drawing.dxf",
+    "report": {
+      "pictures_left_out": 0,
+      "pieces_merged": 0,
+      "widths_snapped": 0
+    },
+    "sheet": "1e2mpzmgxzx2t",
+    "sketches": [],
+    "tables": [],
+    "views": [
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 4.180898,
+          "prepare_ms": 28.403855,
+          "projection_ms": 11.339559999999999,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "27618g4jad1m6"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 18.921285,
+          "prepare_ms": 0.0014249999999999998,
+          "projection_ms": 24.156251,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "70en6pqt2k8f7"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 2.981513,
+          "prepare_ms": 0.001625,
+          "projection_ms": 17.601027000000002,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "af9gjrqvk8t9y"
+      },
+      {
+        "stats": {
+          "bodies": 1,
+          "occlusion_ms": 3.464467,
+          "prepare_ms": 0.001398,
+          "projection_ms": 10.375716,
+          "segments": 0,
+          "shared_meshes": 0,
+          "triangles": 0
+        },
+        "status": "drawn",
+        "view": "eq9yptpvc5tkp"
+      }
+    ]
+  }
+]

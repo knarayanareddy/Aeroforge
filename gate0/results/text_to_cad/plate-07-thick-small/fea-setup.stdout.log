@@ -1,0 +1,17 @@
+/workspace/chats/6d9ee179e346a5eed704484f/gate0/artifacts/text_to_cad/plate-07-thick-small/model.step: 1 parts, 0 touching pairs
+  mounting_plate mounting_plate  9.736e+04 mm^3
+mounting_plate: 14 faces
+  mounting_plate/f:mounting_plate.extrude1~5e753c58dd16     992.00 mm^2  at (-45.00, -0.00, 8.00)  plane, normal -X, 5th largest
+  mounting_plate/f:mounting_plate.extrude1~f14780bdc056     100.53 mm^2  at (-43.55, -33.55, 8.00)  cylinder, 11th largest
+  mounting_plate/f:mounting_plate.extrude1~a14459540c8a     100.53 mm^2  at (-43.55, 33.55, 8.00)  cylinder, 12th largest
+  mounting_plate/f:mounting_plate.cut1~45d60eaae1e1    6085.20 mm^2  at (0.00, -0.00, 0.00)  plane, normal -Z, largest
+  mounting_plate/f:mounting_plate.cut1~ca57d7090967    6085.20 mm^2  at (0.00, -0.00, 16.00)  plane, normal +Z, 2nd largest
+  mounting_plate/f:mounting_plate.extrude1~32c469cc66d3    1312.00 mm^2  at (0.00, -35.00, 8.00)  plane, normal -Y, 3rd largest
+  mounting_plate/f:mounting_plate.extrude1~a021247ef3bb    1312.00 mm^2  at (0.00, 35.00, 8.00)  plane, normal +Y, 4th largest
+  mounting_plate/f:mounting_plate.extrude1~cd850b34abb2     100.53 mm^2  at (43.55, -33.55, 8.00)  cylinder, 13th largest
+  mounting_plate/f:mounting_plate.extrude1~8196357c963a     100.53 mm^2  at (43.55, 33.55, 8.00)  cylinder, 14th largest
+  mounting_plate/f:mounting_plate.extrude1~2845d7689e38     992.00 mm^2  at (45.00, -0.00, 8.00)  plane, normal +X, 6th largest
+  mounting_plate/f:mounting_plate.cut1~7473710074d5     402.12 mm^2  at (-34.00, -24.00, 8.00)  cylinder, 7th largest
+  mounting_plate/f:mounting_plate.cut1~88cbe8aed01f     402.12 mm^2  at (34.00, -24.00, 8.00)  cylinder, 8th largest
+  mounting_plate/f:mounting_plate.cut1~7784af8d007c     402.12 mm^2  at (-34.00, 24.00, 8.00)  cylinder, 9th largest
+  mounting_plate/f:mounting_plate.cut1~1873beee733b     402.12 mm^2  at (34.00, 24.00, 8.00)  cylinder, 10th largest

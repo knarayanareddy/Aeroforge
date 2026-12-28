@@ -1,0 +1,513 @@
+{
+  "criteria": {
+    "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI; all four stages pass; the eight required artifacts exist and every hash verifies.",
+    "G6.2": "Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.",
+    "G6.3": "A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/draw, and leaves both null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch.",
+    "G6.4": "Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact.",
+    "G6.5": "assembly_draw emits SVG, PDF, and JSON from real STEP hidden-line TOP/SIDE/FRONT views; drawing schema, title block, BOM summary, extents, instance/subsystem totals, NOT FOR MANUFACTURE warning, and file sizes pass; manifest drawing agrees with the artifact.",
+    "G6.6": "A real MCP client sends a too-short car, receives a failed manifest, repairs the envelope, and receives a passing four-stage manifest in two real evaluations."
+  },
+  "generated_at": "2026-12-28T11:03:16Z",
+  "limits": [
+    "The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.",
+    "assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views; they have no dimensions, GD&T, sections, tolerance stack-up, or human checker approval.",
+    "assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; it does not check part-to-part interference, clearance, or contacts, and concept packs can contain overlapping solids.",
+    "No full-vehicle FEA or full-vehicle CAM planning is part of Gate G6. G7 qualifies one plate bracket per pack under the generic plate load case only.",
+    "Fasteners, wiring, hydraulic routing, brackets, and other small hardware are represented coarsely or not individually modelled.",
+    "Mass from STEP is measured solid volume x mapped nominal material density; the analytic BOM mass is the screening roll-up. STEP carries geometry, not material assignments.",
+    "Hierarchy is one optional parent link per component, one level deep in the benchmark packs; there are no assembly mates, joints, or kinematic constraints.",
+    "Airliner geometry and masses have no airworthiness, certification, or OEM-data value; car and truck packs are not road-legal designs.",
+    "A wheel needs at least three spokes to make one connected solid; the schema enforces spoke_count in [3, 60]."
+  ],
+  "mcp_loop": {
+    "attempt_count": 2,
+    "attempt_labels": [
+      "too-short-envelope",
+      "repaired-envelope"
+    ],
+    "attempt_statuses": [
+      "failed",
+      "passed"
+    ],
+    "elapsed_s": 19.997,
+    "error": null,
+    "errors": [],
+    "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g6/sessions/assemblies/51ccd8d1-260d-4901-844f-1c32e82669cd/assembly-manifest.json",
+    "name": "E_mcp_assembly_loop",
+    "ok": true,
+    "returncode": 0,
+    "summary_path": ".runs/gates/g6/mcp_loop_summary.json"
+  },
+  "negative_tests": [
+    {
+      "assembly_check_status": "failed",
+      "elapsed_s": 6.138,
+      "errors": [],
+      "exit_code": 2,
+      "failed_checks": [
+        "bounds_within_envelope",
+        "scale_match"
+      ],
+      "job": ".runs/gates/g6/negative/envelope_scale_cheat",
+      "name": "A_envelope_scale_cheat",
+      "ok": true,
+      "overall_status": "failed",
+      "passed": false,
+      "qa_passed": false,
+      "stderr_log": ".runs/gates/g6/logs/negative_a.stderr.log"
+    },
+    {
+      "elapsed_s": 0.002,
+      "error_code": "invalid_input",
+      "errors": [],
+      "exit_code": 1,
+      "job": ".runs/gates/g6/negative/B_missing_subsystem",
+      "name": "B_missing_subsystem",
+      "ok": true,
+      "stderr_log": ".runs/gates/g6/logs/B_missing_subsystem.stderr.log"
+    },
+    {
+      "elapsed_s": 0.002,
+      "error_code": "invalid_input",
+      "errors": [],
+      "exit_code": 1,
+      "job": ".runs/gates/g6/negative/C_duplicate_id",
+      "name": "C_duplicate_id",
+      "ok": true,
+      "stderr_log": ".runs/gates/g6/logs/C_duplicate_id.stderr.log"
+    },
+    {
+      "adapter_error_code": "assembly_qa_failed",
+      "adapter_status": "failed",
+      "checked_against_spec": "car.json (mismatched)",
+      "elapsed_s": 2.012,
+      "errors": [],
+      "failed_checks": [
+        "scale_match",
+        "solid_count_match",
+        "volume_match"
+      ],
+      "job": ".runs/gates/g6/negative/check_mismatch",
+      "name": "D_independent_check_rejects_mismatched_step",
+      "ok": true,
+      "qa_passed": false,
+      "returncode": 0,
+      "source_pack": "bicycle"
+    }
+  ],
+  "overall": {
+    "all_five_packs_run": true,
+    "mcp_loop": "passed",
+    "mcp_loop_ok": true,
+    "negatives_ok": true,
+    "negatives_passed": 4,
+    "negatives_total": 4,
+    "packs_ok": true,
+    "packs_passed": 5,
+    "packs_total": 5,
+    "passed": true
+  },
+  "packs": [
+    {
+      "artifact_count": 8,
+      "bom_mass_kg": 15.245646844,
+      "center_of_mass_m": [
+        0.808580692084,
+        -0.0036802837,
+        0.503917845795
+      ],
+      "component_types": 77,
+      "drawing": {
+        "scale": "1:20",
+        "views": [
+          "front",
+          "isometric",
+          "side",
+          "top"
+        ],
+        "visible_paths": 2113
+      },
+      "elapsed_s": 16.664,
+      "envelope_m": {
+        "height": 1.1,
+        "length": 1.8,
+        "width": 0.62
+      },
+      "errors": [],
+      "exit_code": 0,
+      "extents_m": {
+        "height": 1.1000000001,
+        "length": 1.8000000002,
+        "width": 0.62
+      },
+      "hierarchy": {
+        "max_depth": 1,
+        "parent_links": 72,
+        "roots": [
+          "cockpit.handlebar",
+          "drivetrain.chainring",
+          "frame.head_tube",
+          "wheels.rear_brake_disc",
+          "wheels.rear_wheel"
+        ]
+      },
+      "instance_count": 80,
+      "integrity_mass_kg": 15.246560062162,
+      "integrity_mass_relative_error": 5.99e-05,
+      "job": ".runs/gates/g6/bicycle",
+      "mass_budget_kg": 20.0,
+      "mass_kg": 15.245646843565,
+      "ok": true,
+      "pack": "bicycle",
+      "principal_moments_kg_m2": [
+        0.95883316205,
+        3.542195616742,
+        4.412563242615
+      ],
+      "scale_ratio": {
+        "height": 1.000000000090909,
+        "length": 1.0000000001111111,
+        "width": 1.0
+      },
+      "step_bytes": 2212826,
+      "subsystems": [
+        "brakes",
+        "cockpit",
+        "drivetrain",
+        "frame",
+        "wheels"
+      ],
+      "volume_m3": 0.007153386415394,
+      "volume_relative_error": 0.00011607
+    },
+    {
+      "artifact_count": 8,
+      "bom_mass_kg": 1702.545177236,
+      "center_of_mass_m": [
+        2.006337010797,
+        -0.013006699735,
+        0.55522476032
+      ],
+      "component_types": 240,
+      "drawing": {
+        "scale": "1:25",
+        "views": [
+          "front",
+          "isometric",
+          "side",
+          "top"
+        ],
+        "visible_paths": 2106
+      },
+      "elapsed_s": 16.027,
+      "envelope_m": {
+        "height": 1.45,
+        "length": 4.7,
+        "width": 1.85
+      },
+      "errors": [],
+      "exit_code": 0,
+      "extents_m": {
+        "height": 1.4500000001,
+        "length": 4.7,
+        "width": 1.8500000002
+      },
+      "hierarchy": {
+        "max_depth": 1,
+        "parent_links": 229,
+        "roots": [
+          "body.front_bumper",
+          "brakes.front_left_rotor",
+          "cabin.front_seat_base_left",
+          "electrical.battery",
+          "exhaust.front_pipe",
+          "fuel.tank",
+          "powertrain.engine_block",
+          "steering.rack",
+          "suspension.front_left_lower_arm",
+          "thermal.radiator",
+          "wheels.front_left_wheel"
+        ]
+      },
+      "instance_count": 268,
+      "integrity_mass_kg": 1702.557673919708,
+      "integrity_mass_relative_error": 7.34e-06,
+      "job": ".runs/gates/g6/car",
+      "mass_budget_kg": 2000.0,
+      "mass_kg": 1702.545177235687,
+      "ok": true,
+      "pack": "car",
+      "principal_moments_kg_m2": [
+        452.64422547748,
+        2365.679140491844,
+        2597.565261780449
+      ],
+      "scale_ratio": {
+        "height": 1.0000000000689655,
+        "length": 1.0,
+        "width": 1.0000000001081082
+      },
+      "step_bytes": 4174322,
+      "subsystems": [
+        "body",
+        "brakes",
+        "cabin",
+        "electrical",
+        "exhaust",
+        "fuel",
+        "powertrain",
+        "steering",
+        "suspension",
+        "thermal",
+        "wheels"
+      ],
+      "volume_m3": 0.897174881039181,
+      "volume_relative_error": 1.266e-05
+    },
+    {
+      "artifact_count": 8,
+      "bom_mass_kg": 10951.280622116,
+      "center_of_mass_m": [
+        3.569216807574,
+        0.002995856606,
+        1.227165214924
+      ],
+      "component_types": 304,
+      "drawing": {
+        "scale": "1:50",
+        "views": [
+          "front",
+          "isometric",
+          "side",
+          "top"
+        ],
+        "visible_paths": 2154
+      },
+      "elapsed_s": 27.933,
+      "envelope_m": {
+        "height": 3.4,
+        "length": 8.5,
+        "width": 2.5
+      },
+      "errors": [],
+      "exit_code": 0,
+      "extents_m": {
+        "height": 3.4000000001,
+        "length": 8.5,
+        "width": 2.5000000002
+      },
+      "hierarchy": {
+        "max_depth": 1,
+        "parent_links": 290,
+        "roots": [
+          "brakes.front_left_rotor",
+          "cab.floor",
+          "cabin.seat_base_left",
+          "cargo.floor",
+          "chassis.rail_left",
+          "electrical.battery_left",
+          "exhaust.downpipe",
+          "fuel.tank",
+          "lighting.headlight_left",
+          "powertrain.engine_block",
+          "steering.gearbox",
+          "suspension.front_leaf_left",
+          "thermal.radiator",
+          "wheels.front_left_wheel"
+        ]
+      },
+      "instance_count": 437,
+      "integrity_mass_kg": 10951.297022818702,
+      "integrity_mass_relative_error": 1.5e-06,
+      "job": ".runs/gates/g6/truck",
+      "mass_budget_kg": 12000.0,
+      "mass_kg": 10951.280622115615,
+      "ok": true,
+      "pack": "truck",
+      "principal_moments_kg_m2": [
+        13026.757309090886,
+        78959.79344293216,
+        81805.98378082915
+      ],
+      "scale_ratio": {
+        "height": 1.0000000000294118,
+        "length": 1.0,
+        "width": 1.00000000008
+      },
+      "step_bytes": 7470198,
+      "subsystems": [
+        "brakes",
+        "cab",
+        "cabin",
+        "cargo",
+        "chassis",
+        "electrical",
+        "exhaust",
+        "fuel",
+        "lighting",
+        "powertrain",
+        "steering",
+        "suspension",
+        "thermal",
+        "wheels"
+      ],
+      "volume_m3": 3.864932298259671,
+      "volume_relative_error": 3.86e-06
+    },
+    {
+      "artifact_count": 8,
+      "bom_mass_kg": 88640.51428625,
+      "center_of_mass_m": [
+        19.539718696819,
+        -0.002894590879,
+        5.044173242032
+      ],
+      "component_types": 184,
+      "drawing": {
+        "scale": "1:250",
+        "views": [
+          "front",
+          "side",
+          "top"
+        ],
+        "visible_paths": 1325
+      },
+      "elapsed_s": 55.111,
+      "envelope_m": {
+        "height": 13.56,
+        "length": 47.32,
+        "width": 38.05
+      },
+      "errors": [],
+      "exit_code": 0,
+      "extents_m": {
+        "height": 13.5600000002,
+        "length": 47.3200000002,
+        "width": 38.0500000002
+      },
+      "hierarchy": {
+        "max_depth": 1,
+        "parent_links": 176,
+        "roots": [
+          "cabin.seat.premium.cushion.c0",
+          "empennage.hstab.l",
+          "fuselage.nose",
+          "landing_gear.nose_wheel",
+          "payload.cargo_door.l",
+          "propulsion.b752_l.nacelle",
+          "systems.avionics_rack.0",
+          "wing.l"
+        ]
+      },
+      "instance_count": 979,
+      "integrity_mass_kg": 88640.81410681718,
+      "integrity_mass_relative_error": 3.38e-06,
+      "job": ".runs/gates/g6/boeing_757_200",
+      "mass_budget_kg": 115680.0,
+      "mass_kg": 88640.51428625008,
+      "ok": true,
+      "pack": "boeing_757_200",
+      "principal_moments_kg_m2": [
+        2406218.4753113477,
+        11979587.227142463,
+        14000154.049080297
+      ],
+      "scale_ratio": {
+        "height": 1.0000000000147493,
+        "length": 1.0000000000042264,
+        "width": 1.0000000000052562
+      },
+      "step_bytes": 19370712,
+      "subsystems": [
+        "cabin",
+        "empennage",
+        "fuselage",
+        "landing_gear",
+        "payload",
+        "propulsion",
+        "systems",
+        "wing"
+      ],
+      "volume_m3": 58.94138660533796,
+      "volume_relative_error": 3.25e-06
+    },
+    {
+      "artifact_count": 8,
+      "bom_mass_kg": 321021.013692382,
+      "center_of_mass_m": [
+        26.353932110578,
+        -0.00081494381,
+        9.051173737638
+      ],
+      "component_types": 342,
+      "drawing": {
+        "scale": "1:500",
+        "views": [
+          "front",
+          "side",
+          "top"
+        ],
+        "visible_paths": 2210
+      },
+      "elapsed_s": 104.602,
+      "envelope_m": {
+        "height": 24.09,
+        "length": 72.72,
+        "width": 79.75
+      },
+      "errors": [],
+      "exit_code": 0,
+      "extents_m": {
+        "height": 24.0900000002,
+        "length": 72.7200000002,
+        "width": 79.7500000002
+      },
+      "hierarchy": {
+        "max_depth": 1,
+        "parent_links": 334,
+        "roots": [
+          "cabin.seat.first.cushion.c0",
+          "empennage.hstab.l",
+          "fuselage.nose",
+          "landing_gear.nose_wheels",
+          "payload.cargo_door.l",
+          "propulsion.a388_inboard_l.nacelle",
+          "systems.avionics_rack.0",
+          "wing.l"
+        ]
+      },
+      "instance_count": 2319,
+      "integrity_mass_kg": 321021.9548824384,
+      "integrity_mass_relative_error": 2.93e-06,
+      "job": ".runs/gates/g6/airbus_a380_800",
+      "mass_budget_kg": 575000.0,
+      "mass_kg": 321021.0136923818,
+      "ok": true,
+      "pack": "airbus_a380_800",
+      "principal_moments_kg_m2": [
+        46956739.02064534,
+        77661359.72095075,
+        119323229.50642085
+      ],
+      "scale_ratio": {
+        "height": 1.0000000000083022,
+        "length": 1.0000000000027502,
+        "width": 1.0000000000025078
+      },
+      "step_bytes": 52366929,
+      "subsystems": [
+        "cabin",
+        "empennage",
+        "fuselage",
+        "landing_gear",
+        "payload",
+        "propulsion",
+        "systems",
+        "wing"
+      ],
+      "volume_m3": 212.90330977791209,
+      "volume_relative_error": 1.78e-06
+    }
+  ],
+  "schema": "loop.assembly-gate-results.v1"
+}

@@ -1,0 +1,4 @@
+built model.py::mounting_plate cold in 5.07s: bodies 1 run; 31 misses, 0 hits; body 0.54s, names 0.01s, document 0.00s
+  parts 1 · bounds 80 × 50 × 5 mm · joints 0 · sequences 0
+  id: adc32c61-6641-5f95-b434-9d5441bc36cf
+  view: http://127.0.0.1:3245/adc32c61-6641-5f95-b434-9d5441bc36cf?token=32503680000.NwOk2xeVwWxjWtMXQLMS73mE15N8-9BBDYMIBfephN8

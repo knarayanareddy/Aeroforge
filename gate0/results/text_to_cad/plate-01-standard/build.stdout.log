@@ -1,0 +1,4 @@
+took model.py::mounting_plate warm in 0.05s: its document in memory holds the model's key, 1 body loaded, nothing ran
+  parts 1 · bounds 120 × 80 × 6 mm · joints 0 · sequences 0
+  id: b9ba8457-c593-5fad-b89e-a4605b45bcd2
+  view: http://127.0.0.1:3245/b9ba8457-c593-5fad-b89e-a4605b45bcd2?token=32503680000.NwOk2xeVwWxjWtMXQLMS73mE15N8-9BBDYMIBfephN8
