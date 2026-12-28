@@ -30,6 +30,7 @@ pub struct EngineConfig {
     pub fea_timeout: Duration,
     pub draw_timeout: Duration,
     pub assembly_timeout: Duration,
+    pub interference_timeout: Duration,
 }
 
 impl EngineConfig {
@@ -60,6 +61,7 @@ impl EngineConfig {
             fea_timeout: Duration::from_secs(300),
             draw_timeout: Duration::from_secs(120),
             assembly_timeout: Duration::from_secs(300),
+            interference_timeout: Duration::from_secs(600),
         }
     }
 

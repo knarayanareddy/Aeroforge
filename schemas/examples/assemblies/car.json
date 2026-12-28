@@ -46,7 +46,7 @@
           0.12
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0002",
       "pattern": {
         "count": 1,
@@ -76,7 +76,7 @@
       "parameters": {
         "size_m": [
           3.9,
-          1.55,
+          1.3,
           0.0025
         ]
       },
@@ -114,7 +114,7 @@
           0.0025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0004",
       "pattern": {
         "count": 1,
@@ -127,7 +127,7 @@
       "position_m": [
         1.08,
         0.0,
-        0.84
+        0.862
       ],
       "rotation_deg": [
         0.0,
@@ -148,7 +148,7 @@
           0.0025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0005",
       "pattern": {
         "count": 1,
@@ -182,7 +182,7 @@
           0.0025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0006",
       "pattern": {
         "count": 1,
@@ -216,7 +216,7 @@
           0.006
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0007",
       "pattern": {
         "count": 1,
@@ -250,7 +250,7 @@
           0.14
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0008",
       "pattern": {
         "count": 1,
@@ -284,7 +284,7 @@
           0.2
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0009",
       "pattern": {
         "count": 1,
@@ -318,7 +318,7 @@
           0.45
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0010",
       "pattern": {
         "count": 1,
@@ -352,7 +352,7 @@
           0.45
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0011",
       "pattern": {
         "count": 1,
@@ -386,7 +386,7 @@
           0.2
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0012",
       "pattern": {
         "count": 1,
@@ -420,7 +420,7 @@
           0.025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0013",
       "pattern": {
         "count": 1,
@@ -432,7 +432,7 @@
       },
       "position_m": [
         2.25,
-        -0.918,
+        -0.9045000000000001,
         0.83
       ],
       "rotation_deg": [
@@ -454,7 +454,7 @@
           0.025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_left",
       "part_number": "CAR-0014",
       "pattern": {
         "count": 1,
@@ -466,7 +466,7 @@
       },
       "position_m": [
         3.0,
-        -0.918,
+        -0.9045000000000001,
         0.83
       ],
       "rotation_deg": [
@@ -495,7 +495,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0015",
       "pattern": {
         "count": 1,
@@ -525,18 +525,18 @@
       "parameters": {
         "end_m": [
           1.56,
-          -0.7,
+          -0.765978871,
           1.4
         ],
         "outer_diameter_m": 0.055,
         "start_m": [
           1.66,
-          -0.72,
+          -0.785978871,
           0.9
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0016",
       "pattern": {
         "count": 1,
@@ -577,7 +577,7 @@
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0017",
       "pattern": {
         "count": 1,
@@ -608,17 +608,17 @@
         "end_m": [
           3.14,
           -0.7,
-          1.4
+          1.3780599809999998
         ],
         "outer_diameter_m": 0.06,
         "start_m": [
           3.05,
           -0.72,
-          0.9
+          0.878059981
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0018",
       "pattern": {
         "count": 1,
@@ -652,7 +652,7 @@
           0.38
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0019",
       "pattern": {
         "count": 1,
@@ -686,7 +686,7 @@
           0.38
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_left",
       "part_number": "CAR-0020",
       "pattern": {
         "count": 1,
@@ -720,7 +720,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0021",
       "pattern": {
         "count": 1,
@@ -749,12 +749,12 @@
       "name": "Windshield wiper, left",
       "parameters": {
         "size_m": [
-          0.32,
+          0.26,
           0.014,
           0.012
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.windshield",
       "part_number": "CAR-0022",
       "pattern": {
         "count": 1,
@@ -765,7 +765,7 @@
         ]
       },
       "position_m": [
-        1.6,
+        1.15,
         -0.24,
         0.965
       ],
@@ -788,7 +788,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0023",
       "pattern": {
         "count": 1,
@@ -800,7 +800,7 @@
       },
       "position_m": [
         1.58,
-        -0.905,
+        -0.9015000000000001,
         0.86
       ],
       "rotation_deg": [
@@ -822,7 +822,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0024",
       "pattern": {
         "count": 1,
@@ -834,7 +834,7 @@
       },
       "position_m": [
         1.58,
-        -0.905,
+        -0.9015000000000001,
         0.55
       ],
       "rotation_deg": [
@@ -856,7 +856,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_left",
       "part_number": "CAR-0025",
       "pattern": {
         "count": 1,
@@ -868,8 +868,8 @@
       },
       "position_m": [
         2.36,
-        -0.905,
-        0.86
+        -0.9015000000000001,
+        0.8765
       ],
       "rotation_deg": [
         0.0,
@@ -890,7 +890,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_left",
       "part_number": "CAR-0026",
       "pattern": {
         "count": 1,
@@ -902,7 +902,7 @@
       },
       "position_m": [
         2.36,
-        -0.905,
+        -0.9015000000000001,
         0.55
       ],
       "rotation_deg": [
@@ -924,7 +924,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_left",
       "part_number": "CAR-0027",
       "pattern": {
         "count": 1,
@@ -958,7 +958,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_left",
       "part_number": "CAR-0028",
       "pattern": {
         "count": 1,
@@ -992,7 +992,7 @@
           0.14
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0029",
       "pattern": {
         "count": 1,
@@ -1026,7 +1026,7 @@
           0.2
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0030",
       "pattern": {
         "count": 1,
@@ -1060,7 +1060,7 @@
           0.45
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0031",
       "pattern": {
         "count": 1,
@@ -1094,7 +1094,7 @@
           0.45
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0032",
       "pattern": {
         "count": 1,
@@ -1128,7 +1128,7 @@
           0.2
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-0033",
       "pattern": {
         "count": 1,
@@ -1162,7 +1162,7 @@
           0.025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0034",
       "pattern": {
         "count": 1,
@@ -1174,7 +1174,7 @@
       },
       "position_m": [
         2.25,
-        0.918,
+        0.9045000000000001,
         0.83
       ],
       "rotation_deg": [
@@ -1196,7 +1196,7 @@
           0.025
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_right",
       "part_number": "CAR-0035",
       "pattern": {
         "count": 1,
@@ -1208,7 +1208,7 @@
       },
       "position_m": [
         3.0,
-        0.918,
+        0.9045000000000001,
         0.83
       ],
       "rotation_deg": [
@@ -1237,7 +1237,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0036",
       "pattern": {
         "count": 1,
@@ -1267,18 +1267,18 @@
       "parameters": {
         "end_m": [
           1.56,
-          0.7,
+          0.765978871,
           1.4
         ],
         "outer_diameter_m": 0.055,
         "start_m": [
           1.66,
-          0.72,
+          0.785978871,
           0.9
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0037",
       "pattern": {
         "count": 1,
@@ -1319,7 +1319,7 @@
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0038",
       "pattern": {
         "count": 1,
@@ -1350,17 +1350,17 @@
         "end_m": [
           3.14,
           0.7,
-          1.4
+          1.3780599809999998
         ],
         "outer_diameter_m": 0.06,
         "start_m": [
           3.05,
           0.72,
-          0.9
+          0.878059981
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0039",
       "pattern": {
         "count": 1,
@@ -1394,7 +1394,7 @@
           0.38
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0040",
       "pattern": {
         "count": 1,
@@ -1428,7 +1428,7 @@
           0.38
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_right",
       "part_number": "CAR-0041",
       "pattern": {
         "count": 1,
@@ -1462,7 +1462,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0042",
       "pattern": {
         "count": 1,
@@ -1491,12 +1491,12 @@
       "name": "Windshield wiper, right",
       "parameters": {
         "size_m": [
-          0.32,
+          0.26,
           0.014,
           0.012
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.windshield",
       "part_number": "CAR-0043",
       "pattern": {
         "count": 1,
@@ -1507,7 +1507,7 @@
         ]
       },
       "position_m": [
-        1.6,
+        1.15,
         0.24,
         0.965
       ],
@@ -1530,7 +1530,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0044",
       "pattern": {
         "count": 1,
@@ -1542,7 +1542,7 @@
       },
       "position_m": [
         1.58,
-        0.905,
+        0.9015000000000001,
         0.86
       ],
       "rotation_deg": [
@@ -1564,7 +1564,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0045",
       "pattern": {
         "count": 1,
@@ -1576,7 +1576,7 @@
       },
       "position_m": [
         1.58,
-        0.905,
+        0.9015000000000001,
         0.55
       ],
       "rotation_deg": [
@@ -1598,7 +1598,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_right",
       "part_number": "CAR-0046",
       "pattern": {
         "count": 1,
@@ -1610,8 +1610,8 @@
       },
       "position_m": [
         2.36,
-        0.905,
-        0.86
+        0.9015000000000001,
+        0.8765
       ],
       "rotation_deg": [
         0.0,
@@ -1632,7 +1632,7 @@
           0.05
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_right",
       "part_number": "CAR-0047",
       "pattern": {
         "count": 1,
@@ -1644,7 +1644,7 @@
       },
       "position_m": [
         2.36,
-        0.905,
+        0.9015000000000001,
         0.55
       ],
       "rotation_deg": [
@@ -1666,7 +1666,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.front_door_right",
       "part_number": "CAR-0048",
       "pattern": {
         "count": 1,
@@ -1700,7 +1700,7 @@
           0.1
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_door_right",
       "part_number": "CAR-0049",
       "pattern": {
         "count": 1,
@@ -1734,7 +1734,7 @@
           0.74
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0050",
       "pattern": {
         "count": 1,
@@ -1768,7 +1768,7 @@
           0.62
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.roof",
       "part_number": "CAR-0051",
       "pattern": {
         "count": 1,
@@ -1847,7 +1847,7 @@
         ]
       },
       "position_m": [
-        0.19,
+        0.2215,
         -0.63,
         0.7
       ],
@@ -1881,7 +1881,7 @@
         ]
       },
       "position_m": [
-        0.19,
+        0.2215,
         0.63,
         0.7
       ],
@@ -1904,7 +1904,7 @@
           0.12
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_bumper",
       "part_number": "CAR-0055",
       "pattern": {
         "count": 1,
@@ -1938,7 +1938,7 @@
           0.12
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_bumper",
       "part_number": "CAR-0056",
       "pattern": {
         "count": 1,
@@ -1972,7 +1972,7 @@
           0.08
         ]
       },
-      "parent": "body.front_bumper",
+      "parent": "body.rear_quarter_right",
       "part_number": "CAR-0057",
       "pattern": {
         "count": 1,
@@ -1984,7 +1984,7 @@
       },
       "position_m": [
         4.33,
-        0.921,
+        0.9085000000000001,
         0.72
       ],
       "rotation_deg": [
@@ -2012,6 +2012,7 @@
         "tire_thickness_m": 0.012,
         "width_m": 0.22
       },
+      "parent": "wheels.front_axle",
       "part_number": "CAR-0058",
       "pattern": {
         "count": 1,
@@ -2080,7 +2081,7 @@
       "parameters": {
         "size_m": [
           0.1,
-          0.05,
+          0.025,
           0.14
         ]
       },
@@ -2096,7 +2097,7 @@
       },
       "position_m": [
         1.08,
-        -0.72,
+        -0.6725,
         0.41
       ],
       "rotation_deg": [
@@ -2113,15 +2114,15 @@
       "name": "Brake hose, front left",
       "parameters": {
         "end_m": [
-          0.97,
+          1.110202921,
           -0.55,
-          0.46
+          0.48736590500000004
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          1.05,
+          1.220202921,
           -0.7,
-          0.46
+          0.527365905
         ],
         "wall_thickness_m": 0.002
       },
@@ -2155,14 +2156,14 @@
       "parameters": {
         "diameter_m": 0.03,
         "end_m": [
-          0.95,
-          -0.68,
-          0.28
+          0.9914999999999999,
+          -0.693219362,
+          0.13359886600000004
         ],
         "start_m": [
-          0.95,
-          -0.42,
-          0.31
+          0.9914999999999999,
+          -0.433219362,
+          0.163598866
         ]
       },
       "part_number": "CAR-0062",
@@ -2194,12 +2195,12 @@
       "parameters": {
         "diameter_m": 0.025,
         "end_m": [
-          0.95,
+          0.7656160799999999,
           -0.68,
           0.56
         ],
         "start_m": [
-          1.05,
+          0.86561608,
           -0.45,
           0.62
         ]
@@ -2233,13 +2234,13 @@
       "name": "Shock absorber, front left",
       "parameters": {
         "end_m": [
-          0.98,
+          1.0813491,
           -0.58,
-          0.96
+          0.8
         ],
         "outer_diameter_m": 0.045,
         "start_m": [
-          0.95,
+          1.0513491,
           -0.62,
           0.31
         ],
@@ -2276,17 +2277,17 @@
         "end_m": [
           0.98,
           -0.58,
-          0.84
+          0.78
         ],
         "outer_diameter_m": 0.095,
         "start_m": [
           0.95,
-          -0.6,
+          -0.62,
           0.34
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_left_shock",
       "part_number": "CAR-0065",
       "pattern": {
         "count": 1,
@@ -2316,17 +2317,17 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          0.98,
-          -0.52,
+          0.859637961,
+          -0.513694176,
           0.52
         ],
         "start_m": [
-          0.98,
-          -0.52,
+          0.859637961,
+          -0.513694176,
           0.42
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_left_spring",
       "part_number": "CAR-0066",
       "pattern": {
         "count": 1,
@@ -2366,7 +2367,7 @@
         "tire_thickness_m": 0.012,
         "width_m": 0.22
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.front_axle",
       "part_number": "CAR-0067",
       "pattern": {
         "count": 1,
@@ -2436,11 +2437,11 @@
       "parameters": {
         "size_m": [
           0.1,
-          0.05,
+          0.025,
           0.14
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_rotor",
       "part_number": "CAR-0069",
       "pattern": {
         "count": 1,
@@ -2452,7 +2453,7 @@
       },
       "position_m": [
         1.08,
-        0.72,
+        0.6725,
         0.41
       ],
       "rotation_deg": [
@@ -2469,19 +2470,19 @@
       "name": "Brake hose, front right",
       "parameters": {
         "end_m": [
-          0.97,
+          1.110202921,
           0.55,
-          0.46
+          0.48736590500000004
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          1.05,
+          1.220202921,
           0.7,
-          0.46
+          0.527365905
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_rotor",
       "part_number": "CAR-0070",
       "pattern": {
         "count": 1,
@@ -2511,14 +2512,14 @@
       "parameters": {
         "diameter_m": 0.03,
         "end_m": [
-          0.95,
-          0.68,
-          0.28
+          0.9914999999999999,
+          0.693219362,
+          0.13359886600000004
         ],
         "start_m": [
-          0.95,
-          0.42,
-          0.31
+          0.9914999999999999,
+          0.433219362,
+          0.163598866
         ]
       },
       "parent": "suspension.front_left_lower_arm",
@@ -2552,16 +2553,16 @@
         "diameter_m": 0.025,
         "end_m": [
           0.95,
-          0.68,
+          0.52554131,
           0.56
         ],
         "start_m": [
           1.05,
-          0.45,
+          0.29554131,
           0.62
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_right_lower_arm",
       "part_number": "CAR-0072",
       "pattern": {
         "count": 1,
@@ -2590,19 +2591,19 @@
       "name": "Shock absorber, front right",
       "parameters": {
         "end_m": [
-          0.98,
+          1.0813491,
           0.58,
-          0.96
+          0.8
         ],
         "outer_diameter_m": 0.045,
         "start_m": [
-          0.95,
+          1.0513491,
           0.62,
           0.31
         ],
         "wall_thickness_m": 0.006
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_right_lower_arm",
       "part_number": "CAR-0073",
       "pattern": {
         "count": 1,
@@ -2633,17 +2634,17 @@
         "end_m": [
           0.98,
           0.58,
-          0.84
+          0.78
         ],
         "outer_diameter_m": 0.095,
         "start_m": [
           0.95,
-          0.6,
+          0.62,
           0.34
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_right_shock",
       "part_number": "CAR-0074",
       "pattern": {
         "count": 1,
@@ -2674,16 +2675,16 @@
         "diameter_m": 0.035,
         "end_m": [
           0.98,
-          0.52,
+          0.513694176,
           0.52
         ],
         "start_m": [
           0.98,
-          0.52,
+          0.513694176,
           0.42
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_right_spring",
       "part_number": "CAR-0075",
       "pattern": {
         "count": 1,
@@ -2723,7 +2724,7 @@
         "tire_thickness_m": 0.012,
         "width_m": 0.22
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "CAR-0076",
       "pattern": {
         "count": 1,
@@ -2793,11 +2794,11 @@
       "parameters": {
         "size_m": [
           0.1,
-          0.05,
+          0.025,
           0.14
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_left_rotor",
       "part_number": "CAR-0078",
       "pattern": {
         "count": 1,
@@ -2809,7 +2810,7 @@
       },
       "position_m": [
         3.88,
-        -0.72,
+        -0.6725,
         0.41
       ],
       "rotation_deg": [
@@ -2826,19 +2827,19 @@
       "name": "Brake hose, rear left",
       "parameters": {
         "end_m": [
-          3.77,
+          3.773847002,
           -0.55,
-          0.46
+          0.48736590500000004
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          3.85,
+          3.883847002,
           -0.7,
-          0.46
+          0.527365905
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_left_rotor",
       "part_number": "CAR-0079",
       "pattern": {
         "count": 1,
@@ -2868,14 +2869,14 @@
       "parameters": {
         "diameter_m": 0.03,
         "end_m": [
-          3.75,
-          -0.68,
-          0.28
+          3.717282142,
+          -0.6847824760000001,
+          0.20234537400000002
         ],
         "start_m": [
-          3.7,
-          -0.42,
-          0.31
+          3.6672821420000004,
+          -0.42478247599999996,
+          0.232345374
         ]
       },
       "parent": "suspension.front_left_lower_arm",
@@ -2908,17 +2909,17 @@
       "parameters": {
         "diameter_m": 0.025,
         "end_m": [
-          3.75,
+          3.811353023,
           -0.68,
           0.56
         ],
         "start_m": [
-          3.72,
+          3.7813530230000003,
           -0.45,
           0.62
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_left_lower_arm",
       "part_number": "CAR-0081",
       "pattern": {
         "count": 1,
@@ -2947,19 +2948,19 @@
       "name": "Shock absorber, rear left",
       "parameters": {
         "end_m": [
-          3.7,
+          3.6085671880000003,
           -0.58,
-          0.96
+          0.8
         ],
         "outer_diameter_m": 0.045,
         "start_m": [
-          3.72,
+          3.6285671880000003,
           -0.62,
           0.31
         ],
         "wall_thickness_m": 0.006
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_left_lower_arm",
       "part_number": "CAR-0082",
       "pattern": {
         "count": 1,
@@ -2990,17 +2991,17 @@
         "end_m": [
           3.7,
           -0.58,
-          0.84
+          0.78
         ],
         "outer_diameter_m": 0.095,
         "start_m": [
           3.72,
-          -0.6,
+          -0.62,
           0.34
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_left_shock",
       "part_number": "CAR-0083",
       "pattern": {
         "count": 1,
@@ -3030,17 +3031,17 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          0.98,
-          -0.52,
+          1.046390874,
+          -0.3825,
           0.52
         ],
         "start_m": [
-          0.98,
-          -0.52,
+          1.046390874,
+          -0.3825,
           0.42
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_left_spring",
       "part_number": "CAR-0084",
       "pattern": {
         "count": 1,
@@ -3080,7 +3081,7 @@
         "tire_thickness_m": 0.012,
         "width_m": 0.22
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "CAR-0085",
       "pattern": {
         "count": 1,
@@ -3150,11 +3151,11 @@
       "parameters": {
         "size_m": [
           0.1,
-          0.05,
+          0.025,
           0.14
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_right_rotor",
       "part_number": "CAR-0087",
       "pattern": {
         "count": 1,
@@ -3166,7 +3167,7 @@
       },
       "position_m": [
         3.88,
-        0.72,
+        0.6725,
         0.41
       ],
       "rotation_deg": [
@@ -3183,19 +3184,19 @@
       "name": "Brake hose, rear right",
       "parameters": {
         "end_m": [
-          3.77,
+          3.773847002,
           0.55,
-          0.46
+          0.48736590500000004
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          3.85,
+          3.883847002,
           0.7,
-          0.46
+          0.527365905
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_right_rotor",
       "part_number": "CAR-0088",
       "pattern": {
         "count": 1,
@@ -3225,14 +3226,14 @@
       "parameters": {
         "diameter_m": 0.03,
         "end_m": [
-          3.75,
-          0.68,
-          0.28
+          3.717282142,
+          0.6847824760000001,
+          0.20234537400000002
         ],
         "start_m": [
-          3.7,
-          0.42,
-          0.31
+          3.6672821420000004,
+          0.42478247599999996,
+          0.232345374
         ]
       },
       "parent": "suspension.front_left_lower_arm",
@@ -3265,17 +3266,17 @@
       "parameters": {
         "diameter_m": 0.025,
         "end_m": [
-          3.75,
+          3.47660551,
           0.68,
           0.56
         ],
         "start_m": [
-          3.72,
+          3.4466055100000004,
           0.45,
           0.62
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_right_lower_arm",
       "part_number": "CAR-0090",
       "pattern": {
         "count": 1,
@@ -3304,19 +3305,19 @@
       "name": "Shock absorber, rear right",
       "parameters": {
         "end_m": [
-          3.7,
+          3.6085671880000003,
           0.58,
-          0.96
+          0.8
         ],
         "outer_diameter_m": 0.045,
         "start_m": [
-          3.72,
+          3.6285671880000003,
           0.62,
           0.31
         ],
         "wall_thickness_m": 0.006
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_right_lower_arm",
       "part_number": "CAR-0091",
       "pattern": {
         "count": 1,
@@ -3347,17 +3348,17 @@
         "end_m": [
           3.7,
           0.58,
-          0.84
+          0.78
         ],
         "outer_diameter_m": 0.095,
         "start_m": [
           3.72,
-          0.6,
+          0.62,
           0.34
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_right_shock",
       "part_number": "CAR-0092",
       "pattern": {
         "count": 1,
@@ -3388,16 +3389,16 @@
         "diameter_m": 0.035,
         "end_m": [
           0.98,
-          0.52,
+          0.477194176,
           0.52
         ],
         "start_m": [
           0.98,
-          0.52,
+          0.477194176,
           0.42
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_right_spring",
       "part_number": "CAR-0093",
       "pattern": {
         "count": 1,
@@ -3430,13 +3431,13 @@
           -0.4,
           0.3
         ],
-        "outer_diameter_m": 0.06,
+        "outer_diameter_m": 0.07,
         "start_m": [
           0.72,
           -0.4,
           0.3
         ],
-        "wall_thickness_m": 0.006
+        "wall_thickness_m": 0.008
       },
       "parent": "suspension.front_left_lower_arm",
       "part_number": "CAR-0094",
@@ -3471,15 +3472,15 @@
           0.4,
           0.3
         ],
-        "outer_diameter_m": 0.06,
+        "outer_diameter_m": 0.07,
         "start_m": [
           0.72,
           0.4,
           0.3
         ],
-        "wall_thickness_m": 0.006
+        "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_subframe_rail_left",
       "part_number": "CAR-0095",
       "pattern": {
         "count": 1,
@@ -3509,18 +3510,18 @@
       "parameters": {
         "end_m": [
           1.05,
-          0.4,
+          0.36,
           0.3
         ],
-        "outer_diameter_m": 0.05,
+        "outer_diameter_m": 0.06,
         "start_m": [
           1.05,
-          -0.4,
+          -0.36,
           0.3
         ],
-        "wall_thickness_m": 0.005
+        "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_subframe_rail_left",
       "part_number": "CAR-0096",
       "pattern": {
         "count": 1,
@@ -3553,13 +3554,13 @@
           -0.42,
           0.31
         ],
-        "outer_diameter_m": 0.06,
+        "outer_diameter_m": 0.07,
         "start_m": [
           3.4,
           -0.42,
           0.31
         ],
-        "wall_thickness_m": 0.006
+        "wall_thickness_m": 0.008
       },
       "parent": "suspension.front_left_lower_arm",
       "part_number": "CAR-0097",
@@ -3594,15 +3595,15 @@
           0.42,
           0.31
         ],
-        "outer_diameter_m": 0.06,
+        "outer_diameter_m": 0.07,
         "start_m": [
           3.4,
           0.42,
           0.31
         ],
-        "wall_thickness_m": 0.006
+        "wall_thickness_m": 0.008
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_subframe_rail_left",
       "part_number": "CAR-0098",
       "pattern": {
         "count": 1,
@@ -3632,18 +3633,18 @@
       "parameters": {
         "end_m": [
           3.72,
-          0.42,
+          0.38,
           0.31
         ],
-        "outer_diameter_m": 0.05,
+        "outer_diameter_m": 0.07,
         "start_m": [
           3.72,
-          -0.42,
+          -0.38,
           0.31
         ],
-        "wall_thickness_m": 0.005
+        "wall_thickness_m": 0.012
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_subframe_rail_left",
       "part_number": "CAR-0099",
       "pattern": {
         "count": 1,
@@ -3672,19 +3673,19 @@
       "name": "Front anti-roll bar",
       "parameters": {
         "end_m": [
-          0.8,
+          0.6845,
           0.68,
-          0.32
+          0.34550000000000003
         ],
         "outer_diameter_m": 0.028,
         "start_m": [
-          0.8,
+          0.6845,
           -0.68,
-          0.32
+          0.34550000000000003
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_subframe_cross",
       "part_number": "CAR-0100",
       "pattern": {
         "count": 1,
@@ -3713,19 +3714,19 @@
       "name": "Rear anti-roll bar",
       "parameters": {
         "end_m": [
-          3.92,
+          3.5,
           0.68,
-          0.32
+          0.365
         ],
         "outer_diameter_m": 0.026,
         "start_m": [
-          3.92,
+          3.5,
           -0.68,
-          0.32
+          0.365
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_subframe_cross",
       "part_number": "CAR-0101",
       "pattern": {
         "count": 1,
@@ -3755,14 +3756,14 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          0.95,
-          -0.66,
-          0.42
+          0.9704923019999999,
+          -0.677805824,
+          0.442125242
         ],
         "start_m": [
-          0.8,
-          -0.66,
-          0.32
+          0.820492302,
+          -0.677805824,
+          0.342125242
         ]
       },
       "parent": "suspension.front_left_lower_arm",
@@ -3795,17 +3796,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          3.75,
-          -0.66,
-          0.42
+          3.820014588,
+          -0.6495000000000001,
+          0.44225740799999996
         ],
         "start_m": [
-          3.92,
-          -0.66,
-          0.32
+          3.9900145879999998,
+          -0.6495000000000001,
+          0.342257408
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_left_lower_arm",
       "part_number": "CAR-0103",
       "pattern": {
         "count": 1,
@@ -3835,17 +3836,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          0.95,
-          0.66,
-          0.42
+          0.9704923019999999,
+          0.677805824,
+          0.442125242
         ],
         "start_m": [
-          0.8,
-          0.66,
-          0.32
+          0.820492302,
+          0.677805824,
+          0.342125242
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.front_right_lower_arm",
       "part_number": "CAR-0104",
       "pattern": {
         "count": 1,
@@ -3875,17 +3876,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          3.75,
-          0.66,
-          0.42
+          3.820014588,
+          0.6495000000000001,
+          0.44225740799999996
         ],
         "start_m": [
-          3.92,
-          0.66,
-          0.32
+          3.9900145879999998,
+          0.6495000000000001,
+          0.342257408
         ]
       },
-      "parent": "suspension.front_left_lower_arm",
+      "parent": "suspension.rear_right_lower_arm",
       "part_number": "CAR-0105",
       "pattern": {
         "count": 1,
@@ -3914,7 +3915,7 @@
       "name": "Steering rack",
       "parameters": {
         "size_m": [
-          0.06,
+          0.03,
           1.3,
           0.06
         ]
@@ -3929,9 +3930,9 @@
         ]
       },
       "position_m": [
-        1.08,
+        1.28,
         0.0,
-        0.36
+        0.37
       ],
       "rotation_deg": [
         0.0,
@@ -3948,14 +3949,14 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          0.95,
+          0.978681877,
           -0.68,
-          0.34
+          0.27723151300000004
         ],
         "start_m": [
-          1.08,
+          1.308681877,
           -0.6,
-          0.36
+          0.297231513
         ]
       },
       "parent": "steering.rack",
@@ -3988,14 +3989,14 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          0.95,
+          0.978681877,
           0.68,
-          0.34
+          0.27723151300000004
         ],
         "start_m": [
-          1.08,
+          1.308681877,
           0.6,
-          0.36
+          0.297231513
         ]
       },
       "parent": "steering.rack",
@@ -4027,15 +4028,15 @@
       "name": "Steering column",
       "parameters": {
         "end_m": [
-          1.41,
-          -0.38,
-          1.0
+          1.74,
+          -0.560071218,
+          0.8055447410000001
         ],
         "outer_diameter_m": 0.04,
         "start_m": [
-          1.08,
-          0.05,
-          0.38
+          1.7,
+          -0.130071218,
+          0.6055447409999999
         ],
         "wall_thickness_m": 0.004
       },
@@ -4068,19 +4069,19 @@
       "name": "Steering wheel rim",
       "parameters": {
         "end_m": [
-          1.43,
+          2.0883417140000002,
           -0.38,
-          1.0
+          1.03475
         ],
         "outer_diameter_m": 0.34,
         "start_m": [
-          1.4,
+          2.058341714,
           -0.38,
-          1.0
+          1.03475
         ],
         "wall_thickness_m": 0.03
       },
-      "parent": "steering.rack",
+      "parent": "steering.column",
       "part_number": "CAR-0110",
       "pattern": {
         "count": 1,
@@ -4110,17 +4111,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          1.415,
-          -0.38,
-          1.155
+          1.835658286,
+          -0.6875,
+          1.175
         ],
         "start_m": [
-          1.415,
-          -0.38,
-          1.0
+          1.835658286,
+          -0.6875,
+          1.02
         ]
       },
-      "parent": "steering.rack",
+      "parent": "steering.wheel_ring",
       "part_number": "CAR-0111",
       "pattern": {
         "count": 1,
@@ -4150,17 +4151,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          1.415,
+          1.8221582859999998,
           -0.514233937586588,
-          0.9225
+          0.740996862
         ],
         "start_m": [
-          1.415,
+          1.8221582859999998,
           -0.38,
-          1.0
+          0.818496862
         ]
       },
-      "parent": "steering.rack",
+      "parent": "steering.wheel_ring",
       "part_number": "CAR-0112",
       "pattern": {
         "count": 1,
@@ -4190,17 +4191,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          1.415,
+          1.835658286,
           -0.24576606241341206,
-          0.9224999999999999
+          0.7409968619999999
         ],
         "start_m": [
-          1.415,
+          1.835658286,
           -0.38,
-          1.0
+          0.818496862
         ]
       },
-      "parent": "steering.rack",
+      "parent": "steering.wheel_ring",
       "part_number": "CAR-0113",
       "pattern": {
         "count": 1,
@@ -4298,10 +4299,10 @@
         "size_m": [
           0.4,
           0.26,
-          0.04
+          0.02
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0116",
       "pattern": {
         "count": 1,
@@ -4314,7 +4315,7 @@
       "position_m": [
         1.02,
         0.0,
-        0.82
+        0.845
       ],
       "rotation_deg": [
         0.0,
@@ -4330,7 +4331,7 @@
       "name": "Oil pan",
       "parameters": {
         "size_m": [
-          0.4,
+          0.32,
           0.3,
           0.1
         ]
@@ -4346,9 +4347,9 @@
         ]
       },
       "position_m": [
-        1.02,
+        0.86,
         0.0,
-        0.35
+        0.338
       ],
       "rotation_deg": [
         0.0,
@@ -4369,7 +4370,7 @@
           0.1
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0118",
       "pattern": {
         "count": 1,
@@ -4403,7 +4404,7 @@
           0.1
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0119",
       "pattern": {
         "count": 1,
@@ -4443,7 +4444,7 @@
           0.74
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.intake_manifold",
       "part_number": "CAR-0120",
       "pattern": {
         "count": 1,
@@ -4474,12 +4475,12 @@
         "diameter_m": 0.15,
         "end_m": [
           0.89,
-          0.24,
+          0.3,
           0.62
         ],
         "start_m": [
           0.77,
-          0.24,
+          0.3,
           0.62
         ]
       },
@@ -4557,7 +4558,7 @@
           0.08
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0123",
       "pattern": {
         "count": 1,
@@ -4602,7 +4603,7 @@
         ]
       },
       "position_m": [
-        0.775,
+        0.768,
         0.0,
         0.58
       ],
@@ -4621,13 +4622,13 @@
       "parameters": {
         "diameter_m": 0.065,
         "end_m": [
-          0.88,
-          0.0,
+          0.924,
+          0.234,
           0.71
         ],
         "start_m": [
-          0.88,
-          0.0,
+          0.924,
+          0.234,
           0.55
         ]
       },
@@ -4661,17 +4662,17 @@
       "parameters": {
         "diameter_m": 0.02,
         "end_m": [
-          0.88,
-          0.09,
-          0.52
+          0.8785000000000001,
+          0.295561385,
+          0.344361885
         ],
         "start_m": [
-          0.88,
-          0.0,
-          0.56
+          0.8785000000000001,
+          0.205561385,
+          0.384361885
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.piston",
       "part_number": "CAR-0126",
       "pattern": {
         "count": 4,
@@ -4702,16 +4703,16 @@
         "diameter_m": 0.055,
         "end_m": [
           1.21,
-          0.0,
+          0.229,
           0.5
         ],
         "start_m": [
           0.83,
-          0.0,
+          0.229,
           0.5
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.connecting_rod",
       "part_number": "CAR-0127",
       "pattern": {
         "count": 1,
@@ -4742,16 +4743,16 @@
         "diameter_m": 0.035,
         "end_m": [
           1.21,
-          0.12,
-          0.74
+          0.189,
+          0.829
         ],
         "start_m": [
           0.83,
-          0.12,
-          0.74
+          0.189,
+          0.829
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0128",
       "pattern": {
         "count": 1,
@@ -4781,17 +4782,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          0.88,
-          0.13,
-          0.84
+          0.7925,
+          0.156,
+          0.9047499999999999
         ],
         "start_m": [
-          0.88,
-          0.13,
-          0.8
+          0.7925,
+          0.156,
+          0.86475
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0129",
       "pattern": {
         "count": 4,
@@ -4821,17 +4822,17 @@
       "parameters": {
         "diameter_m": 0.014,
         "end_m": [
-          0.88,
+          0.8115,
           -0.05,
-          0.82
+          0.9047499999999999
         ],
         "start_m": [
-          0.88,
+          0.8115,
           -0.05,
-          0.78
+          0.86475
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0130",
       "pattern": {
         "count": 4,
@@ -4861,18 +4862,18 @@
       "parameters": {
         "end_m": [
           1.18,
-          -0.05,
+          -0.1825,
           0.82
         ],
         "outer_diameter_m": 0.022,
         "start_m": [
           0.86,
-          -0.05,
+          -0.1825,
           0.82
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "CAR-0131",
       "pattern": {
         "count": 1,
@@ -4901,13 +4902,13 @@
       "name": "Oil dipstick tube",
       "parameters": {
         "end_m": [
-          0.88,
+          0.8965,
           0.3,
           0.7
         ],
         "outer_diameter_m": 0.01,
         "start_m": [
-          0.88,
+          0.8965,
           0.28,
           0.4
         ],
@@ -4943,13 +4944,13 @@
       "parameters": {
         "end_m": [
           0.78,
-          0.22,
+          0.2135,
           0.42
         ],
         "outer_diameter_m": 0.02,
         "start_m": [
           0.78,
-          0.22,
+          0.2135,
           0.7
         ],
         "wall_thickness_m": 0.004
@@ -5051,8 +5052,8 @@
       "name": "Transmission case",
       "parameters": {
         "size_m": [
-          0.5,
-          0.32,
+          0.48,
+          0.24,
           0.3
         ]
       },
@@ -5067,7 +5068,7 @@
         ]
       },
       "position_m": [
-        1.62,
+        1.545,
         0.0,
         0.5
       ],
@@ -5085,20 +5086,60 @@
       "name": "Bellhousing",
       "parameters": {
         "end_m": [
-          1.38,
+          1.303,
           0.0,
-          0.53
+          0.54
         ],
-        "outer_diameter_m": 0.32,
+        "outer_diameter_m": 0.22,
         "start_m": [
-          1.25,
+          1.252,
           0.0,
-          0.53
+          0.54
         ],
         "wall_thickness_m": 0.01
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission",
       "part_number": "CAR-0137",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "powertrain"
+    },
+    {
+      "id": "powertrain.flywheel",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Flywheel",
+      "parameters": {
+        "diameter_m": 0.18,
+        "end_m": [
+          1.265,
+          0.0,
+          0.54
+        ],
+        "start_m": [
+          1.258,
+          0.0,
+          0.54
+        ]
+      },
+      "parent": "powertrain.engine_block",
+      "part_number": "CAR-0138",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5131,8 +5172,8 @@
           0.05
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0138",
+      "parent": "powertrain.transmission",
+      "part_number": "CAR-0139",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5144,7 +5185,7 @@
       "position_m": [
         1.8,
         0.0,
-        0.34
+        0.3235
       ],
       "rotation_deg": [
         0.0,
@@ -5162,18 +5203,18 @@
         "end_m": [
           3.62,
           0.0,
-          0.4
+          0.295
         ],
         "outer_diameter_m": 0.07,
         "start_m": [
           1.88,
           0.0,
-          0.42
+          0.3
         ],
         "wall_thickness_m": 0.006
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0139",
+      "parent": "powertrain.transmission",
+      "part_number": "CAR-0140",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5206,8 +5247,8 @@
           0.1
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0140",
+      "parent": "powertrain.driveshaft",
+      "part_number": "CAR-0141",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5217,7 +5258,7 @@
         ]
       },
       "position_m": [
-        2.75,
+        2.6585,
         0.0,
         0.43
       ],
@@ -5237,11 +5278,11 @@
         "size_m": [
           0.26,
           0.24,
-          0.24
+          0.16
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0141",
+      "parent": "powertrain.driveshaft",
+      "part_number": "CAR-0142",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5253,7 +5294,7 @@
       "position_m": [
         3.75,
         0.0,
-        0.36
+        0.12
       ],
       "rotation_deg": [
         0.0,
@@ -5270,18 +5311,18 @@
       "parameters": {
         "diameter_m": 0.045,
         "end_m": [
-          3.75,
+          3.791451407,
           -0.68,
-          0.33
+          0.363956183
         ],
         "start_m": [
-          3.75,
+          3.791451407,
           -0.2,
-          0.36
+          0.393956183
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0142",
+      "parent": "powertrain.differential",
+      "part_number": "CAR-0143",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5310,18 +5351,18 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          0.98,
-          -0.68,
-          0.34
+          1.3,
+          -0.62,
+          0.46
         ],
         "start_m": [
           1.58,
-          -0.22,
+          -0.2,
           0.46
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0143",
+      "parent": "powertrain.half_shaft_left",
+      "part_number": "CAR-0144",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5350,18 +5391,18 @@
       "parameters": {
         "diameter_m": 0.045,
         "end_m": [
-          3.75,
+          3.791451407,
           0.68,
-          0.33
+          0.363956183
         ],
         "start_m": [
-          3.75,
+          3.791451407,
           0.2,
-          0.36
+          0.393956183
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0144",
+      "parent": "powertrain.differential",
+      "part_number": "CAR-0145",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5390,18 +5431,18 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          0.98,
-          0.68,
-          0.34
+          1.3,
+          0.752707253,
+          0.46
         ],
         "start_m": [
           1.58,
-          0.22,
+          0.33270725300000004,
           0.46
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0145",
+      "parent": "powertrain.half_shaft_right",
+      "part_number": "CAR-0146",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5431,17 +5472,17 @@
         "diameter_m": 0.2,
         "end_m": [
           1.418,
-          0.0,
+          0.2215,
           0.49
         ],
         "start_m": [
           1.4,
-          0.0,
+          0.2215,
           0.49
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0146",
+      "parent": "powertrain.transmission",
+      "part_number": "CAR-0147",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -5472,16 +5513,16 @@
         "end_m": [
           1.88,
           0.0,
-          0.53
+          0.669
         ],
         "start_m": [
           1.38,
           0.0,
-          0.53
+          0.669
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0147",
+      "parent": "powertrain.transmission",
+      "part_number": "CAR-0148",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5511,17 +5552,17 @@
         "diameter_m": 0.035,
         "end_m": [
           1.88,
-          0.0,
-          0.46
+          -0.139,
+          0.42100000000000004
         ],
         "start_m": [
           1.38,
-          0.0,
-          0.46
+          -0.139,
+          0.42100000000000004
         ]
       },
-      "parent": "powertrain.engine_block",
-      "part_number": "CAR-0148",
+      "parent": "powertrain.transmission",
+      "part_number": "CAR-0149",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5549,19 +5590,19 @@
       "name": "Exhaust front pipe",
       "parameters": {
         "end_m": [
-          1.35,
-          -0.32,
-          0.32
+          1.228568981,
+          -0.498704714,
+          0.354005786
         ],
         "outer_diameter_m": 0.055,
         "start_m": [
-          1.02,
-          -0.25,
-          0.66
+          0.898568981,
+          -0.428704714,
+          0.6940057860000001
         ],
         "wall_thickness_m": 0.003
       },
-      "part_number": "CAR-0149",
+      "part_number": "CAR-0150",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5591,18 +5632,18 @@
         "end_m": [
           3.05,
           -0.32,
-          0.27
+          0.16026188700000002
         ],
         "outer_diameter_m": 0.055,
         "start_m": [
           1.35,
           -0.32,
-          0.32
+          0.210261887
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0150",
+      "parent": "exhaust.catalytic_converter",
+      "part_number": "CAR-0151",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5631,19 +5672,19 @@
       "parameters": {
         "end_m": [
           2.45,
-          -0.32,
-          0.27
+          -0.1285,
+          0.32275000000000004
         ],
         "outer_diameter_m": 0.14,
         "start_m": [
           2.1,
-          -0.32,
-          0.27
+          -0.1285,
+          0.32275000000000004
         ],
         "wall_thickness_m": 0.004
       },
       "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0151",
+      "part_number": "CAR-0152",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5673,18 +5714,18 @@
         "end_m": [
           3.1,
           -0.32,
-          0.27
+          0.08127377400000002
         ],
         "outer_diameter_m": 0.1,
         "start_m": [
           2.9,
           -0.32,
-          0.27
+          0.08127377400000002
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0152",
+      "parent": "exhaust.mid_pipe",
+      "part_number": "CAR-0153",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5713,19 +5754,19 @@
       "parameters": {
         "end_m": [
           3.55,
-          -0.32,
-          0.27
+          -0.6014999999999999,
+          0.14725000000000002
         ],
         "outer_diameter_m": 0.2,
         "start_m": [
           3.05,
-          -0.32,
-          0.27
+          -0.6014999999999999,
+          0.14725000000000002
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0153",
+      "parent": "exhaust.resonator",
+      "part_number": "CAR-0154",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5755,18 +5796,18 @@
         "end_m": [
           4.48,
           -0.38,
-          0.28
+          0.22225143900000002
         ],
         "outer_diameter_m": 0.05,
         "start_m": [
           3.55,
           -0.32,
-          0.27
+          0.21225143900000001
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0154",
+      "parent": "exhaust.muffler",
+      "part_number": "CAR-0155",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5797,16 +5838,16 @@
         "end_m": [
           2.6,
           -0.32,
-          0.3
+          0.32225
         ],
         "start_m": [
           2.6,
           -0.32,
-          0.24
+          0.26225
         ]
       },
-      "parent": "exhaust.front_pipe",
-      "part_number": "CAR-0155",
+      "parent": "exhaust.muffler",
+      "part_number": "CAR-0156",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -5839,7 +5880,7 @@
           0.42
         ]
       },
-      "part_number": "CAR-0156",
+      "part_number": "CAR-0157",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5873,7 +5914,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0157",
+      "part_number": "CAR-0158",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5914,7 +5955,7 @@
         "wall_thickness_m": 0.03
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0158",
+      "part_number": "CAR-0159",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5947,8 +5988,8 @@
           0.05
         ]
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0159",
+      "parent": "thermal.fan_motor",
+      "part_number": "CAR-0160",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5981,8 +6022,8 @@
           0.05
         ]
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0160",
+      "parent": "thermal.fan_motor",
+      "part_number": "CAR-0161",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5992,7 +6033,7 @@
         ]
       },
       "position_m": [
-        0.4,
+        0.42150000000000004,
         0.0,
         0.58
       ],
@@ -6015,8 +6056,8 @@
           0.05
         ]
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0161",
+      "parent": "thermal.fan_motor",
+      "part_number": "CAR-0162",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6028,7 +6069,7 @@
       "position_m": [
         0.4,
         0.0,
-        0.58
+        0.7464999999999999
       ],
       "rotation_deg": [
         90.0,
@@ -6049,8 +6090,8 @@
           0.05
         ]
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0162",
+      "parent": "thermal.fan_motor",
+      "part_number": "CAR-0163",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6062,7 +6103,7 @@
       "position_m": [
         0.4,
         0.0,
-        0.58
+        0.43682738099999996
       ],
       "rotation_deg": [
         135.0,
@@ -6079,18 +6120,18 @@
       "parameters": {
         "diameter_m": 0.06,
         "end_m": [
-          0.42,
+          0.483,
           0.0,
           0.58
         ],
         "start_m": [
-          0.37,
+          0.433,
           0.0,
           0.58
         ]
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0163",
+      "parent": "thermal.fan_shroud",
+      "part_number": "CAR-0164",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6118,20 +6159,20 @@
       "name": "Radiator upper hose",
       "parameters": {
         "end_m": [
-          1.02,
-          0.2,
-          0.8
+          1.039,
+          0.18100000000000002,
+          0.8822500000000001
         ],
         "outer_diameter_m": 0.035,
         "start_m": [
-          0.32,
-          0.2,
-          0.8
+          0.339,
+          0.18100000000000002,
+          0.8822500000000001
         ],
         "wall_thickness_m": 0.004
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0164",
+      "part_number": "CAR-0165",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6159,20 +6200,20 @@
       "name": "Radiator lower hose",
       "parameters": {
         "end_m": [
-          1.02,
-          -0.2,
+          1.039998371,
+          -0.219,
           0.42
         ],
         "outer_diameter_m": 0.035,
         "start_m": [
-          0.32,
-          -0.2,
+          0.339998371,
+          -0.219,
           0.38
         ],
         "wall_thickness_m": 0.004
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0165",
+      "part_number": "CAR-0166",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6206,7 +6247,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0166",
+      "part_number": "CAR-0167",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6235,12 +6276,12 @@
       "parameters": {
         "size_m": [
           0.2,
-          0.3,
+          0.24,
           0.16
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0167",
+      "part_number": "CAR-0168",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6250,9 +6291,9 @@
         ]
       },
       "position_m": [
-        1.95,
-        0.1,
-        0.75
+        1.98,
+        0.0,
+        0.72
       ],
       "rotation_deg": [
         0.0,
@@ -6274,7 +6315,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0168",
+      "part_number": "CAR-0169",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6285,8 +6326,8 @@
       },
       "position_m": [
         1.05,
-        0.2,
-        0.8
+        0.36150000000000004,
+        0.82925
       ],
       "rotation_deg": [
         0.0,
@@ -6302,20 +6343,20 @@
       "name": "Heater supply hose",
       "parameters": {
         "end_m": [
-          1.62,
-          0.1,
+          1.547834554,
+          0.1275,
           0.8
         ],
         "outer_diameter_m": 0.022,
         "start_m": [
-          1.95,
-          0.1,
+          1.8778345539999999,
+          0.1275,
           0.78
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0169",
+      "parent": "thermal.heater_core",
+      "part_number": "CAR-0170",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6343,20 +6384,20 @@
       "name": "Heater return hose",
       "parameters": {
         "end_m": [
-          1.62,
+          1.5109928400000001,
           0.2,
           0.78
         ],
         "outer_diameter_m": 0.022,
         "start_m": [
-          1.95,
+          1.84099284,
           0.2,
           0.76
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "thermal.radiator",
-      "part_number": "CAR-0170",
+      "parent": "thermal.heater_core",
+      "part_number": "CAR-0171",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6396,7 +6437,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "CAR-0171",
+      "part_number": "CAR-0172",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6429,7 +6470,7 @@
           0.2
         ]
       },
-      "part_number": "CAR-0172",
+      "part_number": "CAR-0173",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6439,9 +6480,9 @@
         ]
       },
       "position_m": [
-        1.95,
-        -0.55,
-        0.42
+        4.0,
+        -0.35,
+        0.6
       ],
       "rotation_deg": [
         0.0,
@@ -6463,7 +6504,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0173",
+      "part_number": "CAR-0174",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6475,7 +6516,7 @@
       "position_m": [
         1.95,
         -0.55,
-        0.31
+        0.3315
       ],
       "rotation_deg": [
         0.0,
@@ -6497,7 +6538,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0174",
+      "part_number": "CAR-0175",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6507,7 +6548,7 @@
         ]
       },
       "position_m": [
-        2.1,
+        2.1483417140000003,
         0.45,
         0.74
       ],
@@ -6531,7 +6572,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0175",
+      "part_number": "CAR-0176",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6541,7 +6582,7 @@
         ]
       },
       "position_m": [
-        1.86,
+        1.7,
         0.55,
         0.74
       ],
@@ -6559,20 +6600,20 @@
       "name": "Battery-to-starter cable",
       "parameters": {
         "end_m": [
-          1.02,
+          1.2527630250000001,
           -0.25,
-          0.5
+          0.4295
         ],
         "outer_diameter_m": 0.018,
         "start_m": [
-          1.95,
+          2.182763025,
           -0.55,
-          0.5
+          0.4295
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0176",
+      "part_number": "CAR-0177",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6601,19 +6642,19 @@
       "parameters": {
         "end_m": [
           1.25,
-          0.2,
-          0.74
+          0.33163429,
+          0.588258977
         ],
         "outer_diameter_m": 0.018,
         "start_m": [
           2.1,
-          0.45,
-          0.74
+          0.58163429,
+          0.588258977
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0177",
+      "part_number": "CAR-0178",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6642,19 +6683,19 @@
       "parameters": {
         "end_m": [
           0.4,
-          0.55,
-          0.7
+          0.676305824,
+          0.670252813
         ],
         "outer_diameter_m": 0.015,
         "start_m": [
           1.86,
-          0.55,
-          0.74
+          0.676305824,
+          0.710252813
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0178",
+      "part_number": "CAR-0179",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6694,7 +6735,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0179",
+      "part_number": "CAR-0180",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6734,7 +6775,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0180",
+      "part_number": "CAR-0181",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -6763,19 +6804,19 @@
       "parameters": {
         "end_m": [
           2.2,
-          -0.5,
-          0.26
+          -0.569,
+          0.350292905
         ],
         "outer_diameter_m": 0.015,
         "start_m": [
           1.95,
-          -0.5,
-          0.32
+          -0.569,
+          0.41029290500000004
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0181",
+      "part_number": "CAR-0182",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6804,19 +6845,19 @@
       "parameters": {
         "end_m": [
           2.02,
-          -0.884,
+          -0.8965,
           0.6
         ],
         "outer_diameter_m": 0.16,
         "start_m": [
           2.02,
-          -0.9,
+          -0.9125,
           0.6
         ],
         "wall_thickness_m": 0.02
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0182",
+      "part_number": "CAR-0183",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6845,19 +6886,19 @@
       "parameters": {
         "end_m": [
           2.02,
-          0.9,
+          0.9125,
           0.6
         ],
         "outer_diameter_m": 0.16,
         "start_m": [
           2.02,
-          0.884,
+          0.8965,
           0.6
         ],
         "wall_thickness_m": 0.02
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0183",
+      "part_number": "CAR-0184",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6886,19 +6927,19 @@
       "parameters": {
         "end_m": [
           2.72,
-          -0.884,
+          -0.8965,
           0.6
         ],
         "outer_diameter_m": 0.16,
         "start_m": [
           2.72,
-          -0.9,
+          -0.9125,
           0.6
         ],
         "wall_thickness_m": 0.02
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0184",
+      "part_number": "CAR-0185",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6927,19 +6968,19 @@
       "parameters": {
         "end_m": [
           2.72,
-          0.9,
+          0.9125,
           0.6
         ],
         "outer_diameter_m": 0.16,
         "start_m": [
           2.72,
-          0.884,
+          0.8965,
           0.6
         ],
         "wall_thickness_m": 0.02
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0185",
+      "part_number": "CAR-0186",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6973,7 +7014,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0186",
+      "part_number": "CAR-0187",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6985,7 +7026,7 @@
       "position_m": [
         2.02,
         -0.885,
-        0.75
+        0.7715
       ],
       "rotation_deg": [
         0.0,
@@ -7007,7 +7048,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0187",
+      "part_number": "CAR-0188",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7019,7 +7060,7 @@
       "position_m": [
         2.02,
         0.885,
-        0.75
+        0.7715
       ],
       "rotation_deg": [
         0.0,
@@ -7041,7 +7082,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0188",
+      "part_number": "CAR-0189",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7053,7 +7094,7 @@
       "position_m": [
         2.72,
         -0.885,
-        0.75
+        0.7715
       ],
       "rotation_deg": [
         0.0,
@@ -7075,7 +7116,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0189",
+      "part_number": "CAR-0190",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7087,7 +7128,7 @@
       "position_m": [
         2.72,
         0.885,
-        0.75
+        0.7715
       ],
       "rotation_deg": [
         0.0,
@@ -7109,7 +7150,7 @@
         ]
       },
       "parent": "electrical.battery",
-      "part_number": "CAR-0190",
+      "part_number": "CAR-0191",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7121,7 +7162,7 @@
       "position_m": [
         3.5,
         -0.45,
-        0.3
+        0.47
       ],
       "rotation_deg": [
         0.0,
@@ -7142,7 +7183,7 @@
           0.06
         ]
       },
-      "part_number": "CAR-0191",
+      "part_number": "CAR-0192",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7176,7 +7217,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0192",
+      "part_number": "CAR-0193",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7210,7 +7251,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0193",
+      "part_number": "CAR-0194",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7220,13 +7261,13 @@
         ]
       },
       "position_m": [
-        1.82,
+        1.95,
         -0.38,
         0.88
       ],
       "rotation_deg": [
         0.0,
-        -10.0,
+        10.0,
         0.0
       ],
       "subsystem": "cabin"
@@ -7243,8 +7284,8 @@
           0.16
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0194",
+      "parent": "cabin.front_seat_back_left",
+      "part_number": "CAR-0195",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7254,9 +7295,9 @@
         ]
       },
       "position_m": [
-        1.8,
+        1.88,
         -0.38,
-        1.22
+        1.26
       ],
       "rotation_deg": [
         0.0,
@@ -7278,7 +7319,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0195",
+      "part_number": "CAR-0196",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7289,7 +7330,7 @@
       },
       "position_m": [
         1.93,
-        -0.38,
+        -0.6615,
         0.8
       ],
       "rotation_deg": [
@@ -7312,7 +7353,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0196",
+      "part_number": "CAR-0197",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7345,8 +7386,8 @@
           0.12
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0197",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0198",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7379,8 +7420,8 @@
           0.55
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0198",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0199",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7390,13 +7431,13 @@
         ]
       },
       "position_m": [
-        1.82,
+        1.95,
         0.38,
         0.88
       ],
       "rotation_deg": [
         0.0,
-        -10.0,
+        10.0,
         0.0
       ],
       "subsystem": "cabin"
@@ -7413,8 +7454,8 @@
           0.16
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0199",
+      "parent": "cabin.front_seat_back_right",
+      "part_number": "CAR-0200",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7424,9 +7465,9 @@
         ]
       },
       "position_m": [
-        1.8,
+        1.88,
         0.38,
-        1.22
+        1.26
       ],
       "rotation_deg": [
         0.0,
@@ -7447,8 +7488,8 @@
           0.65
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0200",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0201",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7459,7 +7500,7 @@
       },
       "position_m": [
         1.93,
-        0.38,
+        0.6615,
         0.8
       ],
       "rotation_deg": [
@@ -7481,8 +7522,8 @@
           0.12
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0201",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0202",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -7515,8 +7556,8 @@
           0.52
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0202",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0203",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -7549,8 +7590,8 @@
           0.14
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0203",
+      "parent": "cabin.rear_backrest",
+      "part_number": "CAR-0204",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -7562,7 +7603,7 @@
       "position_m": [
         3.27,
         -0.42,
-        1.18
+        1.21
       ],
       "rotation_deg": [
         0.0,
@@ -7584,7 +7625,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0204",
+      "part_number": "CAR-0205",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7596,7 +7637,7 @@
       "position_m": [
         2.95,
         0.0,
-        0.34
+        0.357
       ],
       "rotation_deg": [
         0.0,
@@ -7618,7 +7659,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0205",
+      "part_number": "CAR-0206",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7651,8 +7692,8 @@
           0.14
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0206",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0207",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7662,7 +7703,7 @@
         ]
       },
       "position_m": [
-        1.4,
+        1.34,
         -0.38,
         0.98
       ],
@@ -7685,8 +7726,8 @@
           0.16
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0207",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0208",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7696,9 +7737,9 @@
         ]
       },
       "position_m": [
-        2.05,
+        2.09,
         0.0,
-        0.42
+        0.54
       ],
       "rotation_deg": [
         0.0,
@@ -7719,8 +7760,8 @@
           0.14
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0208",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0209",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7730,9 +7771,9 @@
         ]
       },
       "position_m": [
-        1.42,
+        1.3835,
         0.5,
-        0.8
+        0.78925
       ],
       "rotation_deg": [
         0.0,
@@ -7753,8 +7794,8 @@
           0.07
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0209",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0210",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7764,7 +7805,7 @@
         ]
       },
       "position_m": [
-        1.78,
+        1.881180738,
         0.0,
         1.28
       ],
@@ -7787,8 +7828,8 @@
           0.015
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0210",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0211",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7798,7 +7839,7 @@
         ]
       },
       "position_m": [
-        3.45,
+        3.5,
         0.0,
         1.1
       ],
@@ -7822,7 +7863,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0211",
+      "part_number": "CAR-0212",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7855,8 +7896,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0212",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0213",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7890,7 +7931,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0213",
+      "part_number": "CAR-0214",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7923,8 +7964,8 @@
           0.1
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0214",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0215",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7958,7 +7999,7 @@
         ]
       },
       "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0215",
+      "part_number": "CAR-0216",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7970,7 +8011,7 @@
       "position_m": [
         2.05,
         -0.4,
-        0.255
+        0.24325
       ],
       "rotation_deg": [
         0.0,
@@ -7991,8 +8032,8 @@
           0.008
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0216",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0217",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8004,7 +8045,7 @@
       "position_m": [
         2.95,
         -0.4,
-        0.255
+        0.25675
       ],
       "rotation_deg": [
         0.0,
@@ -8025,8 +8066,8 @@
           0.6
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0217",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0218",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8036,9 +8077,9 @@
         ]
       },
       "position_m": [
-        3.15,
+        3.3507369909999998,
         -0.38,
-        0.8
+        0.791
       ],
       "rotation_deg": [
         0.0,
@@ -8059,8 +8100,8 @@
           0.14
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0218",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0219",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8070,7 +8111,7 @@
         ]
       },
       "position_m": [
-        1.62,
+        1.423819262,
         -0.35,
         1.37
       ],
@@ -8093,8 +8134,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0219",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0220",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8104,7 +8145,7 @@
         ]
       },
       "position_m": [
-        1.405,
+        1.3935,
         -0.28,
         0.95
       ],
@@ -8127,8 +8168,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0220",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0221",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8138,7 +8179,7 @@
         ]
       },
       "position_m": [
-        1.405,
+        1.3935,
         -0.6,
         0.95
       ],
@@ -8161,8 +8202,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0221",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0222",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8195,8 +8236,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0222",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0223",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8229,8 +8270,8 @@
           0.1
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0223",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0224",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8263,8 +8304,8 @@
           0.1
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0224",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0225",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8297,8 +8338,8 @@
           0.008
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0225",
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0226",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8310,7 +8351,7 @@
       "position_m": [
         2.05,
         0.4,
-        0.255
+        0.24325
       ],
       "rotation_deg": [
         0.0,
@@ -8331,8 +8372,8 @@
           0.008
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0226",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0227",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8344,7 +8385,7 @@
       "position_m": [
         2.95,
         0.4,
-        0.255
+        0.25675
       ],
       "rotation_deg": [
         0.0,
@@ -8365,8 +8406,8 @@
           0.6
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0227",
+      "parent": "cabin.rear_bench_base",
+      "part_number": "CAR-0228",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8376,9 +8417,9 @@
         ]
       },
       "position_m": [
-        3.15,
+        3.3507369909999998,
         0.38,
-        0.8
+        0.791
       ],
       "rotation_deg": [
         0.0,
@@ -8399,8 +8440,8 @@
           0.14
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0228",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0229",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8410,7 +8451,7 @@
         ]
       },
       "position_m": [
-        1.62,
+        1.423819262,
         0.35,
         1.37
       ],
@@ -8433,8 +8474,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0229",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0230",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8444,7 +8485,7 @@
         ]
       },
       "position_m": [
-        1.405,
+        1.3935,
         0.28,
         0.95
       ],
@@ -8467,8 +8508,8 @@
           0.06
         ]
       },
-      "parent": "cabin.front_seat_base_left",
-      "part_number": "CAR-0230",
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0231",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8478,7 +8519,7 @@
         ]
       },
       "position_m": [
-        1.405,
+        1.3935,
         0.6,
         0.95
       ],
@@ -8498,17 +8539,17 @@
         "end_m": [
           3.4,
           0.5,
-          0.3
+          0.15
         ],
-        "outer_diameter_m": 0.24,
+        "outer_diameter_m": 0.18,
         "start_m": [
           3.4,
           -0.5,
-          0.3
+          0.15
         ],
         "wall_thickness_m": 0.004
       },
-      "part_number": "CAR-0231",
+      "part_number": "CAR-0232",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8542,7 +8583,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0232",
+      "part_number": "CAR-0233",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8554,7 +8595,7 @@
       "position_m": [
         3.2,
         0.0,
-        0.42
+        0.4085
       ],
       "rotation_deg": [
         0.0,
@@ -8576,7 +8617,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0233",
+      "part_number": "CAR-0234",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8604,20 +8645,20 @@
       "name": "Fuel filler neck",
       "parameters": {
         "end_m": [
-          4.2,
-          0.8,
+          4.28,
+          0.5073189100000001,
           0.8
         ],
         "outer_diameter_m": 0.05,
         "start_m": [
-          3.6,
-          0.45,
-          0.4
+          3.5,
+          0.25731891000000007,
+          0.6
         ],
         "wall_thickness_m": 0.003
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0234",
+      "part_number": "CAR-0235",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8648,16 +8689,16 @@
         "end_m": [
           3.4,
           0.0,
-          0.3
+          0.436499855
         ],
         "start_m": [
           3.4,
           0.0,
-          0.2
+          0.336499855
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0235",
+      "part_number": "CAR-0236",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8688,16 +8729,16 @@
         "end_m": [
           3.55,
           0.2,
-          0.26
+          0.28775
         ],
         "start_m": [
           3.4,
           0.2,
-          0.26
+          0.28775
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0236",
+      "part_number": "CAR-0237",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8728,16 +8769,16 @@
         "end_m": [
           3.15,
           0.5,
-          0.28
+          0.29225
         ],
         "start_m": [
           3.0,
           0.5,
-          0.28
+          0.29225
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0237",
+      "part_number": "CAR-0238",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8766,19 +8807,19 @@
       "parameters": {
         "end_m": [
           1.1,
-          -0.2,
-          0.32
+          -0.06252695400000002,
+          0.125281914
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
           3.2,
-          -0.4,
-          0.21
+          -0.26252695400000003,
+          0.01528191399999998
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0238",
+      "part_number": "CAR-0239",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8808,18 +8849,18 @@
         "end_m": [
           1.1,
           0.2,
-          0.32
+          0.231758141
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
           3.2,
           0.4,
-          0.21
+          0.12175814099999999
         ],
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.tank",
-      "part_number": "CAR-0239",
+      "part_number": "CAR-0240",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8841,6 +8882,2140 @@
       "subsystem": "fuel"
     },
     {
+      "id": "brakes.brake_booster",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Brake booster",
+      "parameters": {
+        "end_m": [
+          1.35,
+          -0.48,
+          0.75
+        ],
+        "outer_diameter_m": 0.16,
+        "start_m": [
+          1.26,
+          -0.48,
+          0.75
+        ],
+        "wall_thickness_m": 0.01
+      },
+      "parent": "brakes.front_left_rotor",
+      "part_number": "CAR-0241",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.master_cylinder",
+      "kind": "rod",
+      "material_id": "aluminum_6061_t6",
+      "name": "Brake master cylinder",
+      "parameters": {
+        "diameter_m": 0.07,
+        "end_m": [
+          1.43,
+          -0.48,
+          0.75
+        ],
+        "start_m": [
+          1.355,
+          -0.48,
+          0.75
+        ]
+      },
+      "parent": "brakes.brake_booster",
+      "part_number": "CAR-0242",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "brakes.master_cylinder_reservoir",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Brake fluid reservoir",
+      "parameters": {
+        "size_m": [
+          0.05,
+          0.1,
+          0.06
+        ]
+      },
+      "parent": "brakes.master_cylinder",
+      "part_number": "CAR-0243",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.38,
+        -0.48,
+        0.82
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "cabin.brake_pedal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Brake pedal",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.47,
+          -0.18,
+          0.63
+        ],
+        "start_m": [
+          1.44,
+          -0.18,
+          0.3
+        ]
+      },
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0244",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.brake_pedal_pad",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Brake pedal pad",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.09,
+          0.11
+        ]
+      },
+      "parent": "cabin.brake_pedal",
+      "part_number": "CAR-0245",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.462,
+        -0.18,
+        0.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.accelerator_pedal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Accelerator pedal arm",
+      "parameters": {
+        "diameter_m": 0.015,
+        "end_m": [
+          1.445,
+          -0.68,
+          0.38
+        ],
+        "start_m": [
+          1.47,
+          -0.68,
+          0.32
+        ]
+      },
+      "parent": "cabin.dashboard",
+      "part_number": "CAR-0246",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.accelerator_pedal_pad",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Accelerator pedal pad",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.08,
+          0.16
+        ]
+      },
+      "parent": "cabin.accelerator_pedal",
+      "part_number": "CAR-0247",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.43,
+        -0.68,
+        0.47
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.gear_shifter",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Gear shifter lever",
+      "parameters": {
+        "diameter_m": 0.022,
+        "end_m": [
+          2.2,
+          0.0,
+          0.8
+        ],
+        "start_m": [
+          2.2,
+          0.0,
+          0.625
+        ]
+      },
+      "parent": "cabin.center_console",
+      "part_number": "CAR-0248",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.gear_shifter_knob",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Gear shifter knob",
+      "parameters": {
+        "size_m": [
+          0.055,
+          0.055,
+          0.055
+        ]
+      },
+      "parent": "cabin.gear_shifter",
+      "part_number": "CAR-0249",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        2.2,
+        0.0,
+        0.835
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.shift_cable",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Shift cable",
+      "parameters": {
+        "end_m": [
+          1.8,
+          0.03,
+          0.628
+        ],
+        "outer_diameter_m": 0.008,
+        "start_m": [
+          2.19,
+          0.03,
+          0.632
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "cabin.gear_shifter",
+      "part_number": "CAR-0250",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "exhaust.oxygen_sensor",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Exhaust oxygen sensor",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          2.25,
+          -0.08,
+          0.445
+        ],
+        "start_m": [
+          2.25,
+          -0.08,
+          0.395
+        ]
+      },
+      "parent": "exhaust.catalytic_converter",
+      "part_number": "CAR-0251",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "exhaust"
+    },
+    {
+      "id": "thermal.washer_reservoir",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Windshield washer reservoir",
+      "parameters": {
+        "size_m": [
+          0.14,
+          0.12,
+          0.18
+        ]
+      },
+      "parent": "thermal.radiator",
+      "part_number": "CAR-0252",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.55,
+        0.72,
+        0.45
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "thermal"
+    },
+    {
+      "id": "thermal.washer_hose",
+      "kind": "tube",
+      "material_id": "rubber_tire",
+      "name": "Windshield washer hose",
+      "parameters": {
+        "end_m": [
+          0.78,
+          0.86,
+          0.68
+        ],
+        "outer_diameter_m": 0.014,
+        "start_m": [
+          0.55,
+          0.72,
+          0.56
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "thermal.washer_reservoir",
+      "part_number": "CAR-0253",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "thermal"
+    },
+    {
+      "id": "thermal.washer_hose_mid",
+      "kind": "tube",
+      "material_id": "rubber_tire",
+      "name": "Windshield washer hose, middle section",
+      "parameters": {
+        "end_m": [
+          1.32,
+          0.86,
+          0.78
+        ],
+        "outer_diameter_m": 0.014,
+        "start_m": [
+          0.79,
+          0.86,
+          0.68
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "thermal.washer_hose",
+      "part_number": "CAR-0254",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "thermal"
+    },
+    {
+      "id": "thermal.washer_hose_front",
+      "kind": "tube",
+      "material_id": "rubber_tire",
+      "name": "Windshield washer hose, front section",
+      "parameters": {
+        "end_m": [
+          1.42,
+          0.75,
+          0.84
+        ],
+        "outer_diameter_m": 0.014,
+        "start_m": [
+          1.3325,
+          0.84625,
+          0.7875
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "thermal.washer_hose_mid",
+      "part_number": "CAR-0255",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "thermal"
+    },
+    {
+      "id": "body.lug_wrench",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Lug wrench",
+      "parameters": {
+        "diameter_m": 0.02,
+        "end_m": [
+          4.42,
+          0.0,
+          0.75
+        ],
+        "start_m": [
+          4.05,
+          0.0,
+          0.75
+        ]
+      },
+      "parent": "body.trunk_lid",
+      "part_number": "CAR-0256",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "body"
+    },
+    {
+      "id": "wheels.front_axle",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front axle beam",
+      "parameters": {
+        "diameter_m": 0.05,
+        "end_m": [
+          0.95,
+          -0.5,
+          0.30813679
+        ],
+        "start_m": [
+          0.95,
+          -0.688,
+          0.30813679
+        ]
+      },
+      "part_number": "CAR-0257",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          1.188,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.rear_axle",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear axle beam",
+      "parameters": {
+        "diameter_m": 0.05,
+        "end_m": [
+          3.75,
+          -0.5,
+          0.28104381700000003
+        ],
+        "start_m": [
+          3.75,
+          -0.688,
+          0.28104381700000003
+        ]
+      },
+      "parent": "wheels.front_axle",
+      "part_number": "CAR-0258",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          1.188,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 0",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          1.0165739561406606,
+          -0.6688058239999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          1.0165739561406606,
+          -0.6888058239999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "CAR-0259",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 1",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.983984604,
+          -0.6688058239999999,
+          0.4
+        ],
+        "start_m": [
+          0.983984604,
+          -0.6888058239999999,
+          0.4
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "CAR-0260",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 2",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.8834260438593392,
+          -0.6473058239999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          0.8834260438593392,
+          -0.6673058239999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "CAR-0261",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 3",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.9088550323395268,
+          -0.6499999999999999,
+          0.2733688103937537
+        ],
+        "start_m": [
+          0.9088550323395268,
+          -0.6699999999999999,
+          0.2733688103937537
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "CAR-0262",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 4",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.9911449676604731,
+          -0.6499999999999999,
+          0.25974708439375366
+        ],
+        "start_m": [
+          0.9911449676604731,
+          -0.6699999999999999,
+          0.25974708439375366
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "CAR-0263",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "brakes.caliper_bolt_front_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Caliper bolt set, front left",
+      "parameters": {
+        "diameter_m": 0.006,
+        "end_m": [
+          1.08,
+          -0.6725,
+          0.495
+        ],
+        "start_m": [
+          1.08,
+          -0.6725,
+          0.487
+        ]
+      },
+      "parent": "brakes.front_left_caliper",
+      "part_number": "CAR-0264",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.17
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 0",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          1.0165739561406606,
+          0.6688058239999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          1.0165739561406606,
+          0.6888058239999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "CAR-0265",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 1",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.983984604,
+          0.6688058239999999,
+          0.4
+        ],
+        "start_m": [
+          0.983984604,
+          0.6888058239999999,
+          0.4
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "CAR-0266",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 2",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.8834260438593392,
+          0.6473058239999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          0.8834260438593392,
+          0.6673058239999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "CAR-0267",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 3",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.9088550323395268,
+          0.6499999999999999,
+          0.2733688103937537
+        ],
+        "start_m": [
+          0.9088550323395268,
+          0.6699999999999999,
+          0.2733688103937537
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "CAR-0268",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 4",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          0.9911449676604731,
+          0.6499999999999999,
+          0.25974708439375366
+        ],
+        "start_m": [
+          0.9911449676604731,
+          0.6699999999999999,
+          0.25974708439375366
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "CAR-0269",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "brakes.caliper_bolt_front_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Caliper bolt set, front right",
+      "parameters": {
+        "diameter_m": 0.006,
+        "end_m": [
+          1.08,
+          0.6725,
+          0.495
+        ],
+        "start_m": [
+          1.08,
+          0.6725,
+          0.487
+        ]
+      },
+      "parent": "brakes.front_right_caliper",
+      "part_number": "CAR-0270",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.17
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_left_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear left 0",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.8224514061406607,
+          -0.6599999999999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          3.8224514061406607,
+          -0.6799999999999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.rear_left_wheel",
+      "part_number": "CAR-0271",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_left_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear left 1",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.75,
+          -0.668805327,
+          0.4
+        ],
+        "start_m": [
+          3.75,
+          -0.688805327,
+          0.4
+        ]
+      },
+      "parent": "wheels.rear_left_wheel",
+      "part_number": "CAR-0272",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_left_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear left 2",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.683426043859339,
+          -0.668805327,
+          0.35163118960624634
+        ],
+        "start_m": [
+          3.683426043859339,
+          -0.688805327,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.rear_left_wheel",
+      "part_number": "CAR-0273",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_left_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear left 3",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.708855032339527,
+          -0.6499999999999999,
+          0.2733688103937537
+        ],
+        "start_m": [
+          3.708855032339527,
+          -0.6699999999999999,
+          0.2733688103937537
+        ]
+      },
+      "parent": "wheels.rear_left_wheel",
+      "part_number": "CAR-0274",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_left_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear left 4",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.791144967660473,
+          -0.6499999999999999,
+          0.27336881039375366
+        ],
+        "start_m": [
+          3.791144967660473,
+          -0.6699999999999999,
+          0.27336881039375366
+        ]
+      },
+      "parent": "wheels.rear_left_wheel",
+      "part_number": "CAR-0275",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "brakes.caliper_bolt_rear_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Caliper bolt set, rear left",
+      "parameters": {
+        "diameter_m": 0.006,
+        "end_m": [
+          3.893242597,
+          -0.6725,
+          0.495
+        ],
+        "start_m": [
+          3.893242597,
+          -0.6725,
+          0.487
+        ]
+      },
+      "parent": "brakes.rear_left_caliper",
+      "part_number": "CAR-0276",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.17
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_right_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear right 0",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.8224514061406607,
+          0.6599999999999999,
+          0.35163118960624634
+        ],
+        "start_m": [
+          3.8224514061406607,
+          0.6799999999999999,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.rear_right_wheel",
+      "part_number": "CAR-0277",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_right_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear right 1",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.75,
+          0.668805327,
+          0.4
+        ],
+        "start_m": [
+          3.75,
+          0.688805327,
+          0.4
+        ]
+      },
+      "parent": "wheels.rear_right_wheel",
+      "part_number": "CAR-0278",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_right_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear right 2",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.683426043859339,
+          0.668805327,
+          0.35163118960624634
+        ],
+        "start_m": [
+          3.683426043859339,
+          0.688805327,
+          0.35163118960624634
+        ]
+      },
+      "parent": "wheels.rear_right_wheel",
+      "part_number": "CAR-0279",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_right_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear right 3",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.708855032339527,
+          0.6499999999999999,
+          0.2733688103937537
+        ],
+        "start_m": [
+          3.708855032339527,
+          0.6699999999999999,
+          0.2733688103937537
+        ]
+      },
+      "parent": "wheels.rear_right_wheel",
+      "part_number": "CAR-0280",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_right_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear right 4",
+      "parameters": {
+        "diameter_m": 0.014,
+        "end_m": [
+          3.791144967660473,
+          0.6499999999999999,
+          0.27336881039375366
+        ],
+        "start_m": [
+          3.791144967660473,
+          0.6699999999999999,
+          0.27336881039375366
+        ]
+      },
+      "parent": "wheels.rear_right_wheel",
+      "part_number": "CAR-0281",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "brakes.caliper_bolt_rear_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Caliper bolt set, rear right",
+      "parameters": {
+        "diameter_m": 0.006,
+        "end_m": [
+          3.893242597,
+          0.6725,
+          0.495
+        ],
+        "start_m": [
+          3.893242597,
+          0.6725,
+          0.487
+        ]
+      },
+      "parent": "brakes.rear_right_caliper",
+      "part_number": "CAR-0282",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.17
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "suspension.subframe_bolt_front",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front subframe bolt",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          1.45,
+          -0.6,
+          0.2835
+        ],
+        "start_m": [
+          1.45,
+          -0.6,
+          0.2535
+        ]
+      },
+      "parent": "suspension.front_subframe_cross",
+      "part_number": "CAR-0283",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          1.2,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.subframe_nut_front",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front subframe nut",
+      "parameters": {
+        "diameter_m": 0.02,
+        "end_m": [
+          1.46,
+          -0.6,
+          0.295
+        ],
+        "start_m": [
+          1.4,
+          -0.6,
+          0.295
+        ]
+      },
+      "parent": "suspension.subframe_bolt_front",
+      "part_number": "CAR-0284",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          1.2,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.shock_bolt_rear_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear shock bolt, left",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          3.8,
+          -0.6,
+          0.45
+        ],
+        "start_m": [
+          3.8,
+          -0.66,
+          0.45
+        ]
+      },
+      "parent": "suspension.rear_left_lower_arm",
+      "part_number": "CAR-0285",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "cabin.seat_mount_bolt_front_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front seat mount bolt, left",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          1.9,
+          -0.6265,
+          1.06
+        ],
+        "start_m": [
+          1.9,
+          -0.6265,
+          1.02
+        ]
+      },
+      "parent": "cabin.front_seat_base_left",
+      "part_number": "CAR-0286",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "body.hinge_bolt_front_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front door hinge bolt, left",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          1.58,
+          -0.89,
+          0.86
+        ],
+        "start_m": [
+          1.58,
+          -0.872,
+          0.86
+        ]
+      },
+      "parent": "body.front_door_left",
+      "part_number": "CAR-0287",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.31
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "body"
+    },
+    {
+      "id": "body.hinge_bolt_rear_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear door hinge bolt, left",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          2.36,
+          -0.89,
+          0.8555
+        ],
+        "start_m": [
+          2.36,
+          -0.872,
+          0.8555
+        ]
+      },
+      "parent": "body.rear_door_left",
+      "part_number": "CAR-0288",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.31
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "body"
+    },
+    {
+      "id": "powertrain.engine_mount_bolt_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Engine mount bolt, left",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          1.2,
+          -0.35,
+          0.539
+        ],
+        "start_m": [
+          1.2,
+          -0.35,
+          0.47900000000000004
+        ]
+      },
+      "parent": "powertrain.engine_mount_left",
+      "part_number": "CAR-0289",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.2,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "powertrain"
+    },
+    {
+      "id": "suspension.shock_bolt_rear_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear shock bolt, right",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          3.8,
+          0.6,
+          0.45
+        ],
+        "start_m": [
+          3.8,
+          0.66,
+          0.45
+        ]
+      },
+      "parent": "suspension.rear_right_lower_arm",
+      "part_number": "CAR-0290",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "cabin.seat_mount_bolt_front_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front seat mount bolt, right",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          1.9,
+          0.6265,
+          1.06
+        ],
+        "start_m": [
+          1.9,
+          0.6265,
+          1.02
+        ]
+      },
+      "parent": "cabin.front_seat_base_right",
+      "part_number": "CAR-0291",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "body.hinge_bolt_front_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front door hinge bolt, right",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          1.58,
+          0.89,
+          0.86
+        ],
+        "start_m": [
+          1.58,
+          0.872,
+          0.86
+        ]
+      },
+      "parent": "body.front_door_right",
+      "part_number": "CAR-0292",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.31
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "body"
+    },
+    {
+      "id": "body.hinge_bolt_rear_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear door hinge bolt, right",
+      "parameters": {
+        "diameter_m": 0.008,
+        "end_m": [
+          2.36,
+          0.89,
+          0.8555
+        ],
+        "start_m": [
+          2.36,
+          0.872,
+          0.8555
+        ]
+      },
+      "parent": "body.rear_door_right",
+      "part_number": "CAR-0293",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.31
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "body"
+    },
+    {
+      "id": "powertrain.engine_mount_bolt_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Engine mount bolt, right",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          1.2,
+          0.35,
+          0.539
+        ],
+        "start_m": [
+          1.2,
+          0.35,
+          0.47900000000000004
+        ]
+      },
+      "parent": "powertrain.engine_mount_right",
+      "part_number": "CAR-0294",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.2,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "powertrain"
+    },
+    {
       "id": "body.mounting_plate",
       "kind": "plate",
       "material_id": "steel_1018_nominal",
@@ -8854,7 +11029,7 @@
         "thickness_m": 0.012,
         "width_m": 0.08
       },
-      "parent": "body.front_bumper",
+      "parent": "body.floor_pan",
       "part_number": "CAR-PLT-001",
       "pattern": {
         "count": 1,
@@ -8884,6 +11059,229 @@
     "length": 4.7,
     "width": 1.85
   },
+  "joints": [
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_left_wheel",
+      "id": "wheel_spin_front_left",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.front_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_right_wheel",
+      "id": "wheel_spin_front_right",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.front_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_left_wheel",
+      "id": "wheel_spin_rear_left",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_right_wheel",
+      "id": "wheel_spin_rear_right",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.3
+      ],
+      "component_id": "steering.wheel_ring",
+      "id": "steering_wheel_spin",
+      "lower_limit": -3.14,
+      "parent_id": "steering.column",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.front_door_left",
+      "id": "door_hinge_front_left",
+      "lower_limit": -1.15,
+      "parent_id": "body.front_bumper",
+      "type": "revolute",
+      "upper_limit": 1.0
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.rear_door_left",
+      "id": "door_hinge_rear_left",
+      "lower_limit": -1.15,
+      "parent_id": "body.front_bumper",
+      "type": "revolute",
+      "upper_limit": 1.0
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.front_door_right",
+      "id": "door_hinge_front_right",
+      "lower_limit": -1.0,
+      "parent_id": "body.front_bumper",
+      "type": "revolute",
+      "upper_limit": 1.15
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.rear_door_right",
+      "id": "door_hinge_rear_right",
+      "lower_limit": -1.0,
+      "parent_id": "body.front_bumper",
+      "type": "revolute",
+      "upper_limit": 1.15
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_left_shock",
+      "id": "suspension_travel_front_left",
+      "lower_limit": -0.05,
+      "parent_id": "suspension.front_left_lower_arm",
+      "type": "prismatic",
+      "upper_limit": 0.05
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_right_shock",
+      "id": "suspension_travel_front_right",
+      "lower_limit": -0.05,
+      "parent_id": "suspension.front_right_lower_arm",
+      "type": "prismatic",
+      "upper_limit": 0.05
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_left_shock",
+      "id": "suspension_travel_rear_left",
+      "lower_limit": -0.05,
+      "parent_id": "suspension.rear_left_lower_arm",
+      "type": "prismatic",
+      "upper_limit": 0.05
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_right_shock",
+      "id": "suspension_travel_rear_right",
+      "lower_limit": -0.05,
+      "parent_id": "suspension.rear_right_lower_arm",
+      "type": "prismatic",
+      "upper_limit": 0.05
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.driveshaft",
+      "id": "driveshaft_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.transmission",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "powertrain.differential",
+      "id": "differential_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.driveshaft",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.input_shaft",
+      "id": "input_shaft_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.transmission",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "thermal.fan_motor",
+      "id": "fan_spin",
+      "lower_limit": -3.14,
+      "parent_id": "thermal.fan_shroud",
+      "type": "revolute",
+      "upper_limit": 3.14
+    }
+  ],
   "mass_budget_kg": 2000.0,
   "schema": "loop.assembly-spec.v1",
   "vehicle_class": "car"

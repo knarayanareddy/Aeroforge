@@ -27,6 +27,9 @@ const MAX_DIM_M: f64 = 100.0;
 const MAX_BASE_COMPONENTS: usize = 5000;
 const MAX_INSTANCES: u64 = 5000;
 const MAX_PATTERN_COUNT: u32 = 200;
+const MAX_JOINTS: usize = 10_000;
+const TWO_PI: f64 = std::f64::consts::TAU;
+pub const JOINT_TYPES: [&str; 5] = ["fixed", "revolute", "prismatic", "spherical", "cylindrical"];
 
 // ---------------------------------------------------------------------------
 // Materials
@@ -197,6 +200,27 @@ pub struct ComponentSpec {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+pub struct JointSpec {
+    pub id: String,
+    #[serde(rename = "type")]
+    pub joint_type: String,
+    pub component_id: String,
+    #[serde(default)]
+    pub component_index: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_index: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub axis: Option<[f64; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lower_limit: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upper_limit: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct AssemblySpec {
     pub schema: String,
     pub assembly_id: String,
@@ -206,6 +230,33 @@ pub struct AssemblySpec {
     pub envelope_m: Envelope,
     pub mass_budget_kg: f64,
     pub components: Vec<ComponentSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub joints: Vec<JointSpec>,
+}
+
+/// One resolved kinematic link for a single component instance. Ground links
+/// have no parent component and zero DOF.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct KinematicLink {
+    pub child_id: String,
+    pub child_index: u32,
+    pub parent_id: Option<String>,
+    pub parent_index: Option<u32>,
+    pub joint_type: String,
+    pub joint_id: Option<String>,
+    pub dof: u32,
+    pub subsystem: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct KinematicSummary {
+    pub instance_count: usize,
+    pub link_count: usize,
+    pub explicit_joints: usize,
+    pub moving_joints: usize,
+    pub mobility: u32,
+    pub max_depth: usize,
+    pub joint_types: BTreeMap<String, u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -330,6 +381,30 @@ fn valid_component_id(text: &str) -> bool {
         && chars[1..]
             .iter()
             .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || matches!(ch, '_' | '.' | '-'))
+}
+
+fn valid_joint_id(text: &str) -> bool {
+    let len = text.chars().count();
+    (2..=64).contains(&len) && valid_component_id(text)
+}
+
+/// Degrees of freedom removed by one joint, or `None` for an unknown type.
+pub fn joint_type_dof(joint_type: &str) -> Option<u32> {
+    match joint_type {
+        "fixed" => Some(0),
+        "revolute" | "prismatic" => Some(1),
+        "cylindrical" => Some(2),
+        "spherical" => Some(3),
+        _ => None,
+    }
+}
+
+fn axis_norm(axis: [f64; 3]) -> f64 {
+    (axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt()
+}
+
+fn instance_label(spec: &AssemblySpec, node: (usize, u32)) -> String {
+    format!("{}#{}", spec.components[node.0].id, node.1)
 }
 
 fn valid_part_number(text: &str) -> bool {
@@ -1296,6 +1371,12 @@ impl AssemblySpec {
                 "components: base component count must be at most {MAX_BASE_COMPONENTS}"
             ));
         }
+        if self.joints.len() > MAX_JOINTS {
+            errors.push(format!(
+                "joints: joint count must be at most {MAX_JOINTS}, got {}",
+                self.joints.len()
+            ));
+        }
 
         self.validate_hierarchy(&mut errors);
 
@@ -1340,10 +1421,269 @@ impl AssemblySpec {
             }
         }
 
+        self.validate_joints(&mut errors);
+
         if errors.is_empty() {
             Ok(())
         } else {
             Err(errors)
+        }
+    }
+
+    /// Validate optional explicit joints and the derived instance tree.
+    fn validate_joints(&self, errors: &mut Vec<String>) {
+        let mut by_id: BTreeMap<&str, usize> = BTreeMap::new();
+        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+        for (index, component) in self.components.iter().enumerate() {
+            *counts.entry(component.id.as_str()).or_insert(0) += 1;
+            by_id.entry(component.id.as_str()).or_insert(index);
+        }
+        let unique_ids = counts.values().all(|count| *count == 1);
+
+        let mut seen_joint_ids: BTreeSet<&str> = BTreeSet::new();
+        let mut seen_children: BTreeMap<(String, u32), String> = BTreeMap::new();
+        let mut overrides: BTreeMap<(usize, u32), (Option<(usize, u32)>, String, String, u32)> =
+            BTreeMap::new();
+        let mut tree_references_ok = unique_ids;
+
+        for (index, joint) in self.joints.iter().enumerate() {
+            let label = format!("joints[{index}] '{}'", joint.id);
+            if !valid_joint_id(&joint.id) {
+                errors.push(format!(
+                    "{label}: id must be 2 to 64 lowercase ASCII letters, digits, '_', '.', or '-', starting with a letter or digit"
+                ));
+            }
+            if !seen_joint_ids.insert(joint.id.as_str()) {
+                errors.push(format!("{label}: duplicate joint id"));
+            }
+            let Some(dof) = joint_type_dof(&joint.joint_type) else {
+                errors.push(format!(
+                    "{label}: type must be one of {}, got '{}'",
+                    JOINT_TYPES.join(", "),
+                    joint.joint_type
+                ));
+                tree_references_ok = false;
+                continue;
+            };
+            let moving = joint.joint_type != "fixed";
+
+            // Axis and limit rules.
+            match joint.joint_type.as_str() {
+                "revolute" | "prismatic" | "cylindrical" => {
+                    match joint.axis {
+                        Some(axis) if axis.iter().all(|value| finite(*value)) && axis_norm(axis) > EPS => {}
+                        Some(_) => errors.push(format!(
+                            "{label}: axis must be a non-zero finite 3-vector"
+                        )),
+                        None => errors.push(format!(
+                            "{label}: axis is required for {} joints",
+                            joint.joint_type
+                        )),
+                    }
+                    match (joint.lower_limit, joint.upper_limit) {
+                        (Some(lower), Some(upper)) => {
+                            if !finite(lower) || !finite(upper) {
+                                errors.push(format!(
+                                    "{label}: lower_limit and upper_limit must be finite"
+                                ));
+                            } else if !(lower < upper) {
+                                errors.push(format!(
+                                    "{label}: lower_limit {lower} must be less than upper_limit {upper}"
+                                ));
+                            } else if joint.joint_type == "prismatic" {
+                                if lower.abs() > 100.0 || upper.abs() > 100.0 || upper - lower > 100.0 {
+                                    errors.push(format!(
+                                        "{label}: prismatic limits must be within [-100, 100] m and range at most 100 m"
+                                    ));
+                                }
+                            } else if lower.abs() > TWO_PI || upper.abs() > TWO_PI || upper - lower > TWO_PI + EPS {
+                                errors.push(format!(
+                                    "{label}: {} limits must be within [-2*pi, 2*pi] and range at most 2*pi",
+                                    joint.joint_type
+                                ));
+                            }
+                        }
+                        _ => errors.push(format!(
+                            "{label}: lower_limit and upper_limit are required for {} joints",
+                            joint.joint_type
+                        )),
+                    }
+                }
+                _ => {
+                    // fixed and spherical do not use limits. If an axis is
+                    // supplied, it must still be a valid non-zero vector.
+                    if joint.lower_limit.is_some() || joint.upper_limit.is_some() {
+                        errors.push(format!(
+                            "{label}: limits are not allowed for {} joints",
+                            joint.joint_type
+                        ));
+                    }
+                    if let Some(axis) = joint.axis {
+                        if !axis.iter().all(|value| finite(*value)) || axis_norm(axis) <= EPS {
+                            errors.push(format!(
+                                "{label}: axis must be a non-zero finite 3-vector when present"
+                            ));
+                        }
+                    }
+                }
+            }
+
+            let Some(child_component_index) = by_id.get(joint.component_id.as_str()).copied() else {
+                if unique_ids {
+                    errors.push(format!(
+                        "{label}: component_id '{}' does not match any component id",
+                        joint.component_id
+                    ));
+                }
+                tree_references_ok = false;
+                continue;
+            };
+            let child_component = &self.components[child_component_index];
+            let child_count = child_component.pattern.count;
+            if joint.component_index >= child_count {
+                errors.push(format!(
+                    "{label}: component_index {} is out of range for component '{}' with pattern count {}",
+                    joint.component_index, child_component.id, child_count
+                ));
+                tree_references_ok = false;
+                continue;
+            }
+            let child_key = (joint.component_id.clone(), joint.component_index);
+            if let Some(existing) = seen_children.get(&child_key) {
+                errors.push(format!(
+                    "{label}: child instance '{}#{}' already has explicit joint '{}';",
+                    joint.component_id, joint.component_index, existing
+                ));
+            } else {
+                seen_children.insert(child_key, joint.id.clone());
+            }
+
+            // Resolve the parent component and instance.
+            let (parent_component_index, parent_instance_index) = if let Some(parent_id) = &joint.parent_id {
+                let Some(parent_idx) = by_id.get(parent_id.as_str()).copied() else {
+                    if unique_ids {
+                        errors.push(format!(
+                            "{label}: parent_id '{}' does not match any component id",
+                            parent_id
+                        ));
+                    }
+                    tree_references_ok = false;
+                    continue;
+                };
+                let parent_component = &self.components[parent_idx];
+                if parent_component.subsystem != child_component.subsystem {
+                    errors.push(format!(
+                        "{label}: parent component '{}' is in a different subsystem ('{}' vs '{}')",
+                        parent_id, parent_component.subsystem, child_component.subsystem
+                    ));
+                    tree_references_ok = false;
+                    continue;
+                }
+                let parent_index = joint.parent_index.unwrap_or(0);
+                if parent_index >= parent_component.pattern.count {
+                    errors.push(format!(
+                        "{label}: parent_index {} is out of range for parent component '{}' with pattern count {}",
+                        parent_index, parent_component.id, parent_component.pattern.count
+                    ));
+                    tree_references_ok = false;
+                    continue;
+                }
+                (parent_idx, parent_index)
+            } else {
+                if joint.parent_index.is_some() {
+                    errors.push(format!(
+                        "{label}: parent_index requires parent_id"
+                    ));
+                    tree_references_ok = false;
+                    continue;
+                }
+                let Some(parent_id) = &child_component.parent else {
+                    if moving {
+                        errors.push(format!(
+                            "{label}: moving joint on root component '{}' requires parent_id",
+                            child_component.id
+                        ));
+                        tree_references_ok = false;
+                        continue;
+                    }
+                    // Fixed root joint links the root instance to ground.
+                    overrides.insert(
+                        (child_component_index, joint.component_index),
+                        (None, joint.joint_type.clone(), joint.id.clone(), dof),
+                    );
+                    continue;
+                };
+                let Some(parent_idx) = by_id.get(parent_id.as_str()).copied() else {
+                    tree_references_ok = false;
+                    continue;
+                };
+                let parent_component = &self.components[parent_idx];
+                let parent_index = joint.component_index % parent_component.pattern.count;
+                (parent_idx, parent_index)
+            };
+
+            let parent_node = (parent_component_index, parent_instance_index);
+            let child_node = (child_component_index, joint.component_index);
+            if parent_node == child_node {
+                errors.push(format!(
+                    "{label}: joint must not parent instance '{}#{}' to itself",
+                    joint.component_id, joint.component_index
+                ));
+                tree_references_ok = false;
+                continue;
+            }
+            overrides.insert(
+                child_node,
+                (Some(parent_node), joint.joint_type.clone(), joint.id.clone(), dof),
+            );
+        }
+
+        if !tree_references_ok {
+            return;
+        }
+
+        // Build the resolved instance-parent map. Implicit links from `parent`
+        // are fixed; explicit joints override the link for that child instance.
+        let mut parent_map: BTreeMap<(usize, u32), Option<(usize, u32)>> = BTreeMap::new();
+        for (component_index, component) in self.components.iter().enumerate() {
+            for instance_index in 0..component.pattern.count {
+                let node = (component_index, instance_index);
+                if let Some((parent_node, _, _, _)) = overrides.get(&node) {
+                    parent_map.insert(node, *parent_node);
+                } else if let Some(parent_id) = &component.parent {
+                    let Some(parent_index) = by_id.get(parent_id.as_str()).copied() else {
+                        return;
+                    };
+                    let parent_component = &self.components[parent_index];
+                    let anchor = instance_index % parent_component.pattern.count;
+                    parent_map.insert(node, Some((parent_index, anchor)));
+                } else {
+                    parent_map.insert(node, None);
+                }
+            }
+        }
+
+        // Every node follows at most one parent. A cycle means the overrides
+        // closed a loop; because roots are linked to ground, a cycle also means
+        // some instances are not connected to ground.
+        for start in parent_map.keys().copied().collect::<Vec<_>>() {
+            let mut seen: BTreeSet<(usize, u32)> = BTreeSet::new();
+            let mut current = Some(start);
+            let mut chain: Vec<String> = Vec::new();
+            while let Some(node) = current {
+                if !seen.insert(node) {
+                    let cycle_start = chain.iter().position(|item| item == &instance_label(self, node)).unwrap_or(0);
+                    let mut cycle = chain[cycle_start..].to_vec();
+                    cycle.push(instance_label(self, node));
+                    errors.push(format!(
+                        "joints: kinematic parent cycle detected ({})",
+                        cycle.join(" -> ")
+                    ));
+                    break;
+                }
+                chain.push(instance_label(self, node));
+                current = parent_map.get(&node).copied().flatten();
+            }
         }
     }
 
@@ -1523,6 +1863,128 @@ impl AssemblySpec {
         !roots.is_empty() && roots.values().all(|ids| ids.len() == 1)
     }
 
+    /// Validate the spec and return one resolved kinematic link per instance in
+    /// component/pattern order. Implicit hierarchy links are fixed joints;
+    /// explicit joints override the link for that child instance.
+    pub fn derived_kinematic_links(&self) -> Result<Vec<KinematicLink>, Vec<String>> {
+        self.validate()?;
+        let mut by_id: BTreeMap<&str, usize> = BTreeMap::new();
+        for (index, component) in self.components.iter().enumerate() {
+            by_id.insert(component.id.as_str(), index);
+        }
+        let mut overrides: BTreeMap<(usize, u32), &JointSpec> = BTreeMap::new();
+        for joint in &self.joints {
+            let child_index = by_id[joint.component_id.as_str()];
+            overrides.insert((child_index, joint.component_index), joint);
+        }
+        let mut links = Vec::with_capacity(self.expanded_instance_count());
+        for (component_index, component) in self.components.iter().enumerate() {
+            for instance_index in 0..component.pattern.count {
+                let node = (component_index, instance_index);
+                if let Some(joint) = overrides.get(&node) {
+                    let dof = joint_type_dof(&joint.joint_type).unwrap_or(0);
+                    let (parent_id, parent_index) = if let Some(parent_id) = &joint.parent_id {
+                        (
+                            Some(parent_id.clone()),
+                            Some(joint.parent_index.unwrap_or(0)),
+                        )
+                    } else if let Some(parent_id) = &component.parent {
+                        let parent_idx = by_id[parent_id.as_str()];
+                        let parent_component = &self.components[parent_idx];
+                        (
+                            Some(parent_id.clone()),
+                            Some(instance_index % parent_component.pattern.count),
+                        )
+                    } else {
+                        (None, None)
+                    };
+                    links.push(KinematicLink {
+                        child_id: component.id.clone(),
+                        child_index: instance_index,
+                        parent_id,
+                        parent_index,
+                        joint_type: joint.joint_type.clone(),
+                        joint_id: Some(joint.id.clone()),
+                        dof,
+                        subsystem: component.subsystem.clone(),
+                    });
+                } else if let Some(parent_id) = &component.parent {
+                    let parent_idx = by_id[parent_id.as_str()];
+                    let parent_component = &self.components[parent_idx];
+                    links.push(KinematicLink {
+                        child_id: component.id.clone(),
+                        child_index: instance_index,
+                        parent_id: Some(parent_id.clone()),
+                        parent_index: Some(instance_index % parent_component.pattern.count),
+                        joint_type: "fixed".to_string(),
+                        joint_id: None,
+                        dof: 0,
+                        subsystem: component.subsystem.clone(),
+                    });
+                } else {
+                    links.push(KinematicLink {
+                        child_id: component.id.clone(),
+                        child_index: instance_index,
+                        parent_id: None,
+                        parent_index: None,
+                        joint_type: "fixed".to_string(),
+                        joint_id: None,
+                        dof: 0,
+                        subsystem: component.subsystem.clone(),
+                    });
+                }
+            }
+        }
+        Ok(links)
+    }
+
+    /// Deterministic topology summary for the resolved instance tree.
+    pub fn kinematic_summary(&self) -> Result<KinematicSummary, Vec<String>> {
+        let links = self.derived_kinematic_links()?;
+        let mut index_by_key: BTreeMap<(String, u32), usize> = BTreeMap::new();
+        for (index, link) in links.iter().enumerate() {
+            index_by_key.insert((link.child_id.clone(), link.child_index), index);
+        }
+        let mut max_depth = 0usize;
+        for link in &links {
+            let key = (link.child_id.clone(), link.child_index);
+            let mut depth = 0usize;
+            let mut current = key.clone();
+            let mut seen: BTreeSet<(String, u32)> = BTreeSet::new();
+            while seen.insert(current.clone()) {
+                let Some(index) = index_by_key.get(&current).copied() else {
+                    break;
+                };
+                let parent = &links[index];
+                let Some(parent_id) = &parent.parent_id else {
+                    break;
+                };
+                let parent_index = parent.parent_index.unwrap_or(0);
+                depth += 1;
+                current = (parent_id.clone(), parent_index);
+                if depth > links.len() {
+                    break;
+                }
+            }
+            max_depth = max_depth.max(depth);
+        }
+        let mut joint_types: BTreeMap<String, u32> = BTreeMap::new();
+        for joint in &self.joints {
+            *joint_types.entry(joint.joint_type.clone()).or_insert(0) += 1;
+        }
+        let moving_joints = links.iter().filter(|link| link.dof > 0).count();
+        let mobility = links.iter().map(|link| link.dof).sum();
+        Ok(KinematicSummary {
+            instance_count: links.len(),
+            link_count: links.len(),
+            explicit_joints: self.joints.len(),
+            moving_joints,
+            mobility,
+            max_depth,
+            joint_types,
+        })
+    }
+
     /// Expanded instance count: sum of pattern counts. Not validated; returns
     /// the raw sum so callers can report it for invalid specs.
     pub fn expanded_instance_count(&self) -> usize {
@@ -1685,6 +2147,7 @@ mod tests {
             envelope_m: envelope,
             mass_budget_kg: 100_000.0,
             components,
+            joints: Vec::new(),
         }
     }
 
@@ -2520,5 +2983,246 @@ mod tests {
         let parented = spec.assembly_hash().unwrap();
         assert_ne!(unparented, parented);
         assert_eq!(parented, spec.assembly_hash().unwrap());
+    }
+
+    fn frame_child(spec: &mut AssemblySpec, id: &str, count: u32) {
+        let root_id = spec.components[0].id.clone();
+        add_child(spec, id, "frame", Some(root_id));
+        let child = spec.components.last_mut().unwrap();
+        child.pattern = Pattern {
+            count,
+            offset_m: if count > 1 { [0.0, 0.0, 0.01] } else { [0.0, 0.0, 0.0] },
+        };
+    }
+
+    fn joint(
+        id: &str,
+        joint_type: &str,
+        component_id: &str,
+        component_index: u32,
+        parent_id: Option<&str>,
+        parent_index: Option<u32>,
+    ) -> JointSpec {
+        let (axis, lower_limit, upper_limit) = match joint_type {
+            "revolute" => (Some([0.0, 1.0, 0.0]), Some(-1.0), Some(1.0)),
+            "prismatic" => (Some([1.0, 0.0, 0.0]), Some(-0.1), Some(0.1)),
+            "cylindrical" => (Some([0.0, 0.0, 1.0]), Some(-1.0), Some(1.0)),
+            _ => (None, None, None),
+        };
+        JointSpec {
+            id: id.to_string(),
+            joint_type: joint_type.to_string(),
+            component_id: component_id.to_string(),
+            component_index,
+            parent_id: parent_id.map(str::to_string),
+            parent_index,
+            axis,
+            lower_limit,
+            upper_limit,
+        }
+    }
+
+    #[test]
+    fn valid_revolute_joint_derives_parent_and_summary() {
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 3);
+        let root_id = spec.components[0].id.clone();
+        spec.joints.push(joint("chain-a-spin", "revolute", "chain-a", 2, None, None));
+        spec.validate().unwrap();
+        let summary = spec.kinematic_summary().unwrap();
+        assert_eq!(summary.instance_count, 33);
+        assert_eq!(summary.link_count, 33);
+        assert_eq!(summary.explicit_joints, 1);
+        assert_eq!(summary.moving_joints, 1);
+        assert_eq!(summary.mobility, 1);
+        assert_eq!(summary.max_depth, 1);
+        assert_eq!(summary.joint_types["revolute"], 1);
+        let links = spec.derived_kinematic_links().unwrap();
+        let link = links
+            .iter()
+            .find(|link| link.child_id == "chain-a" && link.child_index == 2)
+            .unwrap();
+        assert_eq!(link.parent_id.as_deref(), Some(root_id.as_str()));
+        assert_eq!(link.parent_index, Some(2));
+        assert_eq!(link.joint_type, "revolute");
+        assert_eq!(link.joint_id.as_deref(), Some("chain-a-spin"));
+        assert_eq!(link.dof, 1);
+        // Root links are fixed ground links and have zero DOF.
+        assert!(links.iter().filter(|link| link.parent_id.is_none()).all(|link| link.dof == 0));
+        assert_eq!(links, spec.derived_kinematic_links().unwrap());
+    }
+
+    #[test]
+    fn all_joint_types_validate_and_report_dof() {
+        let mut spec = class_spec("bicycle");
+        let root_id = spec.components[0].id.clone();
+        for name in ["j-fixed", "j-rev", "j-pris", "j-sph", "j-cyl"] {
+            frame_child(&mut spec, name, 1);
+        }
+        spec.joints.push(joint("fixed-1", "fixed", "j-fixed", 0, Some(&root_id), Some(0)));
+        spec.joints.push(joint("rev-1", "revolute", "j-rev", 0, Some(&root_id), Some(0)));
+        spec.joints.push(joint("pris-1", "prismatic", "j-pris", 0, Some(&root_id), Some(0)));
+        spec.joints.push(joint("sph-1", "spherical", "j-sph", 0, Some(&root_id), Some(0)));
+        spec.joints.push(joint("cyl-1", "cylindrical", "j-cyl", 0, Some(&root_id), Some(0)));
+        spec.validate().unwrap();
+        let summary = spec.kinematic_summary().unwrap();
+        assert_eq!(summary.explicit_joints, 5);
+        assert_eq!(summary.moving_joints, 4);
+        assert_eq!(summary.mobility, 1 + 1 + 3 + 2);
+        assert_eq!(summary.joint_types["fixed"], 1);
+        assert_eq!(summary.joint_types["revolute"], 1);
+        assert_eq!(summary.joint_types["prismatic"], 1);
+        assert_eq!(summary.joint_types["spherical"], 1);
+        assert_eq!(summary.joint_types["cylindrical"], 1);
+        let links = spec.derived_kinematic_links().unwrap();
+        let dof = |id: &str| {
+            links
+                .iter()
+                .find(|link| link.joint_id.as_deref() == Some(id))
+                .map(|link| link.dof)
+                .unwrap()
+        };
+        assert_eq!(dof("fixed-1"), 0);
+        assert_eq!(dof("rev-1"), 1);
+        assert_eq!(dof("pris-1"), 1);
+        assert_eq!(dof("sph-1"), 3);
+        assert_eq!(dof("cyl-1"), 2);
+        assert_eq!(joint_type_dof("nope"), None);
+    }
+
+    #[test]
+    fn bad_joint_type_and_indices_are_rejected() {
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        spec.joints.push(joint("bad-type", "ball", "chain-a", 0, None, None));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("type must be one of")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        spec.joints.push(joint("bad-child-index", "revolute", "chain-a", 1, None, None));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("component_index 1 is out of range")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let root_id = spec.components[0].id.clone();
+        spec.joints.push(joint("bad-parent-index", "fixed", "chain-a", 0, Some(&root_id), Some(99)));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("parent_index 99 is out of range")), "{errors:?}");
+    }
+
+    #[test]
+    fn joint_self_parent_and_cross_subsystem_parent_are_rejected() {
+        let mut spec = class_spec("bicycle");
+        let root_id = spec.components[0].id.clone();
+        spec.joints.push(joint("self-fixed", "fixed", &root_id, 0, Some(&root_id), Some(0)));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("must not parent instance") && error.contains("itself")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let other_subsystem = spec.components[1].id.clone();
+        assert_eq!(spec.components[1].subsystem, "wheels");
+        spec.joints.push(joint("cross", "fixed", "chain-a", 0, Some(&other_subsystem), Some(0)));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("different subsystem")), "{errors:?}");
+    }
+
+    #[test]
+    fn duplicate_child_joint_is_rejected() {
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        spec.joints.push(joint("first", "revolute", "chain-a", 0, None, None));
+        spec.joints.push(joint("second", "revolute", "chain-a", 0, None, None));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("already has explicit joint")), "{errors:?}");
+    }
+
+    #[test]
+    fn joint_axis_and_limit_rules_are_enforced() {
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let mut bad_axis = joint("zero-axis", "revolute", "chain-a", 0, None, None);
+        bad_axis.axis = Some([0.0, 0.0, 0.0]);
+        spec.joints.push(bad_axis);
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("axis must be a non-zero finite 3-vector")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let mut missing_limits = joint("no-limits", "revolute", "chain-a", 0, None, None);
+        missing_limits.lower_limit = None;
+        missing_limits.upper_limit = None;
+        spec.joints.push(missing_limits);
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("lower_limit and upper_limit are required")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let mut wide = joint("wide", "revolute", "chain-a", 0, None, None);
+        wide.lower_limit = Some(-4.0);
+        wide.upper_limit = Some(4.0);
+        spec.joints.push(wide);
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("limits must be within [-2*pi, 2*pi]")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let mut fixed_limits = joint("fixed-limits", "fixed", "chain-a", 0, None, None);
+        fixed_limits.upper_limit = Some(1.0);
+        spec.joints.push(fixed_limits);
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("limits are not allowed for fixed")), "{errors:?}");
+
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        let mut nan_axis = joint("nan-axis", "revolute", "chain-a", 0, None, None);
+        nan_axis.axis = Some([f64::NAN, 1.0, 0.0]);
+        spec.joints.push(nan_axis);
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("axis must be a non-zero finite 3-vector")), "{errors:?}");
+    }
+
+    #[test]
+    fn moving_joint_on_root_requires_parent_id() {
+        let mut spec = class_spec("bicycle");
+        let root_id = spec.components[0].id.clone();
+        spec.joints.push(joint("root-spin", "revolute", &root_id, 0, None, None));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("moving joint on root component")), "{errors:?}");
+        // A fixed root link to ground is allowed.
+        spec.joints.clear();
+        spec.joints.push(joint("root-fixed", "fixed", &root_id, 0, None, None));
+        spec.validate().unwrap();
+        let summary = spec.kinematic_summary().unwrap();
+        assert_eq!(summary.moving_joints, 0);
+        assert_eq!(summary.mobility, 0);
+    }
+
+    #[test]
+    fn kinematic_cycle_is_rejected() {
+        let mut spec = class_spec("bicycle");
+        frame_child(&mut spec, "chain-a", 1);
+        frame_child(&mut spec, "chain-b", 1);
+        spec.components.iter_mut().find(|c| c.id == "chain-b").unwrap().parent = Some("chain-a".into());
+        // Override chain-a so it points at its own child chain-b: a cycle.
+        spec.joints.push(joint("a-to-b", "fixed", "chain-a", 0, Some("chain-b"), Some(0)));
+        let errors = spec.validate().unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("kinematic parent cycle detected")), "{errors:?}");
+    }
+
+    #[test]
+    fn joints_are_optional_and_change_the_hash() {
+        let mut spec = class_spec("bicycle");
+        let without_joints = spec.assembly_hash().unwrap();
+        let value = serde_json::to_value(&spec).unwrap();
+        assert!(value.get("joints").is_none());
+        frame_child(&mut spec, "chain-a", 1);
+        spec.joints.push(joint("chain-a-spin", "revolute", "chain-a", 0, None, None));
+        spec.validate().unwrap();
+        assert_ne!(without_joints, spec.assembly_hash().unwrap());
+        let round_trip: AssemblySpec = serde_json::from_value(serde_json::to_value(&spec).unwrap()).unwrap();
+        assert_eq!(round_trip, spec);
     }
 }

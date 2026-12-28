@@ -51,6 +51,7 @@ Order: `cad_build` -> `cad_check` -> `fea_coarse` -> `fea_fine` -> `mesh_converg
 - Mesh convergence uses `abs(fine - coarse) / max(abs(fine), 1e-12) * 100` for both deflection and maximum von Mises stress, compared with `constraints.max_mesh_change_pct`.
 - Drawing must be passed by the adapter and declare and verify all four artifacts: `drawing.svg`, `drawing.dxf`, `drawing.pdf`, `drawing.json`.
 - CAM is planned in Rust through `loop_cam::plan_plate_cam`; the engine writes `part.gcode`, `cam-plan.json`, and `stock-simulation.json`. The CAM stage passes only when `CamArtifacts.passed` is true and every plan check is true.
+- CAM stage pass is not cutting authorization. Both CAM JSON artifacts carry `review` with `human_review_required: true`, `human_review_status: "pending"`, and `cut_authorized: false`; the stage details repeat the pending status. Human machinist review is still required before cutting metal.
 - Constraint/convergence/CAM failures still produce a full `manifest.json` and exit 2. Missing adapters, process crashes, timeouts, and contract violations are technical errors (exit 1).
 - Skipped stages are recorded as `status: "skipped"`; overall status is `incomplete` unless another stage failed.
 

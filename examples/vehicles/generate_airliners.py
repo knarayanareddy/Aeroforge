@@ -45,9 +45,15 @@ REQUIRED_SUBSYSTEMS = {
     "airliner": {"fuselage", "wing", "empennage", "propulsion", "landing_gear", "cabin", "systems", "payload"}
 }
 CLASS_LIMITS = {"airliner": {"length": (20.0, 90.0), "width": (20.0, 90.0), "height": (8.0, 30.0), "min_instances": 150}}
-TOP_KEYS = {"schema", "assembly_id", "vehicle_class", "designation", "description", "envelope_m", "mass_budget_kg", "components"}
+TOP_KEYS = {"schema", "assembly_id", "vehicle_class", "designation", "description", "envelope_m", "mass_budget_kg", "components", "joints"}
 COMPONENT_KEYS = {"id", "name", "part_number", "subsystem", "kind", "material_id", "parameters", "position_m", "rotation_deg", "pattern"}
 COMPONENT_KEYS_ALLOWED = COMPONENT_KEYS | {"parent"}
+JOINT_KEYS_REQUIRED = {"id", "type", "component_id"}
+JOINT_KEYS_ALLOWED = JOINT_KEYS_REQUIRED | {"component_index", "parent_id", "parent_index", "axis", "lower_limit", "upper_limit"}
+JOINT_TYPES = ("fixed", "revolute", "prismatic", "spherical", "cylindrical")
+JOINT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{1,63}$")
+TWO_PI = 2.0 * math.pi
+MIN_HIERARCHY_DEPTH = 3
 PLATE_BRACKET_PARAMS = {
     "length_m": 0.12,
     "width_m": 0.08,
@@ -371,6 +377,7 @@ class AssemblyBuilder:
         self.envelope = envelope
         self.mass_budget_kg = mass_budget_kg
         self.components: list[dict[str, Any]] = []
+        self.joints: list[dict[str, Any]] = []
         self.ids: set[str] = set()
         self.part_numbers: set[str] = set()
         self.counters: dict[str, int] = {}
@@ -460,16 +467,398 @@ class AssemblyBuilder:
                 position: Iterable[float]) -> None:
         self.add(cid, name, subsystem, "nacelle", material_id, params, position)
 
+    def joint(self, jid: str, joint_type: str, component_id: str, *, component_index: int = 0,
+              parent_id: str | None = None, parent_index: int | None = None,
+              axis: Iterable[float] | None = None, lower_limit: float | None = None,
+              upper_limit: float | None = None) -> None:
+        if joint_type not in JOINT_TYPES:
+            raise ValueError(f"invalid joint type {joint_type!r} on {jid}")
+        entry: dict[str, Any] = {
+            "id": jid,
+            "type": joint_type,
+            "component_id": component_id,
+            "component_index": int(component_index),
+        }
+        if parent_id is not None:
+            entry["parent_id"] = parent_id
+            if parent_index is not None:
+                entry["parent_index"] = int(parent_index)
+        if axis is not None:
+            entry["axis"] = [float(v) for v in axis]
+        if lower_limit is not None:
+            entry["lower_limit"] = float(lower_limit)
+        if upper_limit is not None:
+            entry["upper_limit"] = float(upper_limit)
+        self.joints.append(entry)
+
     def assign_hierarchy(self) -> None:
-        """Make the first component of each subsystem the root; parent the rest to it."""
+        """Build a deterministic multi-level hierarchy inside each subsystem.
+
+        One component per subsystem is the root; all other components form an
+        acyclic same-subsystem parent tree at least three links deep.  Detail
+        fasteners are attached below the assembly or subassembly they represent.
+        """
+        comps = self.components
+        by_id = {component["id"]: component for component in comps}
+        for component in comps:
+            component.pop("parent", None)
         roots: dict[str, str] = {}
-        for component in self.components:
-            subsystem = component["subsystem"]
-            if subsystem not in roots:
-                roots[subsystem] = component["id"]
-                component.pop("parent", None)
-            else:
-                component["parent"] = roots[subsystem]
+        for component in comps:
+            roots.setdefault(component["subsystem"], component["id"])
+
+        def has(cid: str | None) -> bool:
+            return isinstance(cid, str) and cid in by_id
+
+        def set_parent(cid: str, parent: str | None) -> None:
+            if cid not in by_id or not has(parent) or cid == parent:
+                return
+            if by_id[cid]["subsystem"] != by_id[parent]["subsystem"]:
+                return
+            by_id[cid]["parent"] = parent
+
+        def side_of(cid: str) -> str | None:
+            if cid.endswith((".r", "_r")) or ".r." in cid or "_r." in cid:
+                return "r"
+            if cid.endswith((".l", "_l")) or ".l." in cid or "_l." in cid:
+                return "l"
+            return None
+
+        def members(subsystem: str) -> list[dict[str, Any]]:
+            return [component for component in comps if component["subsystem"] == subsystem]
+
+        # Default: every non-root component is a direct child of its subsystem root.
+        for component in comps:
+            root = roots[component["subsystem"]]
+            if component["id"] != root:
+                component["parent"] = root
+
+        # Wing: root -> side wing -> spar -> rib -> rivet/bolt.  Flap track
+        # fairings hang from the outboard flap.
+        if "wing" in roots:
+            root = roots["wing"]
+            for suffix in ("l", "r"):
+                if has(f"wing.{suffix}") and f"wing.{suffix}" != root:
+                    set_parent(f"wing.{suffix}", root)
+            for component in members("wing"):
+                cid = component["id"]
+                if cid == root or cid == "wing.r":
+                    continue
+                suffix = side_of(cid)
+                side_root = f"wing.{suffix}" if suffix and has(f"wing.{suffix}") else root
+                if "rib" in cid:
+                    spar = next((cand for cand in (
+                        f"wing.spar.757.{suffix}.s0", f"wing.spar.a380.{suffix}.s0"
+                    ) if has(cand)), None)
+                    set_parent(cid, spar if spar and spar != cid else side_root)
+                elif any(token in cid for token in ("rivet", "lockbolt", "bolt")):
+                    rib = next((item["id"] for item in members("wing")
+                                if "rib" in item["id"] and side_of(item["id"]) == suffix), None)
+                    set_parent(cid, rib if rib and rib != cid else side_root)
+                elif "flap_fairing" in cid or "flap_track_fairing" in cid:
+                    flap = f"wing.flap_outboard.{suffix}" if suffix else None
+                    set_parent(cid, flap if has(flap) else side_root)
+                elif "flap" in cid or "spar" in cid or "aileron" in cid:
+                    set_parent(cid, side_root)
+                else:
+                    set_parent(cid, side_root)
+
+        # Empennage: root -> stabiliser/fin -> spar/rib -> fastener.
+        if "empennage" in roots:
+            root = roots["empennage"]
+            if has("empennage.hstab.r"):
+                set_parent("empennage.hstab.r", root)
+            if has("empennage.fin"):
+                set_parent("empennage.fin", root)
+            for component in members("empennage"):
+                cid = component["id"]
+                if cid in (root, "empennage.hstab.r", "empennage.fin"):
+                    continue
+                suffix = side_of(cid)
+                stab = "empennage.hstab.r" if suffix == "r" else root
+                if "fin" in cid or "rudder" in cid:
+                    if any(token in cid for token in ("rivet", "lockbolt", "bolt")):
+                        set_parent(cid, "empennage.fin_spar.0" if has("empennage.fin_spar.0") else "empennage.fin")
+                    else:
+                        set_parent(cid, "empennage.fin")
+                elif "elevator" in cid:
+                    set_parent(cid, stab)
+                elif "hstab" in cid:
+                    set_parent(cid, stab)
+                elif any(token in cid for token in ("rivet", "lockbolt", "bolt")):
+                    rib = f"empennage.hstab_rib_in.{suffix}.0" if suffix else None
+                    set_parent(cid, rib if has(rib) else stab)
+                else:
+                    set_parent(cid, root)
+
+        # Fuselage: root -> barrel(s) -> tail/fairing -> details.
+        if "fuselage" in roots:
+            root = roots["fuselage"]
+            cabin = next((cid for cid in ("fuselage.cabin_forward", "fuselage.cabin") if has(cid)), root)
+            tail = "fuselage.tail" if has("fuselage.tail") else cabin
+            for component in members("fuselage"):
+                cid = component["id"]
+                if cid == root:
+                    continue
+                suffix = side_of(cid)
+                if cid in ("fuselage.cabin", "fuselage.cabin_forward"):
+                    set_parent(cid, root)
+                elif cid == "fuselage.cabin_aft":
+                    set_parent(cid, cabin)
+                elif cid == "fuselage.tail":
+                    set_parent(cid, cabin)
+                elif cid in ("fuselage.belly_fairing", "fuselage.wing_body_fairing"):
+                    set_parent(cid, cabin)
+                elif cid in ("fuselage.dorsal_fairing", "fuselage.dorsal_fin_fairing"):
+                    set_parent(cid, tail)
+                elif "window_plug" in cid or "window_lockbolt" in cid:
+                    if "upper_deck" in cid:
+                        parent = f"fuselage.upper_deck_window.{suffix}"
+                    elif "main_deck" in cid:
+                        parent = f"fuselage.main_deck_window.{suffix}"
+                    else:
+                        parent = f"fuselage.cabin_window.{suffix}"
+                    set_parent(cid, parent if has(parent) else cabin)
+                elif "hinge_pin" in cid:
+                    if "upper_deck_door" in cid:
+                        parent = f"fuselage.upper_deck_door.{suffix}"
+                    elif "main_deck_door" in cid:
+                        parent = f"fuselage.main_deck_door.{suffix}"
+                    else:
+                        parent = f"fuselage.passenger_door.{suffix}"
+                    set_parent(cid, parent if has(parent) else root)
+                elif "window" in cid and "cockpit" not in cid and "windshield" not in cid:
+                    set_parent(cid, cabin)
+                elif cid == "fuselage.door_1l":
+                    set_parent(cid, "fuselage.passenger_door.l" if has("fuselage.passenger_door.l") else root)
+                elif "stringer" in cid:
+                    set_parent(cid, cabin)
+                elif any(token in cid for token in ("nav_light", "tail_light", "beacon", "pitot", "static_port", "aoa_vane")):
+                    set_parent(cid, cabin if any(token in cid for token in ("nav_light", "tail_light", "beacon")) else root)
+                elif "crew_rest_door" in cid:
+                    set_parent(cid, cabin)
+                elif any(token in cid for token in ("passenger_door", "main_deck_door", "upper_deck_door", "cockpit", "windshield")):
+                    set_parent(cid, root)
+                else:
+                    set_parent(cid, root)
+
+        # Landing gear: root -> strut -> wheel/bogie/brace -> axle/torque link.
+        if "landing_gear" in roots:
+            root = roots["landing_gear"]
+            for component in members("landing_gear"):
+                cid = component["id"]
+                if cid == root:
+                    continue
+                suffix = side_of(cid)
+                if "nose" in cid:
+                    if cid == "landing_gear.nose_strut":
+                        set_parent(cid, root)
+                    elif cid in ("landing_gear.nose_axle", "landing_gear.nose_torque_link", "landing_gear.nose_drag_brace",
+                                 "landing_gear.nose_shimmy_damper", "landing_gear.nose_steering_actuator"):
+                        set_parent(cid, "landing_gear.nose_strut" if has("landing_gear.nose_strut") else root)
+                    elif "door" in cid:
+                        parent = "landing_gear.nose_drag_brace" if has("landing_gear.nose_drag_brace") else "landing_gear.nose_strut"
+                        set_parent(cid, parent if has(parent) else root)
+                    else:
+                        set_parent(cid, root)
+                    continue
+                if "body_" in cid:
+                    strut = f"landing_gear.body_strut.{suffix}"
+                    bogie = f"landing_gear.body_bogie.{suffix}"
+                    prefix = "body"
+                elif "wing_" in cid:
+                    strut = f"landing_gear.wing_strut.{suffix}"
+                    bogie = f"landing_gear.wing_bogie.{suffix}"
+                    prefix = "wing"
+                else:
+                    strut = f"landing_gear.main_strut.{suffix}"
+                    bogie = f"landing_gear.main_bogie.{suffix}"
+                    prefix = "main"
+                if cid == strut:
+                    set_parent(cid, root)
+                elif "bogie" in cid:
+                    set_parent(cid, strut if has(strut) else root)
+                elif "axle" in cid or "torque_link" in cid:
+                    set_parent(cid, bogie if has(bogie) else (strut if has(strut) else root))
+                elif any(token in cid for token in ("wheels", "door", "brace")):
+                    set_parent(cid, strut if has(strut) else root)
+                else:
+                    set_parent(cid, strut if has(strut) else root)
+
+        # Propulsion: root nacelle -> other nacelles -> pylon -> mount -> bolt.
+        if "propulsion" in roots:
+            root = roots["propulsion"]
+            nacelles = sorted(
+                (cid for cid in by_id if cid.startswith("propulsion.") and cid.endswith(".nacelle")),
+                key=lambda cid: (-len(cid), cid),
+            )
+            groups = [(cid[: -len(".nacelle")], cid) for cid in nacelles]
+            for component in members("propulsion"):
+                cid = component["id"]
+                if cid == root:
+                    continue
+                group = next((prefix for prefix, _ in groups if cid == f"{prefix}.nacelle" or cid.startswith(f"{prefix}.")), None)
+                if group is None:
+                    set_parent(cid, root)
+                    continue
+                nacelle = f"{group}.nacelle"
+                if cid == nacelle:
+                    set_parent(cid, root)
+                    continue
+                part = cid[len(group) + 1 :]
+                if "mount_bolt" in part or "mount_nut" in part or "pylon_bolt" in part:
+                    parent = f"{group}.mount_front" if has(f"{group}.mount_front") else (
+                        f"{group}.pylon" if has(f"{group}.pylon") else nacelle)
+                elif part.startswith("mount") or "pylon" in part:
+                    parent = f"{group}.pylon" if has(f"{group}.pylon") else nacelle
+                else:
+                    parent = nacelle
+                set_parent(cid, parent if has(parent) else root)
+
+        # Payload: root -> floor beam -> containers/barriers -> tie-down detail.
+        if "payload" in roots:
+            root = roots["payload"]
+            beam = "payload.cargo_floor_beam" if has("payload.cargo_floor_beam") else root
+            for component in members("payload"):
+                cid = component["id"]
+                if cid == root:
+                    continue
+                suffix = side_of(cid)
+                if cid == "payload.cargo_door.r":
+                    set_parent(cid, root)
+                elif "cargo_floor_beam" in cid:
+                    set_parent(cid, root)
+                elif "container" in cid and "tie_down" not in cid:
+                    set_parent(cid, beam)
+                elif "barrier" in cid:
+                    set_parent(cid, beam)
+                elif "container_tie_down" in cid:
+                    parent = f"payload.cargo_container_{suffix}"
+                    set_parent(cid, parent if has(parent) else beam)
+                elif "floor_bolt" in cid or "fastener" in cid:
+                    set_parent(cid, beam)
+                else:
+                    set_parent(cid, root)
+
+        # Cabin: seat column cushions -> backs -> heads; floor -> frame -> bin -> bolt.
+        if "cabin" in roots:
+            root = roots["cabin"]
+            main_beam = next((cid for cid in ("cabin.main_floor_beam", "cabin.floor_beam") if has(cid)), root)
+            upper_beam = "cabin.upper_floor_beam" if has("cabin.upper_floor_beam") else main_beam
+            for component in members("cabin"):
+                cid = component["id"]
+                if cid == root:
+                    continue
+                if cid.startswith("cabin.seat."):
+                    parts = cid.split(".")
+                    if len(parts) == 5 and parts[3] in ("cushion", "back", "head"):
+                        seat_class, part, col = parts[2], parts[3], parts[4]
+                        if part == "cushion" and col == "c0":
+                            set_parent(cid, root)
+                        elif part == "cushion":
+                            set_parent(cid, f"cabin.seat.{seat_class}.cushion.c0" if has(f"cabin.seat.{seat_class}.cushion.c0") else root)
+                        elif part == "back":
+                            set_parent(cid, f"cabin.seat.{seat_class}.cushion.{col}" if has(f"cabin.seat.{seat_class}.cushion.{col}") else root)
+                        else:
+                            set_parent(cid, f"cabin.seat.{seat_class}.back.{col}" if has(f"cabin.seat.{seat_class}.back.{col}") else root)
+                    else:
+                        set_parent(cid, root)
+                    continue
+                suffix = side_of(cid)
+                if "main_floor_beam" in cid or cid == "cabin.floor_beam" or "upper_floor_beam" in cid:
+                    set_parent(cid, root)
+                elif "main_frame" in cid or cid.startswith("cabin.frame."):
+                    set_parent(cid, main_beam)
+                elif "upper_frame" in cid:
+                    set_parent(cid, upper_beam)
+                elif "main_overhead_bin" in cid:
+                    parent = f"cabin.main_frame.{suffix}"
+                    set_parent(cid, parent if has(parent) else main_beam)
+                elif "upper_overhead_bin" in cid:
+                    parent = f"cabin.upper_frame.{suffix}"
+                    set_parent(cid, parent if has(parent) else upper_beam)
+                elif "overhead_bin" in cid and "bin_bolt" not in cid:
+                    parent = f"cabin.frame.{suffix}"
+                    set_parent(cid, parent if has(parent) else main_beam)
+                elif "bin_bolt" in cid:
+                    if "main" in cid:
+                        parent = f"cabin.main_overhead_bin.{suffix}"
+                    elif "upper" in cid:
+                        parent = f"cabin.upper_overhead_bin.{suffix}"
+                    else:
+                        parent = f"cabin.overhead_bin.{suffix}"
+                    set_parent(cid, parent if has(parent) else main_beam)
+                elif cid == "cabin.ceiling":
+                    parent = "cabin.overhead_bin.l" if has("cabin.overhead_bin.l") else main_beam
+                    set_parent(cid, parent)
+                elif "mounting_plate" in cid:
+                    set_parent(cid, root)
+                else:
+                    set_parent(cid, root)
+
+        # Systems: rack chain -> packs -> lines/trays -> wiring/actuators -> clamps.
+        if "systems" in roots:
+            root = roots["systems"]
+            racks = sorted(cid for cid in by_id if cid.startswith("systems.avionics_rack."))
+            for index in range(1, len(racks)):
+                set_parent(racks[index], racks[index - 1])
+            anchor = racks[-1] if racks else root
+            pack_l = "systems.air_conditioning_pack_l"
+            pack_r = "systems.air_conditioning_pack_r"
+            if has(pack_l):
+                set_parent(pack_l, anchor)
+            if has(pack_r):
+                set_parent(pack_r, pack_l if has(pack_l) else anchor)
+            for component in members("systems"):
+                cid = component["id"]
+                if cid == root or cid in racks:
+                    continue
+                suffix = side_of(cid)
+                pack = (pack_r if suffix == "r" else pack_l) if suffix else pack_l
+                if not has(pack):
+                    pack = anchor
+                if cid in (pack_l, pack_r):
+                    continue
+                if "oxygen_bottle" in cid or "air_conditioning_duct" in cid:
+                    set_parent(cid, pack)
+                elif "hydraulic_line" in cid:
+                    if "_center" in cid:
+                        parent = pack_l if has(pack_l) else anchor
+                    else:
+                        parent = f"systems.hydraulic_line.{suffix}"
+                    set_parent(cid, parent if has(parent) else pack)
+                elif "clamp_bolt" in cid:
+                    parent = f"systems.hydraulic_line.{suffix}"
+                    set_parent(cid, parent if has(parent) else pack)
+                elif "electrical_tray" in cid:
+                    set_parent(cid, pack)
+                elif "wiring" in cid:
+                    parent = f"systems.electrical_tray.{suffix}"
+                    set_parent(cid, parent if has(parent) else pack)
+                elif "fuel_tank" in cid:
+                    set_parent(cid, pack)
+                elif "fuel_line" in cid or "fuel_vent" in cid or "flight_control_actuator" in cid:
+                    parent = f"systems.fuel_tank.{suffix}"
+                    set_parent(cid, parent if has(parent) else pack)
+                elif "lithium_battery" in cid:
+                    set_parent(cid, pack)
+                elif "electrical_bus" in cid:
+                    parent = f"systems.lithium_battery_{suffix}" if suffix and has(f"systems.lithium_battery_{suffix}") else pack
+                    set_parent(cid, parent)
+                elif "apu" in cid:
+                    if cid == "systems.apu":
+                        set_parent(cid, anchor)
+                    elif "apu_bolt" in cid or "apu_exhaust" in cid:
+                        set_parent(cid, "systems.apu" if has("systems.apu") else anchor)
+                    else:
+                        set_parent(cid, "systems.apu" if has("systems.apu") else anchor)
+                elif cid == "systems.ram_air_inlet":
+                    set_parent(cid, "systems.apu" if has("systems.apu") else anchor)
+                elif cid.startswith("systems.antenna."):
+                    index = int(cid.split(".")[-1])
+                    parent = f"systems.antenna.{index - 1}" if index > 0 else ("systems.apu" if has("systems.apu") else anchor)
+                    set_parent(cid, parent if has(parent) else anchor)
+                else:
+                    set_parent(cid, pack if has(pack) else anchor)
 
     def to_spec(self) -> dict[str, Any]:
         self.assign_hierarchy()
@@ -483,6 +872,7 @@ class AssemblyBuilder:
             "envelope_m": {"length": length, "width": width, "height": height},
             "mass_budget_kg": self.mass_budget_kg,
             "components": self.components,
+            "joints": self.joints,
         }
 
 
@@ -506,35 +896,230 @@ def add_seat_block(b: AssemblyBuilder, sid: str, x_start: float, y_positions: li
               head, [x_start + 0.195, y, floor_z + 0.87], count=rows, offset=[pitch, 0.0, 0.0])
 
 
+def wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg):
+    s_rel = abs(y_abs) - root_y
+    chord = cr + (ct - cr) * s_rel / span
+    x_le = root_x - math.tan(math.radians(sweep_deg)) * s_rel
+    z_le = root_z + math.tan(math.radians(dihedral_deg)) * s_rel
+    return s_rel, chord, x_le, z_le
+
+
+def naca_half_thickness(u, chord, tr):
+    u = max(0.0, min(1.0, u))
+    return 5.0 * tr * chord * (0.2969 * math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4)
+
+
 def main_wing_ribs(b: AssemblyBuilder, prefix: str, root_x: float, root_z: float, cr: float, ct: float, span: float,
-                   sweep_deg: float, dihedral_deg: float, groups: list[tuple[float, float, int, list[float]]]) -> None:
-    """Add axis-aligned rib boxes that follow the wing sweep and dihedral."""
+                   sweep_deg: float, dihedral_deg: float, groups: list[tuple[float, float, int, list[float]]], *,
+                   root_y: float = 0.0, thickness_ratio: float = 0.12, skin: float = 0.012) -> None:
+    """Add ribs that stay inside the wing cavity and between the two spars."""
     sweep = math.tan(math.radians(sweep_deg))
     dihedral = math.tan(math.radians(dihedral_deg))
+    u0, u1 = 0.27, 0.63
     for side, suffix in ((1, "r"), (-1, "l")):
         for g_index, (y_start, step_y, count, size) in enumerate(groups):
-            y = side * y_start
-            chord = cr + (ct - cr) * (y_start / span)
-            x_center = root_x - sweep * y_start + 0.50 * chord
-            z_center = root_z + dihedral * y_start
-            offset = [-sweep * step_y, side * step_y, dihedral * step_y]
+            y_first = max(y_start, root_y + 0.45)
+            ys = [y_first + step_y * i for i in range(count) if y_first + step_y * i <= root_y + span - 0.15]
+            if not ys:
+                continue
+            count = len(ys)
+            c_min = min(wing_section(y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)[1] for y in ys)
+            half = naca_half_thickness(u1, c_min, thickness_ratio) - 2.0 * skin - 0.025
+            half = max(0.02, min(size[2] / 2.0, half))
+            size_x = (u1 - u0) * c_min
+            s_rel, chord, x_le, z_le = wing_section(ys[0], root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            x_center = x_le + 0.5 * (u0 + u1) * chord
+            offset = [-sweep * step_y + 0.5 * (u0 + u1) * (ct - cr) * step_y / span, side * step_y, dihedral * step_y]
             b.box(f"wing.rib.{prefix}.{suffix}.g{g_index}", f"{prefix.upper()} {suffix.upper()} wing rib group {g_index + 1}",
-                  "wing", "carbon_fiber_epoxy", size, [x_center, y, z_center], count=count, offset=offset)
+                  "wing", "carbon_fiber_epoxy", [size_x, min(size[1], 0.06), 2.0 * half],
+                  [x_center, side * ys[0], z_le], count=count, offset=offset)
 
 
 def main_wing_spars(b: AssemblyBuilder, prefix: str, root_x: float, root_z: float, cr: float, ct: float, span: float,
                     sweep_deg: float, dihedral_deg: float, start_span: float, end_span: float,
-                    chord_fractions: tuple[float, float], diameter: float, wall: float) -> None:
-    sweep = math.tan(math.radians(sweep_deg))
-    dihedral = math.tan(math.radians(dihedral_deg))
+                    chord_fractions: tuple[float, float], diameter: float, wall: float, *, root_y: float = 0.0) -> None:
     for side, suffix in ((1, "r"), (-1, "l")):
         for s_index, frac in enumerate(chord_fractions):
-            start = (root_x - sweep * start_span + frac * (cr + (ct - cr) * start_span / span),
-                     side * start_span, root_z + dihedral * start_span)
-            end = (root_x - sweep * end_span + frac * (cr + (ct - cr) * end_span / span),
-                   side * end_span, root_z + dihedral * end_span)
+            start_y = max(start_span, root_y + 0.30)
+            end_y = min(end_span, root_y + span - 0.30)
+            s0, c0, xle0, zle0 = wing_section(start_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            s1, c1, xle1, zle1 = wing_section(end_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            start = (xle0 + frac * c0, side * start_y, zle0)
+            end = (xle1 + frac * c1, side * end_y, zle1)
             b.tube(f"wing.spar.{prefix}.{suffix}.s{s_index}", f"{prefix.upper()} {suffix.upper()} wing spar {s_index + 1}",
                    "wing", "carbon_fiber_epoxy", start, end, diameter, wall)
+
+
+def add_te_surface(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str, root_x: float, root_z: float,
+                   root_y: float, cr: float, ct: float, span: float, sweep_deg: float, dihedral_deg: float,
+                   edge_start: float, edge_end: float, lx: float, lz: float,
+                   seg_len: float = 0.44, step: float = 0.50, gap: float = 0.08) -> None:
+    """Add a segmented trailing-edge box that follows the wing trailing edge with a gap."""
+    sweep = math.tan(math.radians(sweep_deg))
+    dihedral = math.tan(math.radians(dihedral_deg))
+    slope = -sweep + (ct - cr) / span
+    centers = []
+    y = edge_start + seg_len / 2.0
+    while y + seg_len / 2.0 <= edge_end + 1e-9 and len(centers) < 200:
+        centers.append(y)
+        y += step
+    if not centers:
+        centers = [0.5 * (edge_start + edge_end)]
+    for side, suffix in ((1, "r"), (-1, "l")):
+        y_abs = centers[0]
+        s_rel, chord, x_le, z_le = wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+        x_center = x_le + chord + abs(slope) * seg_len / 2.0 + gap + lx / 2.0
+        b.box(f"{cid}.{suffix}", f"{name}, {suffix.upper()}", subsystem, material, [lx, seg_len, lz],
+              [x_center, side * y_abs, z_le], count=len(centers),
+              offset=[slope * step, side * step, dihedral * step])
+
+
+def add_vertical_te_surface(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str, root_x: float,
+                            root_z: float, cr: float, ct: float, span: float, sweep_deg: float,
+                            edge_start: float, edge_end: float, lx: float, ly: float,
+                            seg_len: float = 0.40, step: float = 0.44, gap: float = 0.08) -> None:
+    """Add a segmented vertical trailing-edge box (rudder) following the fin trailing edge."""
+    sweep = math.tan(math.radians(sweep_deg))
+    slope = -sweep + (ct - cr) / span
+    centers = []
+    z = root_z + edge_start + seg_len / 2.0
+    while z + seg_len / 2.0 <= root_z + edge_end + 1e-9 and len(centers) < 200:
+        centers.append(z)
+        z += step
+    if not centers:
+        centers = [root_z + 0.5 * (edge_start + edge_end)]
+    z_abs = centers[0]
+    s_rel = z_abs - root_z
+    chord = cr + (ct - cr) * s_rel / span
+    x_le = root_x - sweep * s_rel
+    x_center = x_le + chord + abs(slope) * seg_len / 2.0 + gap + lx / 2.0
+    b.box(cid, name, subsystem, material, [lx, ly, seg_len], [x_center, 0.0, z_abs], count=len(centers),
+          offset=[slope * step, 0.0, step])
+
+
+def add_leading_edge_surfaces(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str,
+                              root_x: float, root_z: float, root_y: float, cr: float, ct: float, span: float,
+                              sweep_deg: float, dihedral_deg: float, edge_start: float, edge_end: float,
+                              lx: float, lz: float, seg_len: float = 0.44, step: float = 0.50,
+                              gap: float = 0.08) -> None:
+    """Add segmented leading-edge slat boxes just ahead of the wing leading edge."""
+    sweep = math.tan(math.radians(sweep_deg))
+    dihedral = math.tan(math.radians(dihedral_deg))
+    centers = []
+    y = edge_start + seg_len / 2.0
+    while y + seg_len / 2.0 <= edge_end + 1e-9 and len(centers) < 200:
+        centers.append(y)
+        y += step
+    if not centers:
+        centers = [0.5 * (edge_start + edge_end)]
+    gap = max(gap, sweep * seg_len / 2.0 + 0.045)
+    for side, suffix in ((1, "r"), (-1, "l")):
+        y_abs = centers[0]
+        _s, _chord, x_le, z_le = wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+        b.box(f"{cid}.{suffix}", f"{name}, {suffix.upper()}", subsystem, material, [lx, seg_len, lz],
+              [x_le - gap - lx / 2.0, side * y_abs, z_le], count=len(centers),
+              offset=[-sweep * step, side * step, dihedral * step])
+
+
+def add_upper_wing_panels(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str,
+                          root_x: float, root_z: float, root_y: float, cr: float, ct: float, span: float,
+                          sweep_deg: float, dihedral_deg: float, thickness_ratio: float,
+                          edge_start: float, edge_end: float, u_center: float, lx: float, lz: float,
+                          seg_len: float = 0.44, step: float = 0.50, gap: float = 0.04) -> None:
+    """Add segmented upper-surface spoiler boxes with a small gap above the skin."""
+    sweep = math.tan(math.radians(sweep_deg))
+    dihedral = math.tan(math.radians(dihedral_deg))
+    chord_slope = (ct - cr) / span
+    centers = []
+    y = edge_start + seg_len / 2.0
+    while y + seg_len / 2.0 <= edge_end + 1e-9 and len(centers) < 200:
+        centers.append(y)
+        y += step
+    if not centers:
+        centers = [0.5 * (edge_start + edge_end)]
+    gap = max(gap, dihedral * seg_len / 2.0 + 0.02)
+    y_abs = centers[0]
+    _s, chord0, _x0, _z0 = wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+    u_lo = max(0.0, u_center - lx / (2.0 * chord0))
+    u_hi = min(1.0, u_center + lx / (2.0 * chord0))
+    unit_half = max(naca_half_thickness(u, 1.0, thickness_ratio) for u in (u_lo, u_center, u_hi))
+    for side, suffix in ((1, "r"), (-1, "l")):
+        _s, chord, x_le, z_le = wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+        x_center = x_le + u_center * chord
+        z_center = z_le + unit_half * chord + gap + lz / 2.0
+        b.box(f"{cid}.{suffix}", f"{name}, {suffix.upper()}", subsystem, material, [lx, seg_len, lz],
+              [x_center, side * y_abs, z_center], count=len(centers),
+              offset=[-sweep * step + u_center * chord_slope * step, side * step,
+                      dihedral * step + unit_half * chord_slope * step])
+
+
+def add_wing_spar_flanges(b: AssemblyBuilder, prefix: str, root_x: float, root_z: float, cr: float, ct: float,
+                          span: float, sweep_deg: float, dihedral_deg: float, start_span: float, end_span: float,
+                          chord_fractions: tuple[float, float], diameter: float, *, root_y: float = 0.0,
+                          flange_d: float = 0.036, gap: float = 0.012) -> None:
+    """Add upper and lower flange caps beside each wing spar tube."""
+    for side, suffix in ((1, "r"), (-1, "l")):
+        for s_index, frac in enumerate(chord_fractions):
+            start_y = max(start_span, root_y + 0.30)
+            end_y = min(end_span, root_y + span - 0.30)
+            s0, c0, xle0, zle0 = wing_section(start_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            s1, c1, xle1, zle1 = wing_section(end_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            for label, sign in (("upper", 1.0), ("lower", -1.0)):
+                dz = sign * (diameter / 2.0 + gap + flange_d / 2.0)
+                b.rod(f"wing.spar_flange.{prefix}.{suffix}.s{s_index}_{label}",
+                      f"{prefix.upper()} {suffix.upper()} wing spar {s_index + 1} {label} flange cap", "wing",
+                      "aluminum_6061_t6",
+                      [xle0 + frac * c0, side * start_y, zle0 + dz],
+                      [xle1 + frac * c1, side * end_y, zle1 + dz], flange_d)
+
+
+def add_stab_spars(b: AssemblyBuilder, prefix: str, root_x: float, root_z: float, root_y: float, cr: float, ct: float,
+                   span: float, sweep_deg: float, dihedral_deg: float, chord_fractions: tuple[float, float],
+                   diameter: float, wall: float) -> None:
+    """Add horizontal stabiliser spars along the span at fixed chord fractions."""
+    for side, suffix in ((1, "r"), (-1, "l")):
+        for s_index, frac in enumerate(chord_fractions):
+            start_y = root_y + 0.50
+            end_y = root_y + span - 0.35
+            _s0, c0, xle0, zle0 = wing_section(start_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            _s1, c1, xle1, zle1 = wing_section(end_y, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+            b.tube(f"empennage.hstab_spar.{prefix}.{suffix}.s{s_index}",
+                   f"{prefix.upper()} {suffix.upper()} stabiliser spar {s_index + 1}", "empennage",
+                   "carbon_fiber_epoxy",
+                   [xle0 + frac * c0, side * start_y, zle0],
+                   [xle1 + frac * c1, side * end_y, zle1], diameter, wall)
+
+
+def add_te_trim_tabs(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str,
+                     root_x: float, root_z: float, root_y: float, cr: float, ct: float, span: float,
+                     sweep_deg: float, dihedral_deg: float, edge_start: float, lx: float,
+                     seg_len: float, gap: float, tab_lx: float, tab_lz: float, tab_gap: float = 0.04) -> None:
+    """Add one small trim tab behind the first trailing-edge surface segment per side."""
+    sweep = math.tan(math.radians(sweep_deg))
+    slope = -sweep + (ct - cr) / span
+    y_abs = edge_start + seg_len / 2.0
+    _s, chord, x_le, z_le = wing_section(y_abs, root_x, root_z, root_y, cr, ct, span, sweep_deg, dihedral_deg)
+    x_center = x_le + chord + abs(slope) * seg_len / 2.0 + gap + lx / 2.0
+    x_tab = x_center + lx / 2.0 + tab_gap + tab_lx / 2.0
+    for side, suffix in ((1, "r"), (-1, "l")):
+        b.box(f"{cid}.{suffix}", f"{name}, {suffix.upper()}", subsystem, material,
+              [tab_lx, seg_len * 0.78, tab_lz], [x_tab, side * y_abs, z_le])
+
+
+def add_vertical_te_trim_tab(b: AssemblyBuilder, cid: str, name: str, subsystem: str, material: str,
+                             root_x: float, root_z: float, cr: float, ct: float, span: float, sweep_deg: float,
+                             edge_start: float, lx: float, seg_len: float, gap: float,
+                             tab_lx: float, tab_ly: float, tab_gap: float = 0.04) -> None:
+    """Add one small trim tab behind the first vertical trailing-edge segment."""
+    sweep = math.tan(math.radians(sweep_deg))
+    slope = -sweep + (ct - cr) / span
+    z_abs = root_z + edge_start + seg_len / 2.0
+    s_rel = z_abs - root_z
+    chord = cr + (ct - cr) * s_rel / span
+    x_le = root_x - sweep * s_rel
+    x_center = x_le + chord + abs(slope) * seg_len / 2.0 + gap + lx / 2.0
+    x_tab = x_center + lx / 2.0 + tab_gap + tab_lx / 2.0
+    b.box(cid, name, subsystem, material, [tab_lx, tab_ly, seg_len * 0.78], [x_tab, 0.0, z_abs])
 
 
 def engine_common(b: AssemblyBuilder, sid: str, subsystem: str, y: float, x_inlet: float, z_center: float,
@@ -567,12 +1152,13 @@ def engine_common(b: AssemblyBuilder, sid: str, subsystem: str, y: float, x_inle
           [length * 0.45, 0.08, inlet_d * 0.34], [x_inlet + length * 0.42, y - inlet_d * 0.50, z_center])
     b.tube(f"propulsion.{sid}.fuel_line", f"{sid} fuel feed line", subsystem, "titanium_ti6al4v",
            fuel_start, fuel_end, 0.06, 0.010)
+    half_py = pylon_size[1] / 2.0
     b.rod(f"propulsion.{sid}.mount_front", f"{sid} forward engine mount", subsystem, "titanium_ti6al4v",
-          [x_inlet + 0.35 * length, y, z_center + inlet_d * 0.45],
-          [x_inlet + 0.35 * length, y, z_center + inlet_d * 0.62], 0.20)
+          [x_inlet + 0.35 * length, y + pylon_y - half_py - 0.12, pylon_z],
+          [x_inlet + 0.35 * length, y + pylon_y - half_py - 0.05, pylon_z], 0.05)
     b.rod(f"propulsion.{sid}.mount_aft", f"{sid} aft engine mount", subsystem, "titanium_ti6al4v",
-          [x_inlet + 0.72 * length, y, z_center + outlet_d * 0.40],
-          [x_inlet + 0.72 * length, y, z_center + inlet_d * 0.58], 0.18)
+          [x_inlet + 0.72 * length, y + pylon_y + half_py + 0.05, pylon_z],
+          [x_inlet + 0.72 * length, y + pylon_y + half_py + 0.12, pylon_z], 0.05)
 
 
 def wheel_params(D: float, W: float, Dr: float, ri: float, rh: float, t: float, rim_w: float, hub_w: float,
@@ -585,6 +1171,168 @@ def wheel_params(D: float, W: float, Dr: float, ri: float, rh: float, t: float, 
 # ---------------------------------------------------------------------------
 # Boeing 757-200 concept
 # ---------------------------------------------------------------------------
+
+def add_757_phase3(b: AssemblyBuilder) -> None:
+    """Add phase-3 moving surfaces, representative fastener families, and joints."""
+    for side, suffix in ((-1, "l"), (1, "r")):
+        b.rod(f"wing.skin_rivet_row.{suffix}", f"{suffix.upper()} wing lower-skin rivet row", "wing",
+              "titanium_ti6al4v", [14.5, side * 3.2, 4.98], [14.5, side * 3.2, 5.04], 0.012,
+              count=8, offset=[0.42, 0.0, 0.0])
+        b.rod(f"wing.upper_lockbolt_row.{suffix}", f"{suffix.upper()} wing upper-skin lockbolt row", "wing",
+              "titanium_ti6al4v", [13.5, side * 6.0, 5.35], [13.5, side * 6.0, 5.41], 0.016,
+              count=8, offset=[0.0, side * 0.90, 0.0])
+        b.rod(f"wing.flap_hinge_bolt.{suffix}", f"{suffix.upper()} outboard flap hinge bolt row", "wing",
+              "steel_1018_nominal", [11.2, side * 10.4, 5.24], [11.2, side * 10.4, 5.31], 0.020,
+              count=6, offset=[0.0, side * 0.42, 0.0])
+        b.rod(f"empennage.stab_rivet_row.{suffix}", f"{suffix.upper()} stabiliser skin rivet row", "empennage",
+              "titanium_ti6al4v", [41.5, side * 2.4, 6.20], [41.5, side * 2.4, 6.26], 0.014,
+              count=8, offset=[0.0, side * 0.55, 0.0])
+        b.rod(f"fuselage.window_plug_lockbolt.{suffix}", f"{suffix.upper()} cabin window plug lockbolt row",
+              "fuselage", "titanium_ti6al4v",
+              [7.5, side * 1.790, 6.36], [7.5, side * 1.820, 6.36], 0.010,
+              count=20, offset=[1.45, 0.0, 0.0])
+        b.rod(f"fuselage.passenger_door_hinge_pin.{suffix}", f"{suffix.upper()} passenger door hinge pin row",
+              "fuselage", "steel_1018_nominal",
+              [6.0, side * 1.885, 5.10], [6.0, side * 1.885, 6.30], 0.025,
+              count=4, offset=[11.0, 0.0, 0.0])
+        b.rod(f"cabin.overhead_bin_bolt.{suffix}", f"{suffix.upper()} overhead bin attachment bolt row", "cabin",
+              "steel_1018_nominal", [8.5, side * 1.12, 6.65], [8.5, side * 1.12, 6.72], 0.012,
+              count=8, offset=[3.0, 0.0, 0.0])
+        b.rod(f"payload.container_tie_down_bolt.{suffix}", f"{suffix.upper()} cargo container tie-down bolt row",
+              "payload", "steel_1018_nominal",
+              [9.5, side * 0.70, 4.46], [9.5, side * 0.70, 4.53], 0.014,
+              count=10, offset=[2.5, 0.0, 0.0])
+        b.rod(f"propulsion.b752_{suffix}.pylon_mount_bolt", f"{suffix.upper()} pylon mount bolt row", "propulsion",
+              "titanium_ti6al4v", [11.8, side * 5.95, 4.24], [11.8, side * 5.95, 4.27], 0.022,
+              count=4, offset=[0.60, 0.0, 0.0])
+        b.box(f"propulsion.b752_{suffix}.pylon_mount_nut", f"{suffix.upper()} pylon mount locknut row", "propulsion",
+              "steel_1018_nominal", [0.045, 0.045, 0.025], [11.8, side * 5.95, 4.20], count=4, offset=[0.60, 0.0, 0.0])
+        b.rod(f"systems.hydraulic_clamp_bolt.{suffix}", f"{suffix.upper()} hydraulic line clamp bolt row", "systems",
+              "steel_1018_nominal", [10.5, side * 0.45, 4.38], [10.5, side * 0.45, 4.44], 0.012,
+              count=10, offset=[2.0, 0.0, 0.0])
+    b.rod("empennage.fin_rivet_row", "Fin spar rivet row", "empennage", "titanium_ti6al4v",
+          [45.2, -0.04, 7.7], [45.2, 0.04, 7.7], 0.012, count=10, offset=[0.0, 0.0, 0.55])
+
+    for suffix, wing in (("l", "wing.l"), ("r", "wing.r")):
+        b.joint(f"j.aileron.{suffix}", "revolute", f"wing.aileron.{suffix}",
+                parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=-0.35, upper_limit=0.35)
+        b.joint(f"j.flap_inboard.{suffix}", "revolute", f"wing.flap_inboard.{suffix}",
+                parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.70)
+        b.joint(f"j.flap_outboard.{suffix}", "revolute", f"wing.flap_outboard.{suffix}",
+                parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.70)
+        b.joint(f"j.elevator.{suffix}", "revolute", f"empennage.elevator.{suffix}",
+                parent_id=f"empennage.hstab.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.40, upper_limit=0.40)
+        b.joint(f"j.main_gear_retract.{suffix}", "revolute", f"landing_gear.main_strut.{suffix}",
+                parent_id="landing_gear.nose_wheel", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+        b.joint(f"j.engine_fan.{suffix}", "revolute", f"propulsion.b752_{suffix}.fan",
+                parent_id=f"propulsion.b752_{suffix}.nacelle", axis=[1.0, 0.0, 0.0],
+                lower_limit=-math.pi, upper_limit=math.pi)
+        for door_index in range(4):
+            b.joint(f"j.passenger_door.{suffix}.{door_index}", "revolute",
+                    f"fuselage.passenger_door.{suffix}", component_index=door_index,
+                    parent_id="fuselage.cabin", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.60)
+    b.joint("j.rudder", "revolute", "empennage.rudder", parent_id="empennage.fin",
+            axis=[0.0, 0.0, 1.0], lower_limit=-0.50, upper_limit=0.50)
+    b.joint("j.nose_gear_retract", "revolute", "landing_gear.nose_strut",
+            parent_id="landing_gear.nose_wheel", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+
+
+def add_a380_phase3(b: AssemblyBuilder) -> None:
+    """Add phase-3 moving surfaces, representative fastener families, and joints."""
+    for side, suffix in ((-1, "l"), (1, "r")):
+        b.rod(f"wing.skin_rivet_row.{suffix}", f"{suffix.upper()} wing lower-skin rivet row", "wing",
+              "titanium_ti6al4v", [28.5, side * 6.0, 8.80], [28.5, side * 6.0, 8.86], 0.014,
+              count=10, offset=[0.62, 0.0, 0.0])
+        b.rod(f"wing.upper_lockbolt_row.{suffix}", f"{suffix.upper()} wing upper-skin lockbolt row", "wing",
+              "titanium_ti6al4v", [24.0, side * 14.0, 10.00], [24.0, side * 14.0, 10.06], 0.018,
+              count=10, offset=[0.0, side * 0.85, 0.0])
+        b.rod(f"wing.flap_hinge_bolt.{suffix}", f"{suffix.upper()} inboard flap hinge bolt row", "wing",
+              "steel_1018_nominal", [29.6, side * 10.5, 8.95], [29.6, side * 10.5, 9.03], 0.022,
+              count=6, offset=[0.0, side * 0.60, 0.0])
+        b.rod(f"empennage.stab_rivet_row.{suffix}", f"{suffix.upper()} stabiliser skin rivet row", "empennage",
+              "titanium_ti6al4v", [62.0, side * 2.6, 12.05], [62.0, side * 2.6, 12.11], 0.014,
+              count=8, offset=[0.0, side * 1.05, 0.0])
+        b.rod(f"fuselage.main_deck_window_plug.{suffix}", f"{suffix.upper()} main-deck window plug lockbolt row",
+              "fuselage", "titanium_ti6al4v",
+              [13.0, side * 3.570, 10.48], [13.0, side * 3.600, 10.48], 0.012,
+              count=20, offset=[1.80, 0.0, 0.0])
+        b.rod(f"fuselage.upper_deck_window_plug.{suffix}", f"{suffix.upper()} upper-deck window plug lockbolt row",
+              "fuselage", "titanium_ti6al4v",
+              [13.0, side * 2.660, 13.04], [13.0, side * 2.690, 13.04], 0.012,
+              count=20, offset=[1.40, 0.0, 0.0])
+        b.rod(f"fuselage.main_deck_door_hinge_pin.{suffix}", f"{suffix.upper()} main-deck door hinge pin row",
+              "fuselage", "steel_1018_nominal",
+              [10.5, side * 3.70, 9.35], [10.5, side * 3.72, 10.85], 0.030,
+              count=5, offset=[10.2, 0.0, 0.0])
+        b.rod(f"fuselage.upper_deck_door_hinge_pin.{suffix}", f"{suffix.upper()} upper-deck door hinge pin row",
+              "fuselage", "steel_1018_nominal",
+              [11.5, side * 3.20, 12.00], [11.5, side * 3.20, 13.20], 0.030,
+              count=4, offset=[10.5, 0.0, 0.0])
+        b.rod(f"cabin.main_bin_bolt.{suffix}", f"{suffix.upper()} main-deck overhead bin bolt row", "cabin",
+              "steel_1018_nominal", [13.0, side * 2.90, 11.36], [13.0, side * 2.90, 11.43], 0.014,
+              count=10, offset=[2.80, 0.0, 0.0])
+        b.rod(f"cabin.upper_bin_bolt.{suffix}", f"{suffix.upper()} upper-deck overhead bin bolt row", "cabin",
+              "steel_1018_nominal", [13.5, side * 2.02, 13.02], [13.5, side * 2.02, 13.09], 0.012,
+              count=8, offset=[3.00, 0.0, 0.0])
+        b.rod(f"payload.cargo_floor_bolt.{suffix}", f"{suffix.upper()} cargo floor beam bolt row", "payload",
+              "steel_1018_nominal", [13.5, side * 1.50, 6.86], [13.5, side * 1.50, 6.94], 0.016,
+              count=12, offset=[2.80, 0.0, 0.0])
+        b.rod(f"payload.container_tie_down_bolt.{suffix}", f"{suffix.upper()} cargo container tie-down bolt row",
+              "payload", "steel_1018_nominal",
+              [14.0, side * 0.90, 7.06], [14.0, side * 0.90, 7.15], 0.014,
+              count=10, offset=[2.90, 0.0, 0.0])
+        b.rod(f"systems.hydraulic_clamp_bolt.{suffix}", f"{suffix.upper()} hydraulic line clamp bolt row", "systems",
+              "steel_1018_nominal", [11.0, side * 1.85, 8.66], [11.0, side * 1.85, 8.73], 0.014,
+              count=14, offset=[3.00, 0.0, 0.0])
+    b.rod("empennage.fin_rivet_row", "Fin spar rivet row", "empennage", "titanium_ti6al4v",
+          [64.6, -0.05, 15.6], [64.6, 0.05, 15.6], 0.012, count=10, offset=[0.0, 0.0, 0.75])
+    engine_specs = [("inboard_l", -12.5), ("inboard_r", 12.5), ("outboard_l", -24.5), ("outboard_r", 24.5)]
+    for sid, y_engine, z_engine in [("inboard_l", -12.5, 7.45), ("inboard_r", 12.5, 7.45),
+                                    ("outboard_l", -24.5, 7.00), ("outboard_r", 24.5, 7.00)]:
+        z_pylon = z_engine + 1.63
+        y_bolt = y_engine + (-0.17 if y_engine < 0 else 0.17)
+        b.rod(f"propulsion.a388_{sid}.pylon_mount_bolt", f"{sid.replace('_', ' ').title()} pylon mount bolt row",
+              "propulsion", "titanium_ti6al4v",
+              [15.0, y_bolt, z_pylon + 0.02], [15.0, y_bolt, z_pylon + 0.07], 0.022,
+              count=4, offset=[0.62, 0.0, 0.0])
+        b.box(f"propulsion.a388_{sid}.pylon_mount_nut", f"{sid.replace('_', ' ').title()} pylon mount locknut row",
+              "propulsion", "steel_1018_nominal", [0.045, 0.045, 0.025],
+              [15.0, y_bolt, z_pylon - 0.01], count=4, offset=[0.62, 0.0, 0.0])
+
+    for suffix, wing in (("l", "wing.l"), ("r", "wing.r")):
+        for surface in ("aileron_inboard", "aileron_outboard", "flap_inboard", "flap_outboard"):
+            limits = (-0.35, 0.35) if "aileron" in surface else (0.0, 0.70)
+            b.joint(f"j.{surface}.{suffix}", "revolute", f"wing.{surface}.{suffix}",
+                    parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=limits[0], upper_limit=limits[1])
+        b.joint(f"j.elevator.{suffix}", "revolute", f"empennage.elevator.{suffix}",
+                parent_id=f"empennage.hstab.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.40, upper_limit=0.40)
+        b.joint(f"j.body_gear_retract.{suffix}", "revolute", f"landing_gear.body_strut.{suffix}",
+                parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+        b.joint(f"j.wing_gear_retract.{suffix}", "revolute", f"landing_gear.wing_strut.{suffix}",
+                parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+        b.joint(f"j.body_shock.{suffix}", "prismatic", f"landing_gear.body_bogie.{suffix}",
+                parent_id=f"landing_gear.body_strut.{suffix}", axis=[0.0, 0.0, 1.0],
+                lower_limit=0.0, upper_limit=0.35)
+        b.joint(f"j.wing_shock.{suffix}", "prismatic", f"landing_gear.wing_bogie.{suffix}",
+                parent_id=f"landing_gear.wing_strut.{suffix}", axis=[0.0, 0.0, 1.0],
+                lower_limit=0.0, upper_limit=0.35)
+        for door_index in range(5):
+            b.joint(f"j.main_deck_door.{suffix}.{door_index}", "revolute",
+                    f"fuselage.main_deck_door.{suffix}", component_index=door_index,
+                    parent_id="fuselage.cabin_forward", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.50)
+        for door_index in range(4):
+            b.joint(f"j.upper_deck_door.{suffix}.{door_index}", "revolute",
+                    f"fuselage.upper_deck_door.{suffix}", component_index=door_index,
+                    parent_id="fuselage.cabin_forward", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.40)
+    for sid, _y in engine_specs:
+        b.joint(f"j.engine_fan.{sid}", "revolute", f"propulsion.a388_{sid}.fan",
+                parent_id=f"propulsion.a388_{sid}.nacelle", axis=[1.0, 0.0, 0.0],
+                lower_limit=-math.pi, upper_limit=math.pi)
+    b.joint("j.rudder", "revolute", "empennage.rudder", parent_id="empennage.fin",
+            axis=[0.0, 0.0, 1.0], lower_limit=-0.50, upper_limit=0.50)
+    b.joint("j.nose_gear_retract", "revolute", "landing_gear.nose_strut",
+            parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+
 
 def build_757() -> dict[str, Any]:
     L, W, H = 47.32, 38.05, 13.56
@@ -605,67 +1353,92 @@ def build_757() -> dict[str, Any]:
                {"length_m": 6.82, "start_width_m": 3.70, "start_height_m": 4.01,
                 "end_width_m": 0.30, "end_height_m": 0.45, "wall_thickness_m": 0.018}, [40.5, 0.0, zc])
     b.box("fuselage.belly_fairing", "Wing-body belly fairing", "fuselage", "carbon_fiber_epoxy",
-          [9.0, 1.3, 0.30], [16.0, 0.0, 4.10])
+          [9.0, 1.3, 0.30], [16.0, 0.0, 3.33])
     b.box("fuselage.dorsal_fairing", "Dorsal fin fairing", "fuselage", "carbon_fiber_epoxy",
-          [4.2, 0.45, 0.65], [41.3, 0.0, 7.15])
+          [4.2, 0.45, 0.65], [36.5, 0.0, 7.84])
 
-    # Wings.
+    # Wings. The root starts outboard of the cabin shell and the tip keeps the
+    # 38.05 m envelope; ribs, spars, and trailing-edge surfaces stay clear.
     wing_root = (14.0, 0.0, 4.30)
-    cr, ct, span, sweep, dihedral, tr, skin = 7.4, 2.2, 19.025, 25.0, 5.0, 0.12, 0.012
+    wing_root_y = 1.75
+    cr, ct, span, sweep, dihedral, tr, skin = 7.4, 2.2, 19.025 - wing_root_y, 25.0, 5.0, 0.12, 0.012
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"wing.{suffix}", f"{suffix.upper()} wing torsion box", "wing", "carbon_fiber_epoxy",
                {"root_chord_m": cr, "tip_chord_m": ct, "semi_span_m": span, "thickness_ratio": tr,
-                "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin}, wing_root)
+                "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin},
+               [wing_root[0], side * wing_root_y, wing_root[2]])
         b.box(f"wing.winglet.{suffix}", f"{suffix.upper()} wingtip fairing", "wing", "carbon_fiber_epoxy",
-              [1.4, 0.10, 0.55], [5.55, side * 18.55, 6.02], rotation=[0.0, 55.0, 0.0])
-        b.box(f"wing.aileron.{suffix}", f"{suffix.upper()} aileron", "wing", "aviation_aluminum_2024_t3",
-              [0.70, 3.2, 0.06], [7.0, side * 15.7, 5.58])
-        b.box(f"wing.flap_inboard.{suffix}", f"{suffix.upper()} inboard flap", "wing", "aviation_aluminum_2024_t3",
-              [1.2, 3.3, 0.07], [15.9, side * 6.0, 4.78])
-        b.box(f"wing.flap_outboard.{suffix}", f"{suffix.upper()} outboard flap", "wing", "aviation_aluminum_2024_t3",
-              [0.9, 2.8, 0.06], [11.1, side * 10.4, 5.20])
+              [1.4, 0.10, 0.55], [6.55, side * 18.55, 6.66], rotation=[0.0, 55.0, 0.0])
         for f_index, y in enumerate((8.0, 12.5, 16.5)):
+            s_rel, chord, x_le, z_le = wing_section(y, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
+            frac_center, half_x = 0.62, 1.05
+            u_a = max(0.0, (frac_center * chord - half_x) / chord)
+            u_b = min(1.0, (frac_center * chord + half_x) / chord)
+            max_half = max(naca_half_thickness(u, chord, tr) for u in (u_a, u_b, 0.3))
             b.box(f"wing.flap_fairing.{suffix}.{f_index}", f"{suffix.upper()} flap track fairing {f_index + 1}", "wing",
                   "carbon_fiber_epoxy", [2.1, 0.20, 0.38],
-                  [wing_root[0] - math.tan(math.radians(sweep)) * y + 0.60 * (cr + (ct - cr) * y / span),
-                   side * y, wing_root[2] + math.tan(math.radians(dihedral)) * y - 0.58])
+                  [x_le + frac_center * chord, side * y, z_le - max_half - 0.04 - 0.19])
+    add_te_surface(b, "wing.aileron", "aileron", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 14.1, 17.3, 0.70, 0.06,
+                   seg_len=0.42, step=0.50)
+    add_te_surface(b, "wing.flap_inboard", "inboard flap", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 4.35, 7.65, 1.20, 0.07,
+                   seg_len=0.44, step=0.50)
+    add_te_surface(b, "wing.flap_outboard", "outboard flap", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 9.0, 11.8, 0.90, 0.06,
+                   seg_len=0.42, step=0.50)
     main_wing_ribs(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral,
                    [(3.0, 1.50, 4, [3.8, 0.08, 0.42]), (9.2, 1.60, 4, [2.6, 0.07, 0.30]),
-                    (15.2, 1.25, 4, [1.5, 0.06, 0.20])])
-    main_wing_spars(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, 18.6, (0.22, 0.68), 0.10, 0.012)
+                    (15.2, 1.25, 4, [1.5, 0.06, 0.20])], root_y=wing_root_y, thickness_ratio=tr, skin=skin)
+    main_wing_spars(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, 18.6, (0.22, 0.68), 0.10, 0.012,
+                    root_y=wing_root_y)
+    add_wing_spar_flanges(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, 13.0,
+                          (0.22, 0.68), 0.10, root_y=wing_root_y, flange_d=0.036, gap=0.012)
+    add_leading_edge_surfaces(b, "wing.slat_inboard", "inboard leading-edge slat", "wing",
+                              "aviation_aluminum_2024_t3", wing_root[0], wing_root[2], wing_root_y, cr, ct, span,
+                              sweep, dihedral, 2.8, 7.6, 0.55, 0.10, seg_len=0.44, step=0.50, gap=0.08)
+    add_leading_edge_surfaces(b, "wing.slat_outboard", "outboard leading-edge slat", "wing",
+                              "aviation_aluminum_2024_t3", wing_root[0], wing_root[2], wing_root_y, cr, ct, span,
+                              sweep, dihedral, 8.2, 13.0, 0.55, 0.10, seg_len=0.44, step=0.50, gap=0.08)
+    add_upper_wing_panels(b, "wing.spoiler", "upper-surface spoiler", "wing", "aviation_aluminum_2024_t3",
+                          wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, tr,
+                          5.8, 11.4, 0.80, 0.95, 0.055, seg_len=0.42, step=0.48, gap=0.04)
 
-    # Empennage: horizontal stabiliser (two panels) and vertical fin (wing rotated 90 deg about X).
+    # Empennage: stabiliser roots start outside the tail shell; the fin root
+    # sits above the fuselage and its tip keeps the 13.56 m height envelope.
     stab_root = (41.2, 0.0, 6.10)
-    stab_cr, stab_ct, stab_span, stab_sweep, stab_dih, stab_tr, stab_skin = 4.2, 1.5, 7.2, 30.0, 5.0, 0.10, 0.010
+    stab_root_y = 1.68
+    stab_cr, stab_ct, stab_span, stab_sweep, stab_dih, stab_tr, stab_skin = 4.2, 1.5, 7.2 - stab_root_y, 30.0, 5.0, 0.10, 0.010
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"empennage.hstab.{suffix}", f"{suffix.upper()} horizontal stabiliser", "empennage", "carbon_fiber_epoxy",
                {"root_chord_m": stab_cr, "tip_chord_m": stab_ct, "semi_span_m": stab_span, "thickness_ratio": stab_tr,
-                "sweep_deg": stab_sweep, "dihedral_deg": stab_dih, "side": side, "skin_thickness_m": stab_skin}, stab_root)
-        b.box(f"empennage.elevator.{suffix}", f"{suffix.upper()} elevator", "empennage", "aviation_aluminum_2024_t3",
-              [0.55, 3.6, 0.09], [44.35, side * 4.9, 6.95])
-        for r_index in range(3):
-            y = 1.4 + 1.2 * r_index
-            chord = stab_cr + (stab_ct - stab_cr) * y / stab_span
-            b.box(f"empennage.hstab_rib_in.{suffix}.{r_index}", f"{suffix.upper()} stabiliser inboard rib {r_index + 1}",
-                  "empennage", "carbon_fiber_epoxy", [1.6, 0.05, 0.22],
-                  [stab_root[0] - math.tan(math.radians(stab_sweep)) * y + 0.5 * chord,
-                   side * y, stab_root[2] + math.tan(math.radians(stab_dih)) * y])
-        for r_index in range(3):
-            y = 4.6 + 0.8 * r_index
-            chord = stab_cr + (stab_ct - stab_cr) * y / stab_span
-            b.box(f"empennage.hstab_rib_out.{suffix}.{r_index}", f"{suffix.upper()} stabiliser outboard rib {r_index + 1}",
-                  "empennage", "carbon_fiber_epoxy", [1.0, 0.05, 0.14],
-                  [stab_root[0] - math.tan(math.radians(stab_sweep)) * y + 0.5 * chord,
-                   side * y, stab_root[2] + math.tan(math.radians(stab_dih)) * y])
-    fin_root = (39.5, 0.0, 6.40)
-    fin_cr, fin_ct, fin_span, fin_sweep, fin_tr, fin_skin = 5.0, 2.2, 7.16, 40.0, 0.08, 0.012
+                "sweep_deg": stab_sweep, "dihedral_deg": stab_dih, "side": side, "skin_thickness_m": stab_skin},
+               [stab_root[0], side * stab_root_y, stab_root[2]])
+        for group, ys, zmax, xmax in (("in", (2.2, 3.0, 3.8), 0.22, 1.6), ("out", (4.8, 5.6, 6.4), 0.14, 1.0)):
+            for r_index, y in enumerate(ys):
+                s_rel, chord, x_le, z_le = wing_section(y, stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct,
+                                                        stab_span, stab_sweep, stab_dih)
+                half = max(0.02, naca_half_thickness(0.64, chord, stab_tr) - 2.0 * stab_skin - 0.02)
+                b.box(f"empennage.hstab_rib_{group}.{suffix}.{r_index}", f"{suffix.upper()} stabiliser {group}board rib {r_index + 1}",
+                      "empennage", "carbon_fiber_epoxy", [min(xmax, 0.38 * chord), 0.05, min(zmax, 2.0 * half)],
+                      [x_le + 0.45 * chord, side * y, z_le])
+    add_te_surface(b, "empennage.elevator", "elevator", "empennage", "aviation_aluminum_2024_t3",
+                   stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct, stab_span, stab_sweep, stab_dih,
+                   3.2, 6.6, 0.55, 0.09, seg_len=0.42, step=0.46)
+    add_stab_spars(b, "757", stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct, stab_span, stab_sweep,
+                   stab_dih, (0.18, 0.72), 0.06, 0.010)
+    add_te_trim_tabs(b, "empennage.elevator_trim_tab", "elevator trim tab", "empennage",
+                     "aviation_aluminum_2024_t3", stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct,
+                     stab_span, stab_sweep, stab_dih, 3.2, 0.55, 0.42, 0.08, 0.18, 0.045, tab_gap=0.04)
+    fin_root = (39.5, 0.0, 7.52)
+    fin_cr, fin_ct, fin_span, fin_sweep, fin_tr, fin_skin = 5.0, 2.2, 13.56 - 7.52, 40.0, 0.08, 0.012
     b.wing("empennage.fin", "Vertical fin torsion box", "empennage", "carbon_fiber_epoxy",
            {"root_chord_m": fin_cr, "tip_chord_m": fin_ct, "semi_span_m": fin_span, "thickness_ratio": fin_tr,
             "sweep_deg": fin_sweep, "dihedral_deg": 0.0, "side": 1, "skin_thickness_m": fin_skin},
            fin_root, rotation=[90.0, 0.0, 0.0])
     fin_sweep_t = math.tan(math.radians(fin_sweep))
-    for s_index, frac in enumerate((0.24, 0.70)):
-        s0, s1 = 0.4, 6.8
+    for s_index, frac in enumerate((0.24, 0.62)):
+        s0, s1 = 0.4, fin_span - 0.45
         p0 = (fin_root[0] - fin_sweep_t * s0 + frac * (fin_cr + (fin_ct - fin_cr) * s0 / fin_span),
               fin_root[1], fin_root[2] + s0)
         p1 = (fin_root[0] - fin_sweep_t * s1 + frac * (fin_cr + (fin_ct - fin_cr) * s1 / fin_span),
@@ -673,22 +1446,33 @@ def build_757() -> dict[str, Any]:
         b.tube(f"empennage.fin_spar.{s_index}", f"Fin spar {s_index + 1}", "empennage", "carbon_fiber_epoxy",
                p0, p1, 0.08, 0.010)
     b.box("empennage.fin_tip", "Fin tip fairing", "empennage", "carbon_fiber_epoxy",
-          [1.3, 0.12, 0.35], [36.3, 0.0, 13.37])
+          [1.3, 0.12, 0.35], [37.78, 0.0, 13.38])
     b.rod("empennage.rudder_actuator", "Rudder actuator", "empennage", "titanium_ti6al4v",
           [43.3, 0.0, 7.2], [44.0, 0.0, 7.2], 0.14)
+    add_vertical_te_surface(b, "empennage.rudder", "Rudder", "empennage", "aviation_aluminum_2024_t3",
+                            fin_root[0], fin_root[2], fin_cr, fin_ct, fin_span, fin_sweep,
+                            0.10, fin_span - 0.45, 0.55, 0.10, seg_len=0.40, step=0.44)
+    add_vertical_te_trim_tab(b, "empennage.rudder_trim_tab", "Rudder trim tab", "empennage",
+                             "aviation_aluminum_2024_t3", fin_root[0], fin_root[2], fin_cr, fin_ct, fin_span,
+                             fin_sweep, 0.10, 0.55, 0.40, 0.08, 0.12, 0.05, tab_gap=0.03)
 
     # Engines: two underwing turbofans.
     for side, suffix in ((-1, "l"), (1, "r")):
         y_engine = side * 5.70
-        z_engine = 3.75
+        z_engine = 2.95
         inlet_x = 10.20
         engine_common(
             b, f"b752_{suffix}", "propulsion", y_engine, inlet_x, z_engine,
             length=4.8, inlet_d=2.20, outlet_d=1.75, wall=0.020, fan_d=2.02, fan_x=inlet_x + 1.20,
             fan_thickness=0.06, spinner_length=0.85, spinner_end_d=0.52, exhaust_length=2.0, exhaust_end_d=0.55,
-            pylon_x=13.0, pylon_size=(3.2, 0.20, 0.55), pylon_y=0.0, pylon_z=5.05,
+            pylon_x=13.0, pylon_size=(3.2, 0.20, 0.16), pylon_y=0.0, pylon_z=4.10,
             gearbox_size=(0.9, 0.45, 0.42), gearbox_z=z_engine - 1.52,
-            fuel_start=(13.8, y_engine, z_engine - 1.28), fuel_end=(13.8, side * 2.2, 4.45))
+            fuel_start=(13.8, y_engine, z_engine - 1.30), fuel_end=(13.8, side * 5.40, z_engine - 1.30))
+        sid = f"b752_{suffix}"
+        b.rod(f"propulsion.{sid}.compressor_disk", f"{suffix.upper()} engine compressor disk", "propulsion",
+              "titanium_ti6al4v", [12.60, y_engine, z_engine], [12.90, y_engine, z_engine], 1.00)
+        b.rod(f"propulsion.{sid}.turbine_disk", f"{suffix.upper()} engine turbine disk", "propulsion",
+              "titanium_ti6al4v", [13.80, y_engine, z_engine], [14.10, y_engine, z_engine], 0.90)
 
     # Landing gear: nose gear (2 wheels), two main legs (2 wheels each).
     nose_wheel = wheel_params(0.92, 0.30, 0.52, 0.36, 0.16, 0.035, 0.24, 0.18, 8, 0.035, 0.06)
@@ -696,12 +1480,12 @@ def build_757() -> dict[str, Any]:
             [4.5, -0.27, 0.46], count=2, offset=[0.0, 0.54, 0.0], material_id="rubber_tire")
     b.rod("landing_gear.nose_strut", "Nose gear strut", "landing_gear", "aviation_aluminum_7075_t6",
           [4.5, 0.0, 2.75], [4.5, 0.0, 0.62], 0.22)
-    b.rod("landing_gear.nose_axle", "Nose gear axle", "landing_gear", "steel_1018_nominal",
-          [4.5, -0.46, 0.46], [4.5, 0.46, 0.46], 0.12)
+    b.rod("landing_gear.nose_axle", "Nose gear axle stubs", "landing_gear", "steel_1018_nominal",
+          [4.5, -0.60, 0.46], [4.5, -0.44, 0.46], 0.12, count=2, offset=[0.0, 1.04, 0.0])
     b.box("landing_gear.nose_torque_link", "Nose gear torque link", "landing_gear", "aviation_aluminum_7075_t6",
-          [0.12, 0.10, 0.62], [4.40, 0.0, 1.42])
+          [0.12, 0.10, 0.62], [4.24, 0.0, 1.42])
     b.tube("landing_gear.nose_drag_brace", "Nose gear drag brace", "landing_gear", "aviation_aluminum_7075_t6",
-           [4.5, 0.0, 2.20], [3.45, 0.0, 3.55], 0.11, 0.014)
+           [4.346, 0.0, 2.397], [3.45, 0.0, 3.55], 0.11, 0.014)
     b.box("landing_gear.nose_door_l", "Nose gear door left", "landing_gear", "carbon_fiber_epoxy",
           [1.7, 0.52, 0.05], [4.1, -0.85, 3.45])
     b.box("landing_gear.nose_door_r", "Nose gear door right", "landing_gear", "carbon_fiber_epoxy",
@@ -712,34 +1496,41 @@ def build_757() -> dict[str, Any]:
         b.wheel(f"landing_gear.main_wheels.{suffix}", f"{suffix.upper()} main gear wheel pair", "landing_gear",
                 main_wheel, [21.0, y_gear, 0.55], count=2, offset=[1.4, 0.0, 0.0], material_id="rubber_tire")
         b.rod(f"landing_gear.main_strut.{suffix}", f"{suffix.upper()} main gear strut", "landing_gear",
-              "aviation_aluminum_7075_t6", [21.7, y_gear, 3.35], [21.7, y_gear, 0.72], 0.28)
+              "aviation_aluminum_7075_t6", [21.7, y_gear, 3.35], [21.7, y_gear, 0.90], 0.28)
         b.box(f"landing_gear.main_bogie.{suffix}", f"{suffix.upper()} main gear bogie beam", "landing_gear",
-              "titanium_ti6al4v", [2.05, 0.26, 0.22], [21.7, y_gear, 0.72])
-        b.rod(f"landing_gear.main_axle.{suffix}", f"{suffix.upper()} main gear axle", "landing_gear",
-              "steel_1018_nominal", [20.7, y_gear, 0.55], [22.7, y_gear, 0.55], 0.14)
+              "titanium_ti6al4v", [2.05, 0.26, 0.22], [21.7, side * 3.60, 0.55])
+        b.rod(f"landing_gear.main_axle.{suffix}", f"{suffix.upper()} main gear axle stubs", "landing_gear",
+              "steel_1018_nominal", [21.0, side * 3.05, 0.55], [21.0, side * 2.85, 0.55], 0.14,
+              count=2, offset=[1.4, 0.0, 0.0])
         b.tube(f"landing_gear.main_drag_brace.{suffix}", f"{suffix.upper()} main gear drag brace", "landing_gear",
-               "aviation_aluminum_7075_t6", [21.7, y_gear, 2.85], [22.9, y_gear, 3.75], 0.13, 0.016)
+               "aviation_aluminum_7075_t6", [21.94, y_gear, 3.03], [22.9, y_gear, 3.75], 0.13, 0.016)
         b.tube(f"landing_gear.main_side_brace.{suffix}", f"{suffix.upper()} main gear side brace", "landing_gear",
-               "aviation_aluminum_7075_t6", [21.7, y_gear, 2.55], [21.7, side * 1.75, 3.35], 0.12, 0.016)
+               "aviation_aluminum_7075_t6", [21.7, side * 3.03, 2.668], [21.7, side * 1.75, 3.35], 0.12, 0.016)
         b.box(f"landing_gear.main_torque_link.{suffix}", f"{suffix.upper()} main gear torque link", "landing_gear",
-              "aviation_aluminum_7075_t6", [0.14, 0.12, 0.78], [21.55, y_gear, 1.55])
+              "aviation_aluminum_7075_t6", [0.14, 0.12, 0.78], [21.40, y_gear, 1.55])
         b.box(f"landing_gear.main_door.{suffix}", f"{suffix.upper()} main gear door", "landing_gear",
               "carbon_fiber_epoxy", [2.6, 0.62, 0.05], [21.7, side * 2.15, 3.42])
+        b.box(f"landing_gear.main_brake.{suffix}", f"{suffix.upper()} main gear brake assembly", "landing_gear",
+              "steel_1018_nominal", [0.20, 0.14, 0.24], [21.7, y_gear, 0.55])
+    b.rod("landing_gear.nose_shimmy_damper", "Nose gear shimmy damper", "landing_gear",
+          "titanium_ti6al4v", [4.5, 0.18, 1.85], [4.5, 0.65, 1.85], 0.06)
+    b.rod("landing_gear.nose_steering_actuator", "Nose gear steering actuator", "landing_gear",
+          "titanium_ti6al4v", [4.72, -0.55, 2.40], [4.72, -0.20, 2.40], 0.07)
 
     # Windows, doors, and cockpit glazing.
     for side, suffix in ((-1, "l"), (1, "r")):
         b.box(f"fuselage.cabin_window.{suffix}", f"{suffix.upper()} cabin window row", "fuselage", "glass_laminated",
-              [0.27, 0.025, 0.36], [7.0, side * 1.765, 6.15], count=36, offset=[0.82, 0.0, 0.0])
+              [0.27, 0.025, 0.36], [7.0, side * 1.815, 6.15], count=36, offset=[0.82, 0.0, 0.0])
         b.box(f"fuselage.passenger_door.{suffix}", f"{suffix.upper()} passenger doors", "fuselage", "aluminum_6061_t6",
-              [0.95, 0.05, 1.50], [6.3, side * 1.70, 5.70], count=4, offset=[11.0, 0.0, 0.0])
+              [0.95, 0.05, 1.50], [6.3, side * 1.93, 5.70], count=4, offset=[11.0, 0.0, 0.0])
         b.box(f"payload.cargo_door.{suffix}", f"{suffix.upper()} cargo doors", "payload", "aluminum_6061_t6",
-              [1.30, 0.05, 0.85], [9.0, side * 1.50, 4.30], count=2, offset=[18.0, 0.0, 0.0])
+              [1.30, 0.05, 0.85], [9.0, side * 1.78, 4.30], count=2, offset=[18.0, 0.0, 0.0])
         b.box(f"fuselage.cockpit_side_window.{suffix}", f"{suffix.upper()} cockpit side window", "fuselage",
-              "glass_laminated", [0.58, 0.04, 0.42], [4.45, side * 1.28, 5.95])
+              "glass_laminated", [0.58, 0.04, 0.42], [4.45, side * 1.65, 5.95])
         b.box(f"fuselage.windshield.{suffix}", f"{suffix.upper()} cockpit windshield", "fuselage",
               "glass_laminated", [0.06, 0.82, 0.56], [3.80, side * 0.55, 6.12])
     b.box("fuselage.door_1l", "Forward left service door", "fuselage", "aluminum_6061_t6", [0.86, 0.05, 1.30],
-          [7.4, -1.70, 5.70])
+          [7.4, -1.93, 5.70])
 
     # Cabin: 200 seats (32 premium + 168 economy), floor beams, frames, bins, galleys, lavatories.
     floor_z = 5.0
@@ -749,7 +1540,7 @@ def build_757() -> dict[str, Any]:
           [6.0, 0.0, 4.93], count=41, offset=[0.85, 0.0, 0.0])
     for side, suffix in ((-1, "l"), (1, "r")):
         b.box(f"cabin.frame.{suffix}", f"{suffix.upper()} cabin frame", "cabin", "aviation_aluminum_2024_t3",
-              [0.08, 0.08, 1.80], [6.6, side * 1.25, 5.85], count=20, offset=[1.72, 0.0, 0.0])
+              [0.08, 0.08, 0.80], [6.6, side * 1.50, 5.45], count=20, offset=[1.72, 0.0, 0.0])
         b.box(f"cabin.overhead_bin.{suffix}", f"{suffix.upper()} overhead bin", "cabin", "carbon_fiber_epoxy",
               [1.40, 0.20, 0.22], [8.0, side * 1.12, 6.86], count=14, offset=[2.20, 0.0, 0.0])
     b.box("cabin.galley_fwd_l", "Forward galley left", "cabin", "carbon_fiber_epoxy", [0.8, 0.7, 1.55],
@@ -769,9 +1560,9 @@ def build_757() -> dict[str, Any]:
     b.box("payload.cargo_container_r", "Lower-hold loaded container right", "payload", "aluminum_6061_t6",
           [0.55, 0.42, 0.34], [9.5, 0.70, 4.25], count=12, offset=[2.50, 0.0, 0.0])
     b.box("payload.cargo_barrier_fwd", "Forward cargo barrier", "payload", "carbon_fiber_epoxy",
-          [0.08, 2.10, 0.10], [8.75, 0.0, 4.52])
+          [0.08, 2.10, 0.10], [8.75, 0.0, 4.32])
     b.box("payload.cargo_barrier_aft", "Aft cargo barrier", "payload", "carbon_fiber_epoxy",
-          [0.08, 2.10, 0.10], [38.45, 0.0, 4.52])
+          [0.08, 2.10, 0.10], [38.45, 0.0, 4.32])
 
     # Systems: avionics, packs, oxygen, hydraulics, electrics, actuators, fuel, APU, antennas.
     for i, x in enumerate((2.3, 2.9, 3.5)):
@@ -791,33 +1582,56 @@ def build_757() -> dict[str, Any]:
         b.tube(f"systems.wiring.{suffix}", f"{suffix.upper()} wiring harness", "systems", "copper_wire",
                [8.0, side * 0.90, 4.66], [30.0, side * 0.90, 4.66], 0.028, 0.006)
         b.tube(f"systems.fuel_line.{suffix}", f"{suffix.upper()} wing fuel line", "systems", "titanium_ti6al4v",
-               [14.0, side * 2.5, 4.62], [13.0, side * 6.5, 4.42], 0.045, 0.008)
+               [13.35, side * 8.4, 4.00], [13.35, side * 8.4, 4.45], 0.045, 0.008)
         b.tube(f"systems.fuel_vent.{suffix}", f"{suffix.upper()} wing fuel vent", "systems", "titanium_ti6al4v",
-               [15.5, side * 4.0, 4.75], [13.9, side * 9.0, 5.10], 0.032, 0.006)
+               [14.0, side * 12.0, 5.20], [14.8, side * 12.0, 5.20], 0.032, 0.006)
         b.tube(f"systems.fuel_tank.{suffix}", f"{suffix.upper()} wing fuel tank bladder", "systems", "carbon_fiber_epoxy",
-               [16.192, side * 2.5, 4.52], [12.875, side * 8.0, 5.02], 0.45, 0.010)
+               [13.358, side * 7.75, 4.878], [13.358, side * 8.95, 4.878], 0.36, 0.008)
         b.rod(f"systems.flight_control_actuator_wing.{suffix}", f"{suffix.upper()} wing flight-control actuator",
-              "systems", "titanium_ti6al4v", [15.0, side * 3.0, 4.52], [15.8, side * 3.0, 4.52], 0.12)
+              "systems", "titanium_ti6al4v", [16.0, side * 6.5, 4.35], [16.8, side * 6.5, 4.35], 0.12)
         b.rod(f"systems.flight_control_actuator_stab.{suffix}", f"{suffix.upper()} stabiliser actuator",
-              "systems", "titanium_ti6al4v", [41.5, side * 1.05, 6.32], [42.2, side * 1.05, 6.32], 0.10)
+              "systems", "titanium_ti6al4v", [41.5, side * 2.50, 5.75], [42.2, side * 2.50, 5.75], 0.10)
     b.fuselage("systems.apu", "Auxiliary power unit shell", "systems", "titanium_ti6al4v",
                {"length_m": 1.2, "start_width_m": 0.75, "start_height_m": 0.75,
                 "end_width_m": 0.56, "end_height_m": 0.56, "wall_thickness_m": 0.015}, [45.2, 0.0, 5.5])
     b.tube("systems.apu_exhaust", "APU exhaust tube", "systems", "titanium_ti6al4v",
-           [46.6, 0.0, 5.1], [47.2, 0.0, 5.1], 0.18, 0.012)
-    for i, x in enumerate((12.0, 25.5, 37.5)):
+           [46.7, 0.0, 5.0], [47.2, 0.0, 5.0], 0.18, 0.012)
+    for i, x in enumerate((12.0, 25.5, 33.0)):
         b.box(f"systems.antenna.{i}", f"Fuselage antenna {i + 1}", "systems", "aluminum_6061_t6",
-              [0.26, 0.04, 0.24], [x, 0.0, 7.61])
+              [0.26, 0.04, 0.24], [x, 0.0, 7.635])
     b.box("systems.lithium_battery", "Main aircraft battery", "systems", "lithium_ion_cell",
           [0.55, 0.40, 0.30], [3.75, 0.0, 4.95])
     b.box("systems.electrical_bus_l", "Left main electrical bus", "systems", "copper_wire",
-          [0.35, 0.12, 0.08], [10.8, -0.90, 4.62])
+          [0.35, 0.12, 0.08], [10.8, -0.90, 4.56])
     b.box("systems.electrical_bus_r", "Right main electrical bus", "systems", "copper_wire",
-          [0.35, 0.12, 0.08], [10.8, 0.90, 4.62])
+          [0.35, 0.12, 0.08], [10.8, 0.90, 4.56])
+
+    # Fuselage stringers, exterior lights, probes, and weather radar.
+    for suffix, side in (("l", -1), ("r", 1)):
+        for row, (yoff, zrow) in enumerate(((0.35, 7.40), (0.65, 7.325))):
+            b.rod(f"fuselage.stringer.{suffix}.{row}", f"{suffix.upper()} crown stringer {row + 1}", "fuselage",
+                  "aviation_aluminum_2024_t3", [6.0, side * yoff, zrow], [39.5, side * yoff, zrow], 0.035)
+        b.box(f"fuselage.nav_light.{suffix}", f"{suffix.upper()} wingtip navigation light", "fuselage",
+              "glass_laminated", [0.18, 0.12, 0.14], [6.05, side * 18.72, 6.62])
+        b.rod(f"fuselage.pitot.{suffix}", f"{suffix.upper()} pitot probe", "fuselage", "titanium_ti6al4v",
+              [4.0, side * 1.46, 5.40], [4.0, side * 1.72, 5.40], 0.025)
+        b.box(f"fuselage.static_port.{suffix}", f"{suffix.upper()} static pressure port", "fuselage",
+              "aluminum_6061_t6", [0.10, 0.03, 0.10], [3.2, side * 1.18, 5.50])
+        b.rod(f"fuselage.aoa_vane.{suffix}", f"{suffix.upper()} angle-of-attack vane", "fuselage",
+              "titanium_ti6al4v", [2.7, side * 1.03, 5.90], [2.7, side * 1.20, 5.90], 0.022)
+    b.box("fuselage.tail_light", "White tail navigation light", "fuselage", "glass_laminated",
+          [0.16, 0.12, 0.08], [45.0, 0.0, 6.40])
+    b.box("fuselage.beacon_top", "Upper anti-collision beacon", "fuselage", "glass_laminated",
+          [0.22, 0.14, 0.10], [14.0, 0.0, 7.57])
+    b.box("fuselage.beacon_bottom", "Lower anti-collision beacon", "fuselage", "glass_laminated",
+          [0.20, 0.14, 0.10], [30.0, 0.0, 3.43])
+    b.box("systems.weather_radar", "Nose weather radar", "systems", "aluminum_6061_t6",
+          [0.50, 0.44, 0.36], [1.48, 0.0, 5.50])
 
     # Phase 2 qualification bracket: a real mounting plate inside the cabin floor region.
     b.add("cabin.mounting_plate", "Mounting plate bracket", "cabin", "plate", "steel_1018_nominal",
           dict(PLATE_BRACKET_PARAMS), position=[20.0, -0.04, 4.94], part_number="B752-PLT-001")
+    add_757_phase3(b)
 
     return b.to_spec()
 
@@ -850,65 +1664,95 @@ def build_a380() -> dict[str, Any]:
                {"length_m": 16.72, "start_width_m": hw * 0.985, "start_height_m": hh * 0.985,
                 "end_width_m": 0.60, "end_height_m": 0.80, "wall_thickness_m": 0.030}, [56.0, 0.0, zc])
     b.box("fuselage.wing_body_fairing", "Wing-body fairing", "fuselage", "carbon_fiber_epoxy",
-          [12.0, 2.0, 0.40], [28.0, 0.0, 7.70])
+          [12.0, 2.0, 0.40], [28.0, 0.0, 5.58])
     b.box("fuselage.dorsal_fin_fairing", "Dorsal fin fairing", "fuselage", "carbon_fiber_epoxy",
-          [5.0, 0.4, 0.45], [59.8, 0.0, 12.75])
+          [5.0, 0.4, 0.45], [54.0, 0.0, 14.395])
 
-    # Wings.
+    # Wings. The root starts outboard of the fuselage shell and the tip keeps
+    # the 79.75 m envelope; ribs, spars, and trailing-edge surfaces stay clear.
     wing_root = (27.0, 0.0, 7.60)
-    cr, ct, span, sweep, dihedral, tr, skin = 14.5, 3.2, 39.875, 33.0, 5.5, 0.12, 0.018
+    wing_root_y = 3.38
+    cr, ct, span, sweep, dihedral, tr, skin = 14.5, 3.2, 39.875 - wing_root_y, 33.0, 5.5, 0.12, 0.018
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"wing.{suffix}", f"{suffix.upper()} wing torsion box", "wing", "carbon_fiber_epoxy",
                {"root_chord_m": cr, "tip_chord_m": ct, "semi_span_m": span, "thickness_ratio": tr,
-                "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin}, wing_root)
+                "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin},
+               [wing_root[0], side * wing_root_y, wing_root[2]])
         b.box(f"wing.wingtip_fairing.{suffix}", f"{suffix.upper()} wingtip fairing", "wing", "carbon_fiber_epoxy",
-              [2.4, 0.12, 0.55], [2.45, side * 39.25, 11.55], rotation=[0.0, 45.0, 0.0])
-        b.box(f"wing.aileron_inboard.{suffix}", f"{suffix.upper()} inboard aileron", "wing", "aviation_aluminum_2024_t3",
-              [0.9, 4.0, 0.08], [19.5, side * 32.0, 10.65])
-        b.box(f"wing.aileron_outboard.{suffix}", f"{suffix.upper()} outboard aileron", "wing", "aviation_aluminum_2024_t3",
-              [0.7, 2.8, 0.06], [11.5, side * 36.8, 11.20])
+              [2.4, 0.12, 0.55], [2.45, side * 39.25, 12.40], rotation=[0.0, 45.0, 0.0])
         for f_index, y in enumerate((10.0, 16.5, 23.0, 29.0)):
+            s_rel, chord, x_le, z_le = wing_section(y, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
+            frac_center, half_x = 0.62, 1.50
+            u_a = max(0.0, (frac_center * chord - half_x) / chord)
+            u_b = min(1.0, (frac_center * chord + half_x) / chord)
+            max_half = max(naca_half_thickness(u, chord, tr) for u in (u_a, u_b, 0.3))
             b.box(f"wing.flap_track_fairing.{suffix}.{f_index}", f"{suffix.upper()} flap track fairing {f_index + 1}",
                   "wing", "carbon_fiber_epoxy", [3.0, 0.26, 0.48],
-                  [wing_root[0] - math.tan(math.radians(sweep)) * y + 0.62 * (cr + (ct - cr) * y / span),
-                   side * y, wing_root[2] + math.tan(math.radians(dihedral)) * y - 0.78])
+                  [x_le + frac_center * chord, side * y, z_le - max_half - 0.05 - 0.24])
+    add_te_surface(b, "wing.aileron_inboard", "inboard aileron", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 30.0, 34.0, 0.90, 0.08,
+                   seg_len=0.46, step=0.52)
+    add_te_surface(b, "wing.aileron_outboard", "outboard aileron", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 35.4, 38.2, 0.70, 0.06,
+                   seg_len=0.44, step=0.50)
+    add_te_surface(b, "wing.flap_inboard", "inboard flap", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 9.2, 14.8, 1.90, 0.08,
+                   seg_len=0.48, step=0.54)
+    add_te_surface(b, "wing.flap_outboard", "outboard flap", "wing", "aviation_aluminum_2024_t3",
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 23.5, 28.5, 1.30, 0.07,
+                   seg_len=0.46, step=0.52)
     main_wing_ribs(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral,
                    [(6.0, 2.80, 4, [6.8, 0.10, 0.72]), (17.0, 2.80, 4, [4.8, 0.10, 0.48]),
-                    (28.0, 2.80, 4, [3.2, 0.08, 0.30])])
-    main_wing_spars(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, 38.6, (0.22, 0.68), 0.10, 0.012)
+                    (28.0, 2.80, 4, [3.2, 0.08, 0.30])], root_y=wing_root_y, thickness_ratio=tr, skin=skin)
+    main_wing_spars(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, 38.6, (0.22, 0.68), 0.10, 0.012,
+                    root_y=wing_root_y)
+    add_wing_spar_flanges(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, 24.0,
+                          (0.22, 0.68), 0.10, root_y=wing_root_y, flange_d=0.040, gap=0.012)
+    add_leading_edge_surfaces(b, "wing.slat_inboard", "inboard leading-edge slat", "wing",
+                              "aviation_aluminum_2024_t3", wing_root[0], wing_root[2], wing_root_y, cr, ct, span,
+                              sweep, dihedral, 4.8, 13.5, 0.75, 0.12, seg_len=0.48, step=0.54, gap=0.10)
+    add_leading_edge_surfaces(b, "wing.slat_outboard", "outboard leading-edge slat", "wing",
+                              "aviation_aluminum_2024_t3", wing_root[0], wing_root[2], wing_root_y, cr, ct, span,
+                              sweep, dihedral, 14.2, 28.5, 0.75, 0.12, seg_len=0.48, step=0.54, gap=0.10)
+    add_upper_wing_panels(b, "wing.spoiler", "upper-surface spoiler", "wing", "aviation_aluminum_2024_t3",
+                          wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, tr,
+                          15.2, 28.0, 0.80, 1.20, 0.06, seg_len=0.48, step=0.54, gap=0.05)
 
-    # Empennage.
+    # Empennage: stabiliser roots start outside the tail shell; the fin root
+    # sits above the fuselage and its tip keeps the 24.09 m height envelope.
     stab_root = (61.0, 0.0, 11.90)
-    stab_cr, stab_ct, stab_span, stab_sweep, stab_dih, stab_tr, stab_skin = 5.6, 2.0, 14.8, 32.0, 6.0, 0.10, 0.012
+    stab_root_y = 2.23
+    stab_cr, stab_ct, stab_span, stab_sweep, stab_dih, stab_tr, stab_skin = 5.6, 2.0, 14.8 - stab_root_y, 32.0, 6.0, 0.10, 0.012
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"empennage.hstab.{suffix}", f"{suffix.upper()} horizontal stabiliser", "empennage", "carbon_fiber_epoxy",
                {"root_chord_m": stab_cr, "tip_chord_m": stab_ct, "semi_span_m": stab_span, "thickness_ratio": stab_tr,
-                "sweep_deg": stab_sweep, "dihedral_deg": stab_dih, "side": side, "skin_thickness_m": stab_skin}, stab_root)
-        b.box(f"empennage.elevator.{suffix}", f"{suffix.upper()} elevator", "empennage", "aviation_aluminum_2024_t3",
-              [0.50, 6.8, 0.06], [66.0, side * 9.8, 13.08])
-        for r_index in range(3):
-            y = 1.8 + 1.3 * r_index
-            chord = stab_cr + (stab_ct - stab_cr) * y / stab_span
-            b.box(f"empennage.hstab_rib_in.{suffix}.{r_index}", f"{suffix.upper()} stabiliser inboard rib {r_index + 1}",
-                  "empennage", "carbon_fiber_epoxy", [2.2, 0.07, 0.30],
-                  [stab_root[0] - math.tan(math.radians(stab_sweep)) * y + 0.5 * chord,
-                   side * y, stab_root[2] + math.tan(math.radians(stab_dih)) * y])
-        for r_index in range(3):
-            y = 8.5 + 1.8 * r_index
-            chord = stab_cr + (stab_ct - stab_cr) * y / stab_span
-            b.box(f"empennage.hstab_rib_out.{suffix}.{r_index}", f"{suffix.upper()} stabiliser outboard rib {r_index + 1}",
-                  "empennage", "carbon_fiber_epoxy", [1.4, 0.06, 0.20],
-                  [stab_root[0] - math.tan(math.radians(stab_sweep)) * y + 0.5 * chord,
-                   side * y, stab_root[2] + math.tan(math.radians(stab_dih)) * y])
-    fin_root = (58.0, 0.0, 13.80)
-    fin_cr, fin_ct, fin_span, fin_sweep, fin_tr, fin_skin = 7.6, 2.6, 10.29, 40.0, 0.08, 0.016
+                "sweep_deg": stab_sweep, "dihedral_deg": stab_dih, "side": side, "skin_thickness_m": stab_skin},
+               [stab_root[0], side * stab_root_y, stab_root[2]])
+        for group, ys, zmax, xmax in (("in", (2.8, 3.6, 4.4), 0.30, 2.2), ("out", (8.5, 10.3, 12.1), 0.20, 1.4)):
+            for r_index, y in enumerate(ys):
+                s_rel, chord, x_le, z_le = wing_section(y, stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct,
+                                                        stab_span, stab_sweep, stab_dih)
+                half = max(0.02, naca_half_thickness(0.64, chord, stab_tr) - 2.0 * stab_skin - 0.02)
+                b.box(f"empennage.hstab_rib_{group}.{suffix}.{r_index}", f"{suffix.upper()} stabiliser {group}board rib {r_index + 1}",
+                      "empennage", "carbon_fiber_epoxy", [min(xmax, 0.38 * chord), 0.07, min(zmax, 2.0 * half)],
+                      [x_le + 0.45 * chord, side * y, z_le])
+    add_te_surface(b, "empennage.elevator", "elevator", "empennage", "aviation_aluminum_2024_t3",
+                   stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct, stab_span, stab_sweep, stab_dih,
+                   6.5, 13.1, 0.50, 0.06, seg_len=0.48, step=0.54)
+    add_stab_spars(b, "a380", stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct, stab_span, stab_sweep,
+                   stab_dih, (0.18, 0.72), 0.08, 0.012)
+    add_te_trim_tabs(b, "empennage.elevator_trim_tab", "elevator trim tab", "empennage",
+                     "aviation_aluminum_2024_t3", stab_root[0], stab_root[2], stab_root_y, stab_cr, stab_ct,
+                     stab_span, stab_sweep, stab_dih, 6.5, 0.50, 0.48, 0.10, 0.22, 0.05, tab_gap=0.05)
+    fin_root = (58.0, 0.0, 13.75)
+    fin_cr, fin_ct, fin_span, fin_sweep, fin_tr, fin_skin = 7.6, 2.6, 24.09 - 13.75, 40.0, 0.08, 0.016
     b.wing("empennage.fin", "Vertical fin torsion box", "empennage", "carbon_fiber_epoxy",
            {"root_chord_m": fin_cr, "tip_chord_m": fin_ct, "semi_span_m": fin_span, "thickness_ratio": fin_tr,
             "sweep_deg": fin_sweep, "dihedral_deg": 0.0, "side": 1, "skin_thickness_m": fin_skin},
            fin_root, rotation=[90.0, 0.0, 0.0])
     fin_sweep_t = math.tan(math.radians(fin_sweep))
-    for s_index, frac in enumerate((0.24, 0.70)):
-        s0, s1 = 0.5, 9.8
+    for s_index, frac in enumerate((0.24, 0.62)):
+        s0, s1 = 0.5, fin_span - 0.50
         p0 = (fin_root[0] - fin_sweep_t * s0 + frac * (fin_cr + (fin_ct - fin_cr) * s0 / fin_span),
               fin_root[1], fin_root[2] + s0)
         p1 = (fin_root[0] - fin_sweep_t * s1 + frac * (fin_cr + (fin_ct - fin_cr) * s1 / fin_span),
@@ -916,22 +1760,33 @@ def build_a380() -> dict[str, Any]:
         b.tube(f"empennage.fin_spar.{s_index}", f"Fin spar {s_index + 1}", "empennage", "carbon_fiber_epoxy",
                p0, p1, 0.12, 0.015)
     b.box("empennage.fin_tip", "Fin tip fairing", "empennage", "carbon_fiber_epoxy",
-          [1.7, 0.16, 0.45], [53.0, 0.0, 23.86])
+          [1.7, 0.16, 0.45], [53.43, 0.0, 23.86])
     b.rod("empennage.rudder_actuator", "Rudder actuator", "empennage", "titanium_ti6al4v",
-          [63.8, 0.0, 14.9], [64.8, 0.0, 14.9], 0.18)
+          [63.8, 0.0, 13.40], [64.8, 0.0, 13.40], 0.18)
+    add_vertical_te_surface(b, "empennage.rudder", "Rudder", "empennage", "aviation_aluminum_2024_t3",
+                            fin_root[0], fin_root[2], fin_cr, fin_ct, fin_span, fin_sweep,
+                            0.10, fin_span - 0.50, 0.65, 0.12, seg_len=0.48, step=0.54, gap=0.10)
+    add_vertical_te_trim_tab(b, "empennage.rudder_trim_tab", "Rudder trim tab", "empennage",
+                             "aviation_aluminum_2024_t3", fin_root[0], fin_root[2], fin_cr, fin_ct, fin_span,
+                             fin_sweep, 0.10, 0.65, 0.48, 0.10, 0.12, 0.06, tab_gap=0.03)
 
     # Engines: four underwing turbofans.
-    engine_specs = [("inboard_l", -12.5, 7.45), ("inboard_r", 12.5, 7.45), ("outboard_l", -24.5, 8.60), ("outboard_r", 24.5, 8.60)]
+    engine_specs = [("inboard_l", -12.5, 7.45), ("inboard_r", 12.5, 7.45), ("outboard_l", -24.5, 7.00), ("outboard_r", 24.5, 7.00)]
     for sid, y_engine, z_engine in engine_specs:
         side = -1 if y_engine < 0 else 1
         engine_common(
             b, f"a388_{sid}", "propulsion", y_engine, 8.80, z_engine,
             length=7.0, inlet_d=3.10, outlet_d=2.60, wall=0.025, fan_d=2.80, fan_x=9.90,
             fan_thickness=0.04, spinner_length=0.95, spinner_end_d=0.62, exhaust_length=2.4, exhaust_end_d=0.80,
-            pylon_x=16.0, pylon_size=(6.0, 0.22, 0.55), pylon_y=0.0,
-            pylon_z=wing_root[2] + math.tan(math.radians(dihedral)) * abs(y_engine) + 0.10,
-            gearbox_size=(1.10, 0.55, 0.48), gearbox_z=z_engine - 1.67,
-            fuel_start=(13.6, y_engine, z_engine - 1.48), fuel_end=(14.0, side * 18.0, 9.10))
+            pylon_x=16.0, pylon_size=(6.0, 0.22, 0.40), pylon_y=0.0,
+            pylon_z=z_engine + 1.63,
+            gearbox_size=(1.10, 0.55, 0.48), gearbox_z=z_engine - 1.85,
+            fuel_start=(13.6, y_engine, z_engine - 1.75), fuel_end=(13.6, y_engine * 0.90, z_engine - 1.75))
+        sid = f"a388_{sid}"
+        b.rod(f"propulsion.{sid}.compressor_disk", f"{sid.replace('_', ' ').title()} compressor disk", "propulsion",
+              "titanium_ti6al4v", [11.50, y_engine, z_engine], [11.90, y_engine, z_engine], 1.50)
+        b.rod(f"propulsion.{sid}.turbine_disk", f"{sid.replace('_', ' ').title()} turbine disk", "propulsion",
+              "titanium_ti6al4v", [13.60, y_engine, z_engine], [14.00, y_engine, z_engine], 1.35)
 
     # Landing gear: 22 wheels = 2 nose + 8 wing + 12 body.
     nose_wheel = wheel_params(1.12, 0.42, 0.60, 0.40, 0.18, 0.035, 0.34, 0.24, 10, 0.05, 0.10)
@@ -939,12 +1794,12 @@ def build_a380() -> dict[str, Any]:
             [5.5, -0.39, 0.56], count=2, offset=[0.0, 0.78, 0.0], material_id="rubber_tire")
     b.rod("landing_gear.nose_strut", "Nose gear strut", "landing_gear", "aviation_aluminum_7075_t6",
           [5.5, 0.0, 4.30], [5.5, 0.0, 0.74], 0.28)
-    b.rod("landing_gear.nose_axle", "Nose gear axle", "landing_gear", "steel_1018_nominal",
-          [5.5, -0.60, 0.56], [5.5, 0.60, 0.56], 0.15)
+    b.rod("landing_gear.nose_axle", "Nose gear axle stubs", "landing_gear", "steel_1018_nominal",
+          [5.5, 0.62, 0.56], [5.5, 0.80, 0.56], 0.15, count=2, offset=[0.0, -1.42, 0.0])
     b.box("landing_gear.nose_torque_link", "Nose gear torque link", "landing_gear", "aviation_aluminum_7075_t6",
-          [0.15, 0.12, 0.85], [5.36, 0.0, 2.05])
+          [0.15, 0.12, 0.85], [5.18, 0.0, 2.05])
     b.tube("landing_gear.nose_drag_brace", "Nose gear drag brace", "landing_gear", "aviation_aluminum_7075_t6",
-           [5.5, 0.0, 3.40], [4.15, 0.0, 5.10], 0.14, 0.018)
+           [5.251, 0.0, 3.713], [4.15, 0.0, 5.10], 0.14, 0.018)
     b.box("landing_gear.nose_door_l", "Nose gear door left", "landing_gear", "carbon_fiber_epoxy",
           [2.0, 0.72, 0.06], [5.0, -1.15, 5.72])
     b.box("landing_gear.nose_door_r", "Nose gear door right", "landing_gear", "carbon_fiber_epoxy",
@@ -953,51 +1808,61 @@ def build_a380() -> dict[str, Any]:
     # Body gear: two legs, each with 3 axles x 2 wheels = 6 wheels.
     for side, suffix in ((-1, "l"), (1, "r")):
         y0 = side * 3.1
-        y_pair_start = y0 - 0.36
-        for axle_index, axle_x in enumerate((21.8, 23.0, 24.2)):
+        y_pair_start = y0 - 0.50
+        for axle_index, axle_x in enumerate((21.55, 23.0, 24.45)):
             b.wheel(f"landing_gear.body_wheels.{suffix}.{axle_index}", f"{suffix.upper()} body gear wheel pair {axle_index + 1}",
-                    "landing_gear", main_wheel, [axle_x, y_pair_start, 0.70], count=2, offset=[0.0, 0.72, 0.0],
+                    "landing_gear", main_wheel, [axle_x, y_pair_start, 0.70], count=2, offset=[0.0, 1.0, 0.0],
                     material_id="rubber_tire")
             b.rod(f"landing_gear.body_axle.{suffix}.{axle_index}", f"{suffix.upper()} body gear axle {axle_index + 1}",
-                  "landing_gear", "steel_1018_nominal", [axle_x, y0 - 0.55, 0.70], [axle_x, y0 + 0.55, 0.70], 0.17)
+                  "landing_gear", "steel_1018_nominal", [axle_x, y0 + 0.77, 0.70], [axle_x, y0 + 0.95, 0.70], 0.17,
+                  count=2, offset=[0.0, -1.72, 0.0])
         b.rod(f"landing_gear.body_strut.{suffix}", f"{suffix.upper()} body gear strut", "landing_gear",
-              "aviation_aluminum_7075_t6", [23.0, y0, 5.85], [23.0, y0, 0.95], 0.36)
+              "aviation_aluminum_7075_t6", [23.0, y0, 5.85], [23.0, y0, 1.20], 0.36)
         b.box(f"landing_gear.body_bogie.{suffix}", f"{suffix.upper()} body gear bogie beam", "landing_gear",
               "titanium_ti6al4v", [3.1, 0.30, 0.26], [23.0, y0, 0.93])
         b.tube(f"landing_gear.body_side_brace.{suffix}", f"{suffix.upper()} body gear side brace", "landing_gear",
-               "aviation_aluminum_7075_t6", [23.0, y0, 4.65], [23.0, side * 2.25, 5.75], 0.15, 0.020)
+               "aviation_aluminum_7075_t6", [23.0, y0 - side * 0.30, 5.03], [23.0, side * 2.25, 5.75], 0.15, 0.020)
         b.box(f"landing_gear.body_door.{suffix}", f"{suffix.upper()} body gear door", "landing_gear",
               "carbon_fiber_epoxy", [3.2, 0.08, 1.05], [23.0, side * 4.25, 5.45])
+        b.box(f"landing_gear.body_brake.{suffix}", f"{suffix.upper()} body gear brake assembly", "landing_gear",
+              "steel_1018_nominal", [0.35, 0.12, 0.35], [21.55, side * 4.23, 0.70])
         # Wing gear: two legs, each with 2 axles x 2 wheels = 4 wheels.
         y_wing = side * 6.2
-        y_wing_pair_start = y_wing - 0.36
+        y_wing_pair_start = y_wing - 0.50
         for axle_index, axle_x in enumerate((31.2, 32.8)):
             b.wheel(f"landing_gear.wing_wheels.{suffix}.{axle_index}", f"{suffix.upper()} wing gear wheel pair {axle_index + 1}",
-                    "landing_gear", main_wheel, [axle_x, y_wing_pair_start, 0.70], count=2, offset=[0.0, 0.72, 0.0],
+                    "landing_gear", main_wheel, [axle_x, y_wing_pair_start, 0.70], count=2, offset=[0.0, 1.0, 0.0],
                     material_id="rubber_tire")
             b.rod(f"landing_gear.wing_axle.{suffix}.{axle_index}", f"{suffix.upper()} wing gear axle {axle_index + 1}",
-                  "landing_gear", "steel_1018_nominal", [axle_x, y_wing - 0.55, 0.70], [axle_x, y_wing + 0.55, 0.70], 0.16)
+                  "landing_gear", "steel_1018_nominal", [axle_x, y_wing + 0.77, 0.70], [axle_x, y_wing + 0.95, 0.70], 0.16,
+                  count=2, offset=[0.0, -1.72, 0.0])
         b.rod(f"landing_gear.wing_strut.{suffix}", f"{suffix.upper()} wing gear strut", "landing_gear",
-              "aviation_aluminum_7075_t6", [32.0, y_wing, 7.25], [32.0, y_wing, 0.95], 0.32)
+              "aviation_aluminum_7075_t6", [32.0, y_wing, 6.90], [32.0, y_wing, 1.20], 0.32)
         b.box(f"landing_gear.wing_bogie.{suffix}", f"{suffix.upper()} wing gear bogie beam", "landing_gear",
               "titanium_ti6al4v", [2.1, 0.28, 0.24], [32.0, y_wing, 0.93])
         b.tube(f"landing_gear.wing_drag_brace.{suffix}", f"{suffix.upper()} wing gear drag brace", "landing_gear",
-               "aviation_aluminum_7075_t6", [32.0, y_wing, 5.60], [31.0, side * 4.40, 7.55], 0.15, 0.020)
+               "aviation_aluminum_7075_t6", [31.894, side * 6.009, 5.808], [31.0, side * 4.40, 6.60], 0.15, 0.020)
         b.box(f"landing_gear.wing_door.{suffix}", f"{suffix.upper()} wing gear door", "landing_gear",
-              "carbon_fiber_epoxy", [2.6, 0.08, 0.95], [32.0, side * 7.10, 6.95])
+              "carbon_fiber_epoxy", [2.6, 0.08, 0.95], [32.0, side * 7.10, 6.35])
+        b.box(f"landing_gear.wing_brake.{suffix}", f"{suffix.upper()} wing gear brake assembly", "landing_gear",
+              "steel_1018_nominal", [0.35, 0.12, 0.35], [31.2, side * 7.25, 0.70])
+    b.rod("landing_gear.nose_shimmy_damper", "Nose gear shimmy damper", "landing_gear",
+          "titanium_ti6al4v", [5.5, 0.24, 2.80], [5.5, 0.85, 2.80], 0.08)
+    b.rod("landing_gear.nose_steering_actuator", "Nose gear steering actuator", "landing_gear",
+          "titanium_ti6al4v", [5.72, -0.70, 3.20], [5.72, -0.30, 3.20], 0.08)
 
     # Windows, doors, cockpit glazing.
     for side, suffix in ((-1, "l"), (1, "r")):
         b.box(f"fuselage.main_deck_window.{suffix}", f"{suffix.upper()} main-deck window row", "fuselage", "glass_laminated",
-              [0.28, 0.025, 0.38], [12.8, side * 3.535, 10.25], count=48, offset=[0.90, 0.0, 0.0])
+              [0.28, 0.025, 0.38], [12.8, side * 3.59, 10.25], count=48, offset=[0.90, 0.0, 0.0])
         b.box(f"fuselage.upper_deck_window.{suffix}", f"{suffix.upper()} upper-deck window row", "fuselage", "glass_laminated",
-              [0.26, 0.025, 0.34], [12.9, side * 2.625, 12.85], count=34, offset=[0.86, 0.0, 0.0])
+              [0.26, 0.025, 0.34], [12.9, side * 2.775, 12.85], count=34, offset=[0.86, 0.0, 0.0])
         b.box(f"fuselage.main_deck_door.{suffix}", f"{suffix.upper()} main-deck passenger doors", "fuselage", "aluminum_6061_t6",
-              [1.05, 0.05, 1.75], [11.0, side * 3.48, 10.15], count=5, offset=[10.2, 0.0, 0.0])
+              [1.05, 0.05, 1.75], [11.0, side * 3.635, 10.15], count=5, offset=[10.2, 0.0, 0.0])
         b.box(f"fuselage.upper_deck_door.{suffix}", f"{suffix.upper()} upper-deck passenger doors", "fuselage", "aluminum_6061_t6",
-              [0.95, 0.05, 1.45], [12.0, side * 2.55, 12.65], count=4, offset=[10.5, 0.0, 0.0])
+              [0.95, 0.05, 1.45], [12.0, side * 3.25, 12.65], count=4, offset=[10.5, 0.0, 0.0])
         b.box(f"payload.cargo_door.{suffix}", f"{suffix.upper()} cargo doors", "payload", "aluminum_6061_t6",
-              [1.50, 0.05, 1.15], [14.0, side * 3.15, 8.10], count=2, offset=[24.0, 0.0, 0.0])
+              [1.50, 0.05, 1.15], [14.0, side * 3.43, 8.10], count=2, offset=[10.0, 0.0, 0.0])
         b.box(f"fuselage.cockpit_side_window.{suffix}", f"{suffix.upper()} cockpit side window", "fuselage",
               "glass_laminated", [0.80, 0.05, 0.55], [7.2, side * 2.10, 10.70])
         b.box(f"fuselage.windshield.{suffix}", f"{suffix.upper()} cockpit windshield", "fuselage",
@@ -1024,13 +1889,13 @@ def build_a380() -> dict[str, Any]:
           [12.0, 0.0, 11.99], count=24, offset=[1.50, 0.0, 0.0])
     for side, suffix in ((-1, "l"), (1, "r")):
         b.box(f"cabin.main_frame.{suffix}", f"{suffix.upper()} main-deck frame", "cabin", "aviation_aluminum_2024_t3",
-              [0.10, 0.10, 2.80], [11.2, side * 3.25, 10.15], count=24, offset=[1.85, 0.0, 0.0])
+              [0.10, 0.10, 2.60], [11.2, side * 3.25, 10.00], count=24, offset=[1.85, 0.0, 0.0])
         b.box(f"cabin.upper_frame.{suffix}", f"{suffix.upper()} upper-deck frame", "cabin", "aviation_aluminum_2024_t3",
-              [0.08, 0.08, 1.50], [12.2, side * 2.10, 12.55], count=18, offset=[1.95, 0.0, 0.0])
+              [0.08, 0.08, 0.26], [12.2, side * 2.02, 13.18], count=18, offset=[1.95, 0.0, 0.0])
         b.box(f"cabin.main_overhead_bin.{suffix}", f"{suffix.upper()} main-deck overhead bin", "cabin", "carbon_fiber_epoxy",
               [1.60, 0.26, 0.22], [12.0, side * 2.90, 11.58], count=17, offset=[2.40, 0.0, 0.0])
         b.box(f"cabin.upper_overhead_bin.{suffix}", f"{suffix.upper()} upper-deck overhead bin", "cabin", "carbon_fiber_epoxy",
-              [1.40, 0.20, 0.18], [12.5, side * 2.02, 13.15], count=14, offset=[2.40, 0.0, 0.0])
+              [1.40, 0.20, 0.18], [12.5, side * 1.75, 13.15], count=14, offset=[2.40, 0.0, 0.0])
     b.box("cabin.main_galley_l", "Main-deck forward galley left", "cabin", "carbon_fiber_epoxy", [0.9, 1.0, 1.75],
           [10.9, -1.10, 10.30])
     b.box("cabin.main_galley_r", "Main-deck forward galley right", "cabin", "carbon_fiber_epoxy", [0.9, 1.0, 1.75],
@@ -1044,10 +1909,10 @@ def build_a380() -> dict[str, Any]:
     b.box("cabin.upper_galley_r", "Upper-deck forward galley right", "cabin", "carbon_fiber_epoxy", [0.8, 0.9, 1.30],
           [10.7, 1.05, 12.82])
     b.box("cabin.upper_lavatory_l", "Upper-deck lavatory left", "cabin", "carbon_fiber_epoxy", [0.7, 0.7, 1.20],
-          [11.75, -1.55, 12.78])
+          [11.75, -1.30, 12.78])
     b.box("cabin.upper_lavatory_r", "Upper-deck lavatory right", "cabin", "carbon_fiber_epoxy", [0.7, 0.7, 1.20],
-          [11.75, 1.55, 12.78])
-    b.box("cabin.aft_lounge", "Aft upper-deck lounge divider", "cabin", "carbon_fiber_epoxy", [0.12, 3.8, 1.6],
+          [11.75, 1.30, 12.78])
+    b.box("cabin.aft_lounge", "Aft upper-deck lounge divider", "cabin", "carbon_fiber_epoxy", [0.12, 3.0, 1.6],
           [38.6, 0.0, 12.9])
 
     # Payload: 24 loaded lower-hold containers, cargo floor beams and barriers.
@@ -1065,7 +1930,7 @@ def build_a380() -> dict[str, Any]:
     # Systems.
     for i, (x, y) in enumerate(((6.2, -0.70), (6.2, 0.70), (7.2, -0.70), (7.2, 0.70))):
         b.box(f"systems.avionics_rack.{i}", f"Avionics rack {i + 1}", "systems", "aluminum_6061_t6",
-              [0.50, 0.80, 0.70], [x, y, 7.80])
+              [0.50, 0.80, 0.70], [x, y, 8.20])
     b.box("systems.air_conditioning_pack_l", "Air-conditioning pack left", "systems", "aluminum_6061_t6",
           [1.40, 1.00, 0.80], [11.2, -0.55, 8.40])
     b.box("systems.air_conditioning_pack_r", "Air-conditioning pack right", "systems", "aluminum_6061_t6",
@@ -1079,19 +1944,19 @@ def build_a380() -> dict[str, Any]:
         b.box(f"systems.electrical_tray.{suffix}", f"{suffix.upper()} electrical tray", "systems", "aluminum_6061_t6",
               [20.0, 0.40, 0.08], [28.0, side * 1.60, 8.95])
         b.tube(f"systems.wiring.{suffix}", f"{suffix.upper()} wiring harness", "systems", "copper_wire",
-               [10.5, side * 1.25, 8.70], [54.0, side * 1.25, 8.70], 0.032, 0.008)
+               [10.5, side * 1.75, 8.70], [54.0, side * 1.75, 8.70], 0.032, 0.008)
         b.tube(f"systems.fuel_line.{suffix}", f"{suffix.upper()} wing fuel line", "systems", "titanium_ti6al4v",
-               [24.0, side * 6.0, 7.75], [16.5, side * 18.0, 9.10], 0.060, 0.010)
+               [22.0, side * 16.0, 7.85], [22.0, side * 16.0, 8.20], 0.060, 0.010)
         b.tube(f"systems.fuel_vent.{suffix}", f"{suffix.upper()} wing fuel vent", "systems", "titanium_ti6al4v",
-               [33.0, side * 5.0, 8.00], [27.0, side * 12.0, 8.80], 0.040, 0.008)
+               [26.0, side * 20.0, 9.20], [27.0, side * 20.0, 9.20], 0.040, 0.008)
         b.tube(f"systems.fuel_tank.{suffix}", f"{suffix.upper()} wing fuel tank bladder", "systems", "carbon_fiber_epoxy",
-               [29.504, side * 6.0, 8.727], [18.431, side * 20.0, 10.076], 0.60, 0.012)
+               [23.81, side * 14.75, 8.787], [23.81, side * 16.65, 8.787], 0.52, 0.010)
         b.rod(f"systems.flight_control_actuator_wing.{suffix}", f"{suffix.upper()} inboard wing actuator", "systems",
               "titanium_ti6al4v", [24.5, side * 4.5, 7.50], [25.5, side * 4.5, 7.50], 0.14)
         b.rod(f"systems.flight_control_actuator_wing_out.{suffix}", f"{suffix.upper()} outboard wing actuator", "systems",
               "titanium_ti6al4v", [17.5, side * 20.0, 9.00], [18.5, side * 20.0, 9.00], 0.13)
         b.rod(f"systems.flight_control_actuator_stab.{suffix}", f"{suffix.upper()} stabiliser actuator", "systems",
-              "titanium_ti6al4v", [61.0, side * 1.20, 11.70], [61.8, side * 1.20, 11.70], 0.12)
+              "titanium_ti6al4v", [61.0, side * 3.00, 11.50], [61.8, side * 3.00, 11.50], 0.12)
         b.box(f"systems.air_conditioning_duct.{suffix}", f"{suffix.upper()} cabin air duct", "systems", "aluminum_6061_t6",
               [0.25, 0.25, 1.10], [12.0, side * 2.20, 9.65])
     b.tube("systems.hydraulic_line_center", "Centre hydraulic line", "systems", "titanium_ti6al4v",
@@ -1101,24 +1966,47 @@ def build_a380() -> dict[str, Any]:
     b.box("systems.lithium_battery_r", "Main aircraft battery right", "systems", "lithium_ion_cell",
           [0.90, 0.65, 0.34], [9.6, 0.80, 8.35])
     b.box("systems.electrical_bus_l", "Left main electrical bus", "systems", "copper_wire",
-          [0.45, 0.16, 0.10], [10.8, -1.40, 8.90])
+          [0.45, 0.16, 0.10], [10.8, -1.95, 8.90])
     b.box("systems.electrical_bus_r", "Right main electrical bus", "systems", "copper_wire",
-          [0.45, 0.16, 0.10], [10.8, 1.40, 8.90])
+          [0.45, 0.16, 0.10], [10.8, 1.95, 8.90])
     b.fuselage("systems.apu", "Auxiliary power unit shell", "systems", "titanium_ti6al4v",
                {"length_m": 2.0, "start_width_m": 0.95, "start_height_m": 0.95,
                 "end_width_m": 0.68, "end_height_m": 0.68, "wall_thickness_m": 0.020}, [69.0, 0.0, 10.0])
     b.tube("systems.apu_exhaust", "APU exhaust tube", "systems", "titanium_ti6al4v",
-           [70.8, 0.0, 9.6], [72.3, 0.0, 9.6], 0.30, 0.015)
-    for i, x in enumerate((14.0, 29.0, 44.0, 53.0)):
+           [70.8, 0.0, 9.0], [72.3, 0.0, 9.0], 0.30, 0.015)
+    for i, x in enumerate((14.0, 29.0, 44.0, 47.0)):
         b.box(f"systems.antenna.{i}", f"Fuselage antenna {i + 1}", "systems", "aluminum_6061_t6",
-              [0.32, 0.05, 0.26], [x, 0.0, 14.30])
+              [0.32, 0.05, 0.26], [x, 0.0, 14.36])
     b.fuselage("systems.ram_air_inlet", "Ram-air inlet shell", "systems", "titanium_ti6al4v",
                {"length_m": 0.9, "start_width_m": 0.22, "start_height_m": 0.18,
                 "end_width_m": 0.45, "end_height_m": 0.38, "wall_thickness_m": 0.010}, [31.0, 0.0, 10.8])
 
+    # Fuselage stringers, exterior lights, probes, and weather radar.
+    for suffix, side in (("l", -1), ("r", 1)):
+        for row, (yoff, zrow) in enumerate(((0.50, 14.06), (1.00, 13.93))):
+            b.rod(f"fuselage.stringer.{suffix}.{row}", f"{suffix.upper()} crown stringer {row + 1}", "fuselage",
+                  "aviation_aluminum_2024_t3", [11.0, side * yoff, zrow], [43.0, side * yoff, zrow], 0.040)
+        b.box(f"fuselage.nav_light.{suffix}", f"{suffix.upper()} wingtip navigation light", "fuselage",
+              "glass_laminated", [0.24, 0.14, 0.18], [2.45, side * 39.43, 12.40])
+        b.rod(f"fuselage.pitot.{suffix}", f"{suffix.upper()} pitot probe", "fuselage", "titanium_ti6al4v",
+              [8.0, side * 2.95, 9.60], [8.0, side * 3.20, 9.60], 0.028)
+        b.box(f"fuselage.static_port.{suffix}", f"{suffix.upper()} static pressure port", "fuselage",
+              "aluminum_6061_t6", [0.12, 0.04, 0.12], [7.0, side * 2.60, 10.20])
+        b.rod(f"fuselage.aoa_vane.{suffix}", f"{suffix.upper()} angle-of-attack vane", "fuselage",
+              "titanium_ti6al4v", [6.0, side * 2.27, 10.90], [6.0, side * 2.50, 10.90], 0.026)
+    b.box("fuselage.tail_light", "White tail navigation light", "fuselage", "glass_laminated",
+          [0.22, 0.14, 0.10], [66.0, 0.0, 11.99])
+    b.box("fuselage.beacon_top", "Upper anti-collision beacon", "fuselage", "glass_laminated",
+          [0.25, 0.16, 0.10], [22.0, 0.0, 14.27])
+    b.box("fuselage.beacon_bottom", "Lower anti-collision beacon", "fuselage", "glass_laminated",
+          [0.24, 0.16, 0.10], [40.0, 0.0, 5.73])
+    b.box("systems.weather_radar", "Nose weather radar", "systems", "aluminum_6061_t6",
+          [0.55, 0.50, 0.40], [1.60, 0.0, 10.0])
+
     # Phase 2 qualification bracket: a real mounting plate inside the main-deck floor region.
     b.add("cabin.mounting_plate", "Mounting plate bracket", "cabin", "plate", "steel_1018_nominal",
           dict(PLATE_BRACKET_PARAMS), position=[34.0, -0.04, 9.0], part_number="A388-PLT-001")
+    add_a380_phase3(b)
 
     return b.to_spec()
 
@@ -1280,8 +2168,169 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
         )
     if len(roots_per_subsystem) != len(subsystems):
         errors.append(f"hierarchy roots {len(roots_per_subsystem)} != subsystems {len(subsystems)}")
-    if max_depth < 1:
-        errors.append("hierarchy max_depth must be at least 1")
+    if max_depth < MIN_HIERARCHY_DEPTH:
+        errors.append(f"hierarchy max_depth {max_depth} must be at least {MIN_HIERARCHY_DEPTH}")
+
+    # Phase 3 joints: strict JointSpec validation and resolved instance tree.
+    raw_joints = spec.get("joints")
+    joints: list[dict[str, Any]] = []
+    overrides: dict[tuple[str, int], tuple[str | None, int | None]] = {}
+    if not isinstance(raw_joints, list):
+        errors.append("joints must be an array")
+        raw_joints = []
+    if len(raw_joints) < 10:
+        errors.append(f"expected at least 10 explicit joints, found {len(raw_joints)}")
+    seen_joint_ids: set[str] = set()
+    seen_joint_children: dict[tuple[str, int], str] = {}
+    for j_index, joint in enumerate(raw_joints):
+        label = f"joints[{j_index}]"
+        if not isinstance(joint, dict):
+            errors.append(f"{label}: must be an object")
+            continue
+        keys = set(joint)
+        if not JOINT_KEYS_REQUIRED <= keys or keys - JOINT_KEYS_ALLOWED:
+            errors.append(f"{label}: joint keys mismatch: {sorted(keys ^ JOINT_KEYS_ALLOWED)}")
+            continue
+        jid = joint.get("id")
+        if not isinstance(jid, str) or not JOINT_ID_RE.fullmatch(jid):
+            errors.append(f"{label}: id must match [a-z0-9][a-z0-9_.-] and have length 2 to 64")
+            continue
+        label = f"joints[{j_index}] '{jid}'"
+        if jid in seen_joint_ids:
+            errors.append(f"{label}: duplicate joint id")
+            continue
+        seen_joint_ids.add(jid)
+        jtype = joint.get("type")
+        if jtype not in JOINT_TYPES:
+            errors.append(f"{label}: type must be one of {list(JOINT_TYPES)}")
+        moving = jtype != "fixed"
+        axis_raw = joint.get("axis")
+        axis: tuple[float, float, float] | None = None
+        if axis_raw is not None:
+            try:
+                axis = _vec3(axis_raw, f"{label}.axis")
+                if sum(value * value for value in axis) <= 1e-18:
+                    errors.append(f"{label}.axis must be a non-zero finite 3-vector")
+                    axis = None
+            except ValueError:
+                errors.append(f"{label}.axis must be a finite non-zero 3-vector")
+                axis = None
+        lower_raw, upper_raw = joint.get("lower_limit"), joint.get("upper_limit")
+        if jtype in ("revolute", "prismatic", "cylindrical"):
+            if axis is None:
+                errors.append(f"{label}.axis is required for {jtype} joints")
+            if lower_raw is None or upper_raw is None:
+                errors.append(f"{label}: lower_limit and upper_limit are required for {jtype} joints")
+            else:
+                try:
+                    lower = _finite(float(lower_raw), f"{label}.lower_limit")
+                    upper = _finite(float(upper_raw), f"{label}.upper_limit")
+                    if not lower < upper:
+                        errors.append(f"{label}: lower_limit must be less than upper_limit")
+                    elif jtype == "prismatic":
+                        if abs(lower) > 100.0 or abs(upper) > 100.0 or upper - lower > 100.0:
+                            errors.append(f"{label}: prismatic limits must be within [-100, 100] m and range at most 100 m")
+                    elif abs(lower) > TWO_PI or abs(upper) > TWO_PI or upper - lower > TWO_PI + 1e-12:
+                        errors.append(f"{label}: {jtype} limits must be within [-2*pi, 2*pi] and range at most 2*pi")
+                except (TypeError, ValueError):
+                    errors.append(f"{label}: limits must be finite numbers")
+        else:
+            if lower_raw is not None or upper_raw is not None:
+                errors.append(f"{label}: limits are not allowed for {jtype} joints")
+        child_id = joint.get("component_id")
+        if not isinstance(child_id, str) or child_id not in component_by_id:
+            errors.append(f"{label}.component_id {child_id!r} does not match any component id")
+            continue
+        child = component_by_id[child_id]
+        raw_child_index = joint.get("component_index", 0)
+        if isinstance(raw_child_index, bool) or not isinstance(raw_child_index, int) or not (0 <= raw_child_index <= 200):
+            errors.append(f"{label}.component_index must be an integer in 0..200")
+            continue
+        child_index = raw_child_index
+        child_count = child.get("pattern", {}).get("count", 0)
+        if child_index >= child_count:
+            errors.append(f"{label}: component_index {child_index} is out of range for {child_id!r} pattern count {child_count}")
+            continue
+        child_key = (child_id, child_index)
+        if child_key in seen_joint_children:
+            errors.append(f"{label}: child instance {child_id}#{child_index} already has joint {seen_joint_children[child_key]!r}")
+            continue
+        seen_joint_children[child_key] = jid
+        parent_raw, parent_index_raw = joint.get("parent_id"), joint.get("parent_index")
+        parent_id: str | None
+        parent_index: int | None
+        if parent_raw is not None:
+            if not isinstance(parent_raw, str) or parent_raw not in component_by_id:
+                errors.append(f"{label}.parent_id {parent_raw!r} does not match any component id")
+                continue
+            parent = component_by_id[parent_raw]
+            if parent.get("subsystem") != child.get("subsystem"):
+                errors.append(f"{label}: parent {parent_raw!r} is in a different subsystem")
+                continue
+            raw_parent_index = parent_index_raw if parent_index_raw is not None else 0
+            if isinstance(raw_parent_index, bool) or not isinstance(raw_parent_index, int) or not (0 <= raw_parent_index <= 200):
+                errors.append(f"{label}.parent_index must be an integer in 0..200")
+                continue
+            parent_count = parent.get("pattern", {}).get("count", 0)
+            if raw_parent_index >= parent_count:
+                errors.append(f"{label}: parent_index {raw_parent_index} is out of range for {parent_raw!r} pattern count {parent_count}")
+                continue
+            parent_id, parent_index = str(parent_raw), int(raw_parent_index)
+            if (parent_id, parent_index) == child_key:
+                errors.append(f"{label}: joint must not parent instance {child_id}#{child_index} to itself")
+                continue
+        else:
+            if parent_index_raw is not None:
+                errors.append(f"{label}: parent_index requires parent_id")
+                continue
+            if child.get("parent") is None:
+                if moving:
+                    errors.append(f"{label}: moving joint on root component {child_id!r} requires parent_id")
+                    continue
+                parent_id, parent_index = None, None
+            else:
+                parent_id = child["parent"]
+                parent_entry = component_by_id.get(parent_id)
+                if parent_entry is None:
+                    errors.append(f"{label}: hierarchy parent {parent_id!r} does not exist")
+                    continue
+                parent_index = child_index % parent_entry["pattern"]["count"]
+                if (parent_id, parent_index) == child_key:
+                    errors.append(f"{label}: joint must not parent instance {child_id}#{child_index} to itself")
+                    continue
+        overrides[child_key] = (parent_id, parent_index)
+        joints.append({"id": jid, "type": jtype, "component_id": child_id, "component_index": child_index})
+
+    parent_map: dict[tuple[str, int], tuple[str, int] | None] = {}
+    for comp in spec["components"]:
+        for instance_index in range(comp["pattern"]["count"]):
+            node = (comp["id"], instance_index)
+            if node in overrides:
+                parent_id, parent_index = overrides[node]
+                if parent_id is None:
+                    parent_map[node] = None
+                else:
+                    if parent_index is None:
+                        parent_index = instance_index % component_by_id[parent_id]["pattern"]["count"]
+                    parent_map[node] = (parent_id, parent_index)
+            elif comp.get("parent") is not None:
+                parent_id = comp["parent"]
+                parent_map[node] = (parent_id, instance_index % component_by_id[parent_id]["pattern"]["count"])
+            else:
+                parent_map[node] = None
+    cycle_reported: set[tuple[str, int]] = set()
+    for start in list(parent_map):
+        seen_nodes: set[tuple[str, int]] = set()
+        current: tuple[str, int] | None = start
+        while current is not None:
+            if current in seen_nodes:
+                if current not in cycle_reported:
+                    errors.append(f"joints: kinematic parent cycle involves {current[0]}#{current[1]}")
+                    cycle_reported.add(current)
+                break
+            seen_nodes.add(current)
+            current = parent_map.get(current)
+    joint_types_report = {name: sum(1 for joint in joints if joint["type"] == name) for name in JOINT_TYPES}
 
     # Phase 2 qualification bracket: exactly one plate component with the fixed parameters.
     plate_components = [c for c in spec["components"] if c.get("kind") == "plate"]
@@ -1368,6 +2417,11 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
             "parent_links": parent_links,
             "max_depth": max_depth,
             "roots_per_subsystem": roots_per_subsystem,
+        },
+        "joints": {
+            "count": len(joints),
+            "moving": sum(1 for joint in joints if joint["type"] != "fixed"),
+            "types": joint_types_report,
         },
         "plate_component_id": plate_components[0]["id"] if len(plate_components) == 1 else None,
     }

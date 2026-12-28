@@ -136,7 +136,7 @@ pub fn tool_definitions() -> Value {
         },
         {
             "name": "evaluate_assembly",
-            "description": "Run the deterministic multi-part assembly chain (assembly_build -> independent assembly_check -> manifest) for one loop.assembly-spec.v1 vehicle concept. Stateless in v1: each call writes its own run directory and returns the assembly manifest and path. Geometry and mass are preliminary screening data, never an airworthiness or manufacturing release.",
+            "description": "Run the deterministic multi-part assembly chain (assembly_build -> independent assembly_check -> assembly_integrity -> assembly_interference -> assembly_kinematics -> vehicle_fea -> assembly_draw -> manifest) for one loop.assembly-spec.v1 vehicle concept. Stateless: each call writes its own run directory and returns the assembly manifest and path. Any positive part-to-part overlap fails the run. Geometry, mass, kinematics, and coarse frame FEA are preliminary screening data, never an airworthiness, road-legality, or manufacturing release.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,

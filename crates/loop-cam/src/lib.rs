@@ -115,6 +115,29 @@ pub struct SimulationChecks {
     pub stock_cleared: bool,
 }
 
+/// Human review state attached to every CAM plan and stock simulation.
+///
+/// A passing simulation is a safety screen, never permission to cut metal.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CamReview {
+    pub human_review_required: bool,
+    pub human_review_status: String,
+    pub cut_authorized: bool,
+    pub warning: String,
+}
+
+impl CamReview {
+    /// The engine never marks a plan reviewed or authorized; only a human can.
+    pub fn pending() -> Self {
+        Self {
+            human_review_required: true,
+            human_review_status: "pending".to_string(),
+            cut_authorized: false,
+            warning: "NOT AUTHORIZED TO CUT METAL. Simulation pass is not human approval. A qualified human machinist must review tooling, work holding, fixture, clamps, feeds, speeds, G-code, and the machine post before any cut.".to_string(),
+        }
+    }
+}
+
 /// Result of simulating arbitrary G-code on the mounting-plate stock model.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct SimulationReport {
@@ -135,6 +158,7 @@ pub struct SimulationReport {
     pub cutting_length_mm: f64,
     pub checks: SimulationChecks,
     pub violations: Vec<String>,
+    pub review: CamReview,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -209,7 +233,8 @@ pub fn plan_plate_cam(
     let plan = serde_json::json!({
         "schema": CAM_PLAN_SCHEMA,
         "generator": { "name": "loop-cam", "version": CAM_GENERATOR_VERSION },
-        "warning": "2.5-D starting plan only. Stock simulation checks the part and stock; it does not model the tool holder, fixture, machine dynamics, or controller dialect. Verify the post-processor and setup before cutting.",
+        "warning": "2.5-D starting plan only. Stock simulation checks the part and stock; it does not model the tool holder, fixture, machine dynamics, or controller dialect. Simulation pass is not human approval; do not cut metal until a qualified human machinist reviews the setup, tooling, feeds, speeds, G-code, and post-processor.",
+        "review": CamReview::pending(),
         "units": "mm",
         "coordinate_system": {
             "name": "mill_xyz_2_5d",
@@ -694,6 +719,7 @@ pub fn simulate_gcode(
         cutting_length_mm: round3(cutting_length),
         checks,
         violations,
+        review: CamReview::pending(),
     })
 }
 
@@ -1305,6 +1331,12 @@ mod tests {
             let simulation = artifacts.simulation.as_object().unwrap();
             assert_eq!(simulation["schema"], STOCK_SIMULATION_SCHEMA);
             assert_eq!(simulation["passed"], true);
+            assert_eq!(plan["review"]["human_review_required"], true);
+            assert_eq!(plan["review"]["human_review_status"], "pending");
+            assert_eq!(plan["review"]["cut_authorized"], false);
+            assert_eq!(simulation["review"]["human_review_required"], true);
+            assert_eq!(simulation["review"]["human_review_status"], "pending");
+            assert_eq!(simulation["review"]["cut_authorized"], false);
             assert!(simulation["overcut_cells"].as_u64().unwrap() == 0);
             assert!(simulation["uncut_hole_cells"].as_u64().unwrap() == 0);
             assert!(

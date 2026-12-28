@@ -1,0 +1,158 @@
+# Assembly phase 3 addendum
+
+Status date: 2026-12-28. This addendum extends
+[`ASSEMBLY_PHASE2.md`](ASSEMBLY_PHASE2.md) and does not replace the base
+contract in [`ASSEMBLY_CONTRACTS.md`](ASSEMBLY_CONTRACTS.md).
+
+## Pipeline and manifest
+
+`evaluate-assembly` now runs seven real stages in this order:
+
+1. `assembly_build`
+2. `assembly_check`
+3. `assembly_integrity`
+4. `assembly_interference`
+5. `assembly_kinematics`
+6. `vehicle_fea`
+7. `assembly_draw`
+
+The manifest schema is `loop.assembly-manifest.v2`. It adds the records
+`interference`, `kinematics`, and `vehicle_fea`, and adds these metrics:
+`explicit_joints`, `moving_joints`, `mobility`, `interference_pairs`,
+`total_overlap_volume_m3`, `interference_full_exact_scan`,
+`vehicle_fea_min_safety_factor`, and `vehicle_fea_max_displacement_m`.
+
+A passing run declares 11 artifacts: the previous eight plus
+`assembly-interference.json`, `assembly-kinematics.json`, and
+`vehicle-fea.json`. Failed-stage artifacts are still hashed and listed so the
+evidence is auditable.
+
+The overall manifest passes only when every stage passes. A positive solid
+overlap fails `assembly_interference` and therefore fails the manifest.
+`assembly_draw` still runs after a failed interference stage when QA passed, so
+the drawing evidence is available.
+
+## Interference, clearance, and contacts
+
+`adapters/assembly_interference` re-imports `assembly.step` and maps solids in
+compound order. It uses AABB/OBB and tessellated triangle prefilters, then
+exact OCC boolean common volume for flagged pairs and exact containment checks
+for unflagged OBB candidates. Touching pairs use exact minimum distance.
+
+The default fast mode records `summary.full_exact_scan: false`. It does not
+compute full pairwise clearance and can miss a shallow overlap below the mesh
+tessellation tolerance. Set `LOOP_INTERFERENCE_STRICT=1` to run the exact OCC
+minimum distance on every unflagged OBB candidate. A zero-interference claim
+needs strict or equivalent fully exact evidence.
+
+Measured on the current packs: all five pass default fast mode with zero
+interference pairs and zero overlap volume; touching contacts are reported
+separately. The gate rejects any positive overlap and does not waive or hide
+it. Strict mode also passed on all five final packs. See
+`tests/gates/ASSEMBLY_GATE.md` for the fresh counts, contacts, and timings.
+
+## Joints and kinematics
+
+`joints` is an optional top-level array in the assembly spec. Each joint has
+`id`, `type` (`fixed`, `revolute`, `prismatic`, `spherical`, `cylindrical`),
+`component_id`, optional `component_index`, optional `parent_id`/`parent_index`,
+optional `axis`, and optional `lower_limit`/`upper_limit` as allowed by type.
+
+Implicit hierarchy links are fixed. An explicit joint replaces the link for
+one exact child instance. Roots link to ground. A moving joint on a root needs
+`parent_id`. The resolved instance tree must be connected and acyclic.
+
+`adapters/assembly_kinematics` is a separate-process topology and
+range-of-motion screen. It samples five positions for each moving joint and
+transforms descendant instances. It is not dynamics, contact, swept-volume, or
+occupant-clearance analysis. Cylindrical translation and spherical axes are not
+sampled.
+
+All five packs now have multi-level hierarchy (depth 3 to 8) and explicit
+revolute/prismatic joints for wheels, steering, doors, pedals, control
+surfaces, landing gear, engine fans, and related mechanisms. Exact counts are
+in each manifest and in the pack source notes.
+
+## Whole-vehicle FEA
+
+`adapters/vehicle_fea` builds a reduced-order 3-D Euler-Bernoulli frame model
+from the assembly spec and solves four static cases per pack. It verifies the
+element against an analytic cantilever and checks reaction balance, solver
+residuals, finite results, and a nominal-yield stress screen.
+
+This is **coarse global screening only**. It uses equivalent beam sections and
+lumped masses. It omits panels, suspension and landing-gear compliance, spars,
+fasteners, local stress concentrations, contact, buckling, fatigue, modal, and
+crash behavior. The reported 1-2 m airliner displacements reflect the coarse
+thin-wing equivalent sections and are not a validated stiffness prediction.
+The result is not a certification or design-allowable analysis.
+
+## Drawing annotations and approval
+
+`adapters/assembly_draw` still emits a concept GA sheet marked
+`CONCEPT - NOT FOR MANUFACTURE`. It now adds:
+
+- three measured STEP reference dimensions (overall L/W/H in mm) with dimension
+  lines on the sheet;
+- reference-only datum and feature-control callouts;
+- a deterministic reference tolerance stack-up using an assumed 0.5 mm per
+  hierarchy link and a 0.5% envelope limit;
+- a checker approval block that always says `PENDING`.
+
+The GD&T-style frames are not ASME Y14.5 or ISO 1101 compliant. The tolerance
+stack is not a production tolerance analysis. No human checker reviewed the
+sheets, and `drawing_spec` cannot mark approval.
+
+## Pack updates
+
+The road and airliner generators now add multi-level parent chains,
+representative fastener families (bolts, nuts, washers, rivets, lockbolts,
+hinge pins, clamps), and explicit joints. Fasteners are representative, not a
+complete OEM fastener schedule. The deterministic generator self-checks now
+validate joints as well as volume, mass budget, envelope, and hierarchy.
+
+## Environment lock and packaging
+
+`scripts/environment.lock.txt` pins 340 package URLs. `setup_toolchain.sh`
+pins micromamba 2.10.0 by URL and SHA-256 and installs from the lock file.
+A fresh environment built this way imported CadQuery 2.8.0, ezdxf 1.4.2,
+ReportLab 5.2.0, pypdf, NumPy, pytest, Gmsh 4.15.2, and CalculiX 2.24.
+
+The GitHub Actions `ci` run `52284974468` for commit `7e87d51` completed with
+all required jobs successful (Rust tests, release build, pinned setup, quick
+verification); the optional heavy-gate job was skipped. That run predates this
+phase-3 worktree. No Docker engine was available on this host, so the
+`Dockerfile` image is still unbuilt and unverified.
+
+## CAM human review
+
+CAM outputs now include a `review` object:
+
+```json
+{
+  "human_review_required": true,
+  "human_review_status": "pending",
+  "cut_authorized": false
+}
+```
+
+Gate 5 requires these fields and still requires stock-removal and collision
+checks. A passing simulation does not authorize cutting metal. No human
+machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
+
+## Known limits after phase 3
+
+- The five benchmark packs are clash-free under default and strict
+  `assembly_interference`: zero interference pairs and zero overlap volume.
+  Touching contacts are reported separately. Strict mode
+  (`LOOP_INTERFERENCE_STRICT=1`) passed on all five final packs. Clearance came
+  from moving, resizing, or segmenting parts; some concept families moved by
+  up to about 0.45 m. Default mode is not a full pairwise clearance proof.
+- No full-vehicle CAM plan or post-processor exists. CAM remains 2.5D plate
+  planning with simulation checks.
+- No OEM-level detail, complete fastener schedule, certification, road
+  legality, or airworthiness evidence exists.
+- No human checker or machinist approval exists. The automation cannot give
+  that approval.
+- Docker remains unverified on this host. GitHub Actions is verified only for
+  the earlier commit, not for this uncommitted phase-3 tree.

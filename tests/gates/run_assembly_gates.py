@@ -56,20 +56,33 @@ CHECK_NAMES = {
 INTEGRITY_CHECKS = {
     "mapped_solids", "mass_match", "cog_inside_envelope", "inertia_positive", "hierarchy_valid",
 }
-STAGES = ["assembly_build", "assembly_check", "assembly_integrity", "assembly_draw"]
+STAGES = [
+    "assembly_build", "assembly_check", "assembly_integrity", "assembly_interference",
+    "assembly_kinematics", "vehicle_fea", "assembly_draw",
+]
+NON_INTERFERENCE_STAGES = [name for name in STAGES if name != "assembly_interference"]
 REQUIRED_ARTIFACTS = {
     "assembly.step", "assembly-meta.json", "bill-of-materials.json", "assembly-qa.json",
-    "assembly-integrity.json", "assembly_drawing.svg", "assembly_drawing.pdf", "assembly_drawing.json",
+    "assembly-integrity.json", "assembly-interference.json", "assembly-kinematics.json",
+    "vehicle-fea.json", "assembly_drawing.svg", "assembly_drawing.pdf", "assembly_drawing.json",
 }
 REQUIRED_DRAWING_VIEWS = {"top", "side", "front"}
+KINEMATICS_CHECKS = {
+    "spec_valid", "connected", "acyclic", "mobility_nonnegative", "joints_mapped", "rom_finite",
+}
+KINEMATICS_DOF = {"fixed": 0, "revolute": 1, "prismatic": 1, "cylindrical": 2, "spherical": 3}
+VEHICLE_FEA_CHECKS = {
+    "model_valid", "solved_all_cases", "reaction_balance", "finite_results", "stress_screen",
+}
 LIMITS = [
     "The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.",
-    "assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views; they have no dimensions, GD&T, sections, tolerance stack-up, or human checker approval.",
-    "assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; it does not check part-to-part interference, clearance, or contacts, and concept packs can contain overlapping solids.",
-    "No full-vehicle FEA or full-vehicle CAM planning is part of Gate G6. G7 qualifies one plate bracket per pack under the generic plate load case only.",
-    "Fasteners, wiring, hydraulic routing, brackets, and other small hardware are represented coarsely or not individually modelled.",
+    "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and was run on the bicycle pack only, not on the large packs.",
+    "assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; assembly_interference separately reports exact-common-volume overlaps for flagged pairs and touching contacts, while default fast mode does not compute full pairwise clearance or prove every shallow unflagged overlap.",
+    "assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views. It adds reference-only overall dimensions, reference-only datum/GD&T-style callouts, and a deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); these are not ASME/ISO-compliant manufacturing annotations. Checker approval is always PENDING and no human checker reviewed the sheets.",
+    "assembly_kinematics is topology and single-joint range-of-motion screening only (fixed, revolute, prismatic, spherical, cylindrical); no dynamics, contact, swept-volume, or occupant clearance proof is claimed. Hierarchy depth is multi-level in the packs.",
+    "vehicle_fea is a coarse reduced-order 3-D Euler-Bernoulli frame screening model built from the pack spec, not detailed shell/solid FEA, not a certification model, and not a design-allowable analysis. No full-vehicle CAM planning is part of Gate G6; G7 qualifies one plate bracket per pack under the generic plate load case only.",
+    "Fastener families, wiring, hydraulic routing, brackets, and other small hardware are representative or coarse; fasteners are not a complete OEM fastener schedule.",
     "Mass from STEP is measured solid volume x mapped nominal material density; the analytic BOM mass is the screening roll-up. STEP carries geometry, not material assignments.",
-    "Hierarchy is one optional parent link per component, one level deep in the benchmark packs; there are no assembly mates, joints, or kinematic constraints.",
     "Airliner geometry and masses have no airworthiness, certification, or OEM-data value; car and truck packs are not road-legal designs.",
     "A wheel needs at least three spokes to make one connected solid; the schema enforces spoke_count in [3, 60].",
 ]
@@ -232,7 +245,7 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
         "errors": errors,
     }
     if run["returncode"] != 0:
-        errors.append(f"CLI exit code {run['returncode']} (expected 0)")
+        errors.append(f"CLI exit code {run['returncode']} (expected 0 for a passed completed evaluation)")
     manifest_path = run_dir / "assembly-manifest.json"
     if not manifest_path.is_file():
         errors.append("assembly-manifest.json is missing")
@@ -243,23 +256,28 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
         errors.append(f"manifest unreadable: {exc}")
         return record
 
-    if manifest.get("schema") != "loop.assembly-manifest.v1":
-        errors.append(f"manifest schema {manifest.get('schema')!r} != loop.assembly-manifest.v1")
+    if manifest.get("schema") != "loop.assembly-manifest.v2":
+        errors.append(f"manifest schema {manifest.get('schema')!r} != loop.assembly-manifest.v2")
+    # Clash-free packs must pass all seven stages, including interference.
     if manifest.get("passed") is not True or manifest.get("overall_status") != "passed":
-        errors.append(f"manifest not passed: status={manifest.get('overall_status')!r} passed={manifest.get('passed')!r}")
+        errors.append(f"manifest must be passed for a clash-free pack: status={manifest.get('overall_status')!r} passed={manifest.get('passed')!r}")
     if manifest.get("assembly_id") != spec.get("assembly_id"):
         errors.append("manifest assembly_id mismatch")
     if manifest.get("vehicle_class") != spec.get("vehicle_class"):
         errors.append("manifest vehicle_class mismatch")
-    if manifest.get("violations"):
-        errors.append(f"manifest has violations: {manifest.get('violations')}")
+    violations = manifest.get("violations") if isinstance(manifest.get("violations"), list) else []
+    if violations:
+        errors.append(f"manifest has violations for a clash-free pack: {violations}")
     if manifest.get("skipped_stages"):
         errors.append(f"manifest has skipped stages: {manifest.get('skipped_stages')}")
     style_stages = [(s.get("name"), s.get("status")) for s in manifest.get("stages", []) if isinstance(s, dict)]
     if [s[0] for s in style_stages] != STAGES:
         errors.append(f"stage order/names {style_stages} != {STAGES}")
-    if any(s[1] != "passed" for s in style_stages):
-        errors.append(f"not every stage passed: {style_stages}")
+    status_by_stage = {s[0]: s[1] for s in style_stages}
+    for stage_name in STAGES:
+        if status_by_stage.get(stage_name) != "passed":
+            errors.append(f"stage {stage_name} did not pass: {status_by_stage.get(stage_name)!r}")
+    record["stage_statuses"] = status_by_stage
 
     errors.extend(verify_artifacts(run_dir, manifest))
     artifact_count = len(manifest.get("artifacts", [])) if isinstance(manifest.get("artifacts"), list) else 0
@@ -270,12 +288,18 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
     qa_path = find_artifact(run_dir, manifest, "assembly-qa.json")
     meta_path = find_artifact(run_dir, manifest, "assembly-meta.json")
     integrity_path = find_artifact(run_dir, manifest, "assembly-integrity.json")
+    interference_path = find_artifact(run_dir, manifest, "assembly-interference.json")
+    kinematics_path = find_artifact(run_dir, manifest, "assembly-kinematics.json")
+    fea_path = find_artifact(run_dir, manifest, "vehicle-fea.json")
     drawing_svg = find_artifact(run_dir, manifest, "assembly_drawing.svg")
     drawing_pdf = find_artifact(run_dir, manifest, "assembly_drawing.pdf")
     drawing_json = find_artifact(run_dir, manifest, "assembly_drawing.json")
     for label, path in (("assembly.step", step_path), ("bill-of-materials.json", bom_path),
                         ("assembly-qa.json", qa_path), ("assembly-meta.json", meta_path),
                         ("assembly-integrity.json", integrity_path),
+                        ("assembly-interference.json", interference_path),
+                        ("assembly-kinematics.json", kinematics_path),
+                        ("vehicle-fea.json", fea_path),
                         ("assembly_drawing.svg", drawing_svg), ("assembly_drawing.pdf", drawing_pdf),
                         ("assembly_drawing.json", drawing_json)):
         if path is None:
@@ -357,6 +381,28 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
         expected_max_depth = max(expected_max_depth, depth)
     if expected_max_depth < 1:
         errors.append("spec hierarchy has no parent links")
+    if expected_max_depth < 3:
+        errors.append(f"spec hierarchy max depth {expected_max_depth} < 3")
+
+    # Expected kinematic summary from the spec, checked independently.
+    components_by_id = {str(c.get("id")): c for c in components if isinstance(c, dict)}
+    raw_joints = spec.get("joints", []) if isinstance(spec.get("joints"), list) else []
+    expected_explicit_joints = len(raw_joints)
+    expected_moving_joints = 0
+    expected_mobility = 0
+    for joint in raw_joints:
+        if not isinstance(joint, dict):
+            continue
+        jtype = str(joint.get("type"))
+        dof = KINEMATICS_DOF.get(jtype)
+        if dof is None:
+            errors.append(f"spec joint {joint.get('id')!r} has unknown type {jtype!r}")
+            continue
+        expected_mobility += dof
+        if jtype != "fixed":
+            expected_moving_joints += 1
+    if expected_explicit_joints < 6:
+        errors.append(f"spec has only {expected_explicit_joints} explicit joints; expected phase-3 joint coverage")
 
     # Integrity artifact: mass properties and hierarchy.
     integrity = None
@@ -449,6 +495,153 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
     else:
         record["hierarchy"] = None
 
+    # Interference artifact: clash-free packs must report zero overlaps.
+    if interference_path is not None:
+        try:
+            interference = read_json(interference_path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"interference JSON unreadable: {exc}")
+            interference = None
+        if isinstance(interference, dict):
+            if not json_close(manifest.get("interference"), interference):
+                errors.append("manifest interference differs from assembly-interference.json beyond float round-trip tolerance")
+            if interference.get("schema") != "loop.assembly-interference.v1":
+                errors.append(f"interference schema {interference.get('schema')!r} != loop.assembly-interference.v1")
+            if interference.get("passed") is not True:
+                errors.append(f"interference passed must be true for a clash-free pack, got {interference.get('passed')!r}")
+            intf_checks = interference.get("checks") if isinstance(interference.get("checks"), dict) else {}
+            if set(intf_checks) != {"mapped_solids", "no_interference", "prefilter_complete"} or any(value is not True for value in intf_checks.values()):
+                errors.append(f"interference checks must be mapped_solids/no_interference/prefilter_complete all true, got {intf_checks}")
+            if interference.get("errors"):
+                errors.append(f"interference errors: {interference.get('errors')}")
+            intf_summary = interference.get("summary") if isinstance(interference.get("summary"), dict) else {}
+            intf_pairs = intf_summary.get("interference_pairs")
+            intf_overlap = intf_summary.get("total_overlap_volume_m3")
+            intf_touching = intf_summary.get("touching_pairs")
+            intf_pairs_list = interference.get("pairs") if isinstance(interference.get("pairs"), list) else []
+            if not isinstance(intf_pairs, int) or isinstance(intf_pairs, bool) or intf_pairs != 0:
+                errors.append(f"interference summary.interference_pairs must be integer 0, got {intf_pairs!r}")
+            if not finite(intf_overlap) or abs(float(intf_overlap)) > 1e-12:
+                errors.append(f"interference total_overlap_volume_m3 must be zero, got {intf_overlap!r}")
+            if not isinstance(intf_touching, int) or isinstance(intf_touching, bool) or intf_touching < 0:
+                errors.append(f"interference summary.touching_pairs must be a non-negative integer, got {intf_touching!r}")
+            if intf_pairs_list:
+                errors.append(f"interference pairs list is not empty ({len(intf_pairs_list)} pairs)")
+            if metrics_now.get("interference_pairs") != 0:
+                errors.append(f"manifest metrics.interference_pairs must be 0, got {metrics_now.get('interference_pairs')!r}")
+            if not close(metrics_now.get("total_overlap_volume_m3"), 0.0, abs_tol=1e-12):
+                errors.append(f"manifest metrics.total_overlap_volume_m3 must be zero, got {metrics_now.get('total_overlap_volume_m3')!r}")
+            if not isinstance(intf_summary.get("full_exact_scan"), bool):
+                errors.append("interference summary.full_exact_scan must be boolean")
+            if metrics_now.get("interference_full_exact_scan") != intf_summary.get("full_exact_scan"):
+                errors.append("manifest metrics.interference_full_exact_scan differs from interference summary")
+            intf_stage = stage_by_name(manifest, "assembly_interference")
+            intf_stage_checks = intf_stage.get("checks") if isinstance(intf_stage.get("checks"), list) else []
+            stage_checks_by_name = {c.get("name"): c for c in intf_stage_checks if isinstance(c, dict)}
+            for check_name in ("control_no_interference", "control_interference_consistency"):
+                check = stage_checks_by_name.get(check_name)
+                if not isinstance(check, dict) or check.get("passed") is not True:
+                    errors.append(f"assembly_interference stage has no passed {check_name} check")
+            record["interference"] = {
+                "interference_pairs": 0,
+                "total_overlap_volume_m3": intf_overlap,
+                "touching_pairs": intf_touching,
+                "full_exact_scan": intf_summary.get("full_exact_scan"),
+                "interference_passed": True,
+            }
+        else:
+            record["interference"] = None
+    else:
+        record["interference"] = None
+
+    # Kinematics artifact: topology and ROM summary.
+    if kinematics_path is not None:
+        try:
+            kinematics = read_json(kinematics_path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"kinematics JSON unreadable: {exc}")
+            kinematics = None
+        if isinstance(kinematics, dict):
+            if not json_close(manifest.get("kinematics"), kinematics):
+                errors.append("manifest kinematics differs from assembly-kinematics.json beyond float round-trip tolerance")
+            if kinematics.get("schema") != "loop.assembly-kinematics.v1" or kinematics.get("passed") is not True:
+                errors.append(f"kinematics not passed/schema wrong: schema={kinematics.get('schema')!r} passed={kinematics.get('passed')!r}")
+            kin_checks = kinematics.get("checks") if isinstance(kinematics.get("checks"), dict) else {}
+            if set(kin_checks) != KINEMATICS_CHECKS or any(value is not True for value in kin_checks.values()):
+                errors.append(f"kinematics checks not all true/complete: {kin_checks}")
+            if kinematics.get("errors"):
+                errors.append(f"kinematics errors: {kinematics.get('errors')}")
+            kin_expected = kinematics.get("expected") if isinstance(kinematics.get("expected"), dict) else {}
+            expected_kin = {
+                "instance_count": expected_instances,
+                "joint_links": expected_instances,
+                "explicit_joints": expected_explicit_joints,
+                "moving_joints": expected_moving_joints,
+                "mobility": expected_mobility,
+                "max_depth": expected_max_depth,
+            }
+            for key, value in expected_kin.items():
+                if kin_expected.get(key) != value:
+                    errors.append(f"kinematics expected.{key} {kin_expected.get(key)!r} != {value!r}")
+            for key in ("explicit_joints", "moving_joints", "mobility"):
+                if metrics_now.get(key) != expected_kin[key]:
+                    errors.append(f"manifest metrics.{key} {metrics_now.get(key)!r} != {expected_kin[key]!r}")
+            record["kinematics"] = {"expected": expected_kin, "joints": kinematics.get("joints") if isinstance(kinematics.get("joints"), list) else []}
+        else:
+            record["kinematics"] = None
+    else:
+        record["kinematics"] = None
+
+    # Full-vehicle reduced-order FEA artifact.
+    if fea_path is not None:
+        try:
+            fea = read_json(fea_path)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"vehicle FEA JSON unreadable: {exc}")
+            fea = None
+        if isinstance(fea, dict):
+            if not json_close(manifest.get("vehicle_fea"), fea):
+                errors.append("manifest vehicle_fea differs from vehicle-fea.json beyond float round-trip tolerance")
+            if fea.get("schema") != "loop.vehicle-fea.v1" or fea.get("passed") is not True:
+                errors.append(f"vehicle FEA not passed/schema wrong: schema={fea.get('schema')!r} passed={fea.get('passed')!r}")
+            fea_checks = fea.get("checks") if isinstance(fea.get("checks"), dict) else {}
+            if set(fea_checks) != VEHICLE_FEA_CHECKS or any(value is not True for value in fea_checks.values()):
+                errors.append(f"vehicle FEA checks not all true/complete: {fea_checks}")
+            if fea.get("errors"):
+                errors.append(f"vehicle FEA errors: {fea.get('errors')}")
+            fea_summary = fea.get("summary") if isinstance(fea.get("summary"), dict) else {}
+            fea_mass = fea_summary.get("total_mass_kg")
+            fea_bom_mass = fea_summary.get("bom_mass_kg")
+            if not finite(fea_mass) or float(fea_mass) <= 0 or not finite(exp_mass) or abs(float(fea_mass) - float(exp_mass)) / abs(float(exp_mass)) > 0.005:
+                errors.append(f"vehicle FEA total_mass_kg {fea_mass!r} differs from BOM mass {exp_mass!r}")
+            if not finite(fea_bom_mass) or not finite(fea_mass) or not close(fea_bom_mass, fea_mass):
+                errors.append(f"vehicle FEA bom_mass_kg {fea_bom_mass!r} differs from total_mass_kg {fea_mass!r}")
+            load_cases = fea.get("load_cases") if isinstance(fea.get("load_cases"), list) else []
+            if not load_cases:
+                errors.append("vehicle FEA has no load cases")
+            sfs = [case.get("min_yield_safety_factor") for case in load_cases if isinstance(case, dict)]
+            disps = [case.get("max_displacement_m") for case in load_cases if isinstance(case, dict)]
+            if not all(finite(v) for v in sfs) or not all(finite(v) for v in disps):
+                errors.append("vehicle FEA load-case safety factors or displacements are not finite")
+            else:
+                min_sf = min(float(v) for v in sfs)
+                max_disp = max(float(v) for v in disps)
+                if not finite(metrics_now.get("vehicle_fea_min_safety_factor")) or abs(float(metrics_now["vehicle_fea_min_safety_factor"]) - min_sf) > 1e-6 * max(1.0, abs(min_sf)):
+                    errors.append("manifest metrics.vehicle_fea_min_safety_factor differs from load cases")
+                if not finite(metrics_now.get("vehicle_fea_max_displacement_m")) or abs(float(metrics_now["vehicle_fea_max_displacement_m"]) - max_disp) > 1e-6 * max(1.0, abs(max_disp)):
+                    errors.append("manifest metrics.vehicle_fea_max_displacement_m differs from load cases")
+                record["vehicle_fea"] = {
+                    "node_count": fea_summary.get("node_count"),
+                    "beam_count": fea_summary.get("beam_count"),
+                    "load_case_count": len(load_cases),
+                    "min_yield_safety_factor": min_sf,
+                    "max_displacement_m": max_disp,
+                }
+        else:
+            record["vehicle_fea"] = None
+    else:
+        record["vehicle_fea"] = None
+
     # Drawing artifact: real views, BOM summary, title block warning.
     if drawing_json is not None:
         try:
@@ -497,6 +690,56 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
             for axis in ("length", "width", "height"):
                 if not finite(draw_ext.get(axis)) or not finite(extents.get(axis)) or abs(float(draw_ext[axis]) - float(extents[axis])) > 0.005 * max(abs(float(extents[axis])), 1e-9):
                     errors.append(f"drawing extents_m.{axis} {draw_ext.get(axis)!r} differs from QA extents {extents.get(axis)!r}")
+            draw_checks = drawing.get("checks") if isinstance(drawing.get("checks"), dict) else {}
+            for check in ("dimensions_annotated", "tolerance_stack_computed", "checker_approval_pending"):
+                if draw_checks.get(check) is not True:
+                    errors.append(f"drawing checks.{check} must be true, got {draw_checks.get(check)!r}")
+            dimensions = drawing.get("dimensions") if isinstance(drawing.get("dimensions"), list) else []
+            dim_by_name = {str(d.get("name")): d for d in dimensions if isinstance(d, dict)}
+            expected_dim_names = {"overall_length": "length", "overall_width": "width", "overall_height": "height"}
+            if len(dimensions) != 3 or set(dim_by_name) != set(expected_dim_names):
+                errors.append(f"drawing dimensions {sorted(dim_by_name)} != {sorted(expected_dim_names)}")
+            for dim_name, axis in expected_dim_names.items():
+                dim = dim_by_name.get(dim_name)
+                if not isinstance(dim, dict):
+                    continue
+                if dim.get("reference_only") is not True or dim.get("unit") != "mm":
+                    errors.append(f"drawing dimension {dim_name} must be reference_only mm")
+                if not finite(dim.get("value_m")) or not finite(dim.get("value_mm")) or not finite(extents.get(axis)):
+                    errors.append(f"drawing dimension {dim_name} is not finite")
+                    continue
+                if abs(float(dim["value_mm"]) - 1000.0 * float(extents[axis])) > 0.5 + 1e-6 * 1000.0 * abs(float(extents[axis])):
+                    errors.append(f"drawing dimension {dim_name} {dim['value_mm']} mm differs from QA extent {float(extents[axis]) * 1000:.3f} mm")
+                if abs(float(dim["value_m"]) * 1000.0 - float(dim["value_mm"])) > 1e-6 * max(1.0, abs(float(dim["value_mm"]))):
+                    errors.append(f"drawing dimension {dim_name} m/mm values disagree")
+            gdt = drawing.get("gdt") if isinstance(drawing.get("gdt"), dict) else {}
+            if gdt.get("reference_only") is not True:
+                errors.append("drawing gdt.reference_only must be true")
+            if not isinstance(gdt.get("datums"), list) or len(gdt.get("datums", [])) < 3 or not isinstance(gdt.get("frames"), list) or not gdt.get("frames"):
+                errors.append("drawing gdt must carry reference datums and feature-control frames")
+            if any(isinstance(frame, dict) and frame.get("reference_only") is not True for frame in gdt.get("frames", [])):
+                errors.append("drawing gdt frame is not marked reference_only")
+            tolerance_stack = drawing.get("tolerance_stack") if isinstance(drawing.get("tolerance_stack"), dict) else {}
+            if tolerance_stack.get("reference_only") is not True or not isinstance(tolerance_stack.get("passed"), bool):
+                errors.append("drawing tolerance_stack must be reference_only with boolean passed")
+            ts_axes = tolerance_stack.get("axes") if isinstance(tolerance_stack.get("axes"), dict) else {}
+            for axis in ("length", "width", "height"):
+                axis_row = ts_axes.get(axis)
+                if not isinstance(axis_row, dict) or not all(finite(axis_row.get(k)) and float(axis_row[k]) > 0 for k in ("worst_case_m", "rss_m", "limit_m")):
+                    errors.append(f"drawing tolerance_stack.axes.{axis} lacks positive finite worst_case/rss/limit")
+                elif float(axis_row["worst_case_m"]) > float(axis_row["limit_m"]) + 1e-12 or float(axis_row["rss_m"]) > float(axis_row["limit_m"]) + 1e-12:
+                    errors.append(f"drawing tolerance_stack.axes.{axis} exceeds limit but tolerance_stack.passed={tolerance_stack.get('passed')}")
+            review = drawing.get("review") if isinstance(drawing.get("review"), dict) else {}
+            if review.get("checker_approval") != "pending":
+                errors.append(f"drawing review.checker_approval must be pending, got {review.get('checker_approval')!r}")
+            if review.get("required") is not True:
+                errors.append("drawing review.required must be true")
+            record["drawing"].update({
+                "dimensions": {name: dim_by_name[name].get("value_mm") for name in expected_dim_names if name in dim_by_name},
+                "gdt_reference_only": gdt.get("reference_only"),
+                "tolerance_stack_passed": tolerance_stack.get("passed"),
+                "checker_approval": review.get("checker_approval"),
+            })
         else:
             record["drawing"] = None
         for label, path in (("assembly_drawing.svg", drawing_svg), ("assembly_drawing.pdf", drawing_pdf), ("assembly_drawing.json", drawing_json)):
@@ -718,15 +961,16 @@ def run_negative_envelope(gate_dir: Path, timeout: float) -> dict[str, Any]:
     record["assembly_check_status"] = check_stage.get("status")
     if check_stage.get("status") != "failed":
         errors.append("assembly_check stage did not fail")
-    for blocked_name in ("assembly_integrity", "assembly_draw"):
+    for blocked_name in ("assembly_integrity", "assembly_interference", "assembly_kinematics", "vehicle_fea", "assembly_draw"):
         blocked = stage_by_name(manifest, blocked_name)
         if blocked.get("status") != "failed":
             errors.append(f"{blocked_name} stage was not blocked/failed after QA failure")
         blocked_checks = blocked.get("checks") if isinstance(blocked.get("checks"), list) else []
         if not any(isinstance(c, dict) and c.get("name") == "prerequisite" and c.get("passed") is False for c in blocked_checks):
             errors.append(f"{blocked_name} stage has no failed prerequisite check")
-    if manifest.get("integrity") is not None or manifest.get("drawing") is not None:
-        errors.append("failed QA run must leave integrity and drawing null")
+    for field in ("integrity", "interference", "kinematics", "vehicle_fea", "drawing"):
+        if manifest.get(field) is not None:
+            errors.append(f"failed QA run must leave {field} null")
     qa = manifest.get("qa") if isinstance(manifest.get("qa"), dict) else {}
     checks = qa.get("checks") if isinstance(qa.get("checks"), dict) else {}
     failed = sorted(k for k, v in checks.items() if v is not True)
@@ -837,13 +1081,155 @@ def run_negative_check(gate_dir: Path, timeout: float, pack_records: list[dict[s
     return record
 
 
+def run_negative_overlap(gate_dir: Path, timeout: float) -> dict[str, Any]:
+    """A deliberately overlapping pack variant must fail closed at interference."""
+    errors: list[str] = []
+    record: dict[str, Any] = {"name": "E_overlap_fails_closed", "ok": False, "errors": errors}
+    spec = read_json(ROOT / "schemas/examples/assemblies/bicycle.json")
+    target = next(c for c in spec["components"] if c.get("id") == "brakes.caliper_front")
+    target["position_m"] = [1.46, 0.0, 0.34]
+    target["rotation_deg"] = [0.0, 0.0, 0.0]
+    spec_path = gate_dir / "negative" / "overlap_fails_closed.json"
+    write_json(spec_path, spec)
+    out_dir = gate_dir / "negative" / "overlap_fails_closed"
+    run = run_cli(spec_path, out_dir, gate_dir / "logs", "negative_e", timeout)
+    record.update({"exit_code": run["returncode"], "elapsed_s": run["elapsed_s"],
+                   "stderr_log": run["stderr_log"], "job": str(out_dir.relative_to(ROOT))})
+    if run["returncode"] != 2:
+        errors.append(f"CLI exit code {run['returncode']} (expected 2 for a failed completed evaluation)")
+    manifest_path = out_dir / "assembly-manifest.json"
+    if not manifest_path.is_file():
+        errors.append("failed run did not write assembly-manifest.json")
+        return record
+    try:
+        manifest = read_json(manifest_path)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"manifest unreadable: {exc}")
+        return record
+    record["overall_status"] = manifest.get("overall_status")
+    record["passed"] = manifest.get("passed")
+    if manifest.get("passed") is not False or manifest.get("overall_status") != "failed":
+        errors.append("manifest is not a failed evaluation")
+    violations = manifest.get("violations") if isinstance(manifest.get("violations"), list) else []
+    if not any("assembly_interference" in str(v) for v in violations):
+        errors.append(f"manifest violations do not mention assembly_interference: {violations}")
+    statuses = {s.get("name"): s.get("status") for s in manifest.get("stages", []) if isinstance(s, dict)}
+    record["stage_statuses"] = statuses
+    for stage_name in ("assembly_build", "assembly_check", "assembly_integrity"):
+        if statuses.get(stage_name) != "passed":
+            errors.append(f"stage {stage_name} did not pass before interference: {statuses.get(stage_name)!r}")
+    if statuses.get("assembly_interference") != "failed":
+        errors.append(f"assembly_interference did not fail closed: {statuses.get('assembly_interference')!r}")
+    interference = manifest.get("interference") if isinstance(manifest.get("interference"), dict) else {}
+    checks = interference.get("checks") if isinstance(interference.get("checks"), dict) else {}
+    summary = interference.get("summary") if isinstance(interference.get("summary"), dict) else {}
+    pairs = interference.get("pairs") if isinstance(interference.get("pairs"), list) else []
+    record["failed_checks"] = sorted(k for k, v in checks.items() if v is not True)
+    record["interference_pairs"] = summary.get("interference_pairs")
+    record["total_overlap_volume_m3"] = summary.get("total_overlap_volume_m3")
+    if interference.get("passed") is not False:
+        errors.append(f"interference passed must be false, got {interference.get('passed')!r}")
+    if checks.get("mapped_solids") is not True or checks.get("prefilter_complete") is not True or checks.get("no_interference") is not False:
+        errors.append(f"interference checks wrong: {checks}")
+    if not isinstance(summary.get("interference_pairs"), int) or isinstance(summary.get("interference_pairs"), bool) or summary.get("interference_pairs", 0) <= 0:
+        errors.append(f"interference_pairs must be positive, got {summary.get('interference_pairs')!r}")
+    if not finite(summary.get("total_overlap_volume_m3")) or float(summary.get("total_overlap_volume_m3", 0.0)) <= 0.0:
+        errors.append(f"total_overlap_volume_m3 must be positive, got {summary.get('total_overlap_volume_m3')!r}")
+    if not pairs:
+        errors.append("interference pairs list is empty despite positive overlap")
+    record["ok"] = not errors
+    return record
+
+
+def collision_free_fixture() -> dict[str, Any]:
+    """Small collision-free car-class pack for the MCP repair loop.
+
+    The five benchmark packs are also clash-free; this synthetic fixture stays
+    small and fast for the too-short-envelope -> repair sequence. All solids are
+    separated by gap.
+    """
+    wheel_params = {
+        "hub_diameter_m": 0.12, "hub_width_m": 0.14, "outer_diameter_m": 0.66,
+        "rim_diameter_m": 0.43, "rim_inner_diameter_m": 0.38, "rim_width_m": 0.19,
+        "spoke_count": 5, "spoke_depth_m": 0.05, "spoke_width_m": 0.035,
+        "tire_thickness_m": 0.012, "width_m": 0.22,
+    }
+    components: list[dict[str, Any]] = [
+        {
+            "id": "body.lower_shell", "name": "Lower reference plate", "part_number": "FIX-0001",
+            "subsystem": "body", "kind": "box", "material_id": "aluminum_6061_t6",
+            "parameters": {"size_m": [4.6, 1.8, 0.02]},
+            "position_m": [2.31, 0.0, 0.02], "rotation_deg": [0.0, 0.0, 0.0],
+            "pattern": {"count": 1, "offset_m": [0.0, 0.0, 0.0]},
+        },
+        {
+            "id": "body.upper_shell", "name": "Upper reference plate", "part_number": "FIX-0002",
+            "subsystem": "body", "kind": "box", "material_id": "aluminum_6061_t6",
+            "parameters": {"size_m": [4.6, 1.8, 0.02]},
+            "position_m": [2.31, 0.0, 1.39], "rotation_deg": [0.0, 0.0, 0.0],
+            "pattern": {"count": 1, "offset_m": [0.0, 0.0, 0.0]},
+            "parent": "body.lower_shell",
+        },
+        {
+            "id": "body.crossmember", "name": "Reference crossmember", "part_number": "FIX-0003",
+            "subsystem": "body", "kind": "rod", "material_id": "steel_1018_nominal",
+            "parameters": {"start_m": [0.2, 0.0, 0.2], "end_m": [4.4, 0.0, 0.2], "diameter_m": 0.04},
+            "position_m": [0.0, 0.0, 0.0], "rotation_deg": [0.0, 0.0, 0.0],
+            "pattern": {"count": 1, "offset_m": [0.0, 0.0, 0.0]},
+            "parent": "body.lower_shell",
+        },
+    ]
+    for index, (x, y) in enumerate(((1.1, -0.72), (3.4, -0.72), (1.1, 0.72), (3.4, 0.72))):
+        wheel = {
+            "id": f"wheels.wheel_{index}", "name": f"Reference wheel {index}",
+            "part_number": f"FIX-01{index:02d}", "subsystem": "wheels", "kind": "wheel",
+            "material_id": "rubber_tire", "parameters": dict(wheel_params),
+            "position_m": [x, y, 0.37], "rotation_deg": [0.0, 0.0, 0.0],
+            "pattern": {"count": 1, "offset_m": [0.0, 0.0, 0.0]},
+        }
+        if index > 0:
+            wheel["parent"] = "wheels.wheel_0"
+        components.append(wheel)
+    rows = {
+        "suspension": (-0.45, 0.20), "steering": (-0.27, 0.35),
+        "powertrain": (-0.09, 0.50), "cabin": (0.09, 0.65),
+        "electrical": (0.27, 0.80), "thermal": (0.45, 0.95),
+    }
+    part_number = 200
+    for subsystem, (y, z) in rows.items():
+        components.append({
+            "id": f"{subsystem}.reference_blocks", "name": f"Reference {subsystem} blocks",
+            "part_number": f"FIX-{part_number:04d}", "subsystem": subsystem,
+            "kind": "box", "material_id": "aluminum_6061_t6",
+            "parameters": {"size_m": [0.18, 0.12, 0.08]},
+            "position_m": [0.25, y, z], "rotation_deg": [0.0, 0.0, 0.0],
+            "pattern": {"count": 10, "offset_m": [0.45, 0.0, 0.0]},
+        })
+        part_number += 1
+    return {
+        "schema": "loop.assembly-spec.v1",
+        "assembly_id": "fixture-clash-free-01",
+        "vehicle_class": "car",
+        "designation": "Clash-free MCP loop fixture",
+        "description": "Synthetic collision-free car-class fixture used only to exercise the real MCP repair loop.",
+        "envelope_m": {"length": 4.62, "width": 1.81, "height": 1.41},
+        "mass_budget_kg": 2000.0,
+        "components": components,
+    }
+
+
 def run_mcp_loop(gate_dir: Path, timeout: float, require_revision: bool = True) -> dict[str, Any]:
     errors: list[str] = []
     summary_path = gate_dir / "mcp_loop_summary.json"
+    fixture_path = gate_dir / "fixture_collision_free_car.json"
+    fixture = collision_free_fixture()
+    write_json(fixture_path, fixture)
     record: dict[str, Any] = {"name": "E_mcp_assembly_loop", "ok": False, "errors": errors,
-                              "summary_path": str(summary_path.relative_to(ROOT))}
+                              "summary_path": str(summary_path.relative_to(ROOT)),
+                              "fixture": str(fixture_path.relative_to(ROOT))}
     cmd = [
         PYTHON, str(ROOT / "examples/assembly_loop_agent.py"),
+        "--spec", str(fixture_path),
         "--sessions-dir", str(gate_dir / "sessions"),
         "--summary-out", str(summary_path),
         "--timeout", "420",
@@ -919,9 +1305,9 @@ def write_report(results: dict[str, Any]) -> None:
         "  /tmp/loop-tools/gate0-env/bin/python tests/gates/run_assembly_gates.py",
         "/tmp/loop-tools/gate0-env/bin/python tests/gates/run_assembly_gates.py --report-only",
         "```", "",
-        "## Vehicle packs (real CLI -> independent STEP re-import, integrity, drawing)", "",
-        "| Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Drawing | STEP MB | Time (s) |",
-        "| --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | ---: | ---: |",
+        "## Vehicle packs (real CLI; all seven stages including interference must pass)", "",
+        "| Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Joints/mobility | Interference pairs / overlap m^3 | Drawing | STEP MB | Time (s) |",
+        "| --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | ---: | ---: |",
     ]
     for pack in results.get("packs", []):
         ext = pack.get("extents_m") or {}
@@ -937,13 +1323,19 @@ def write_report(results: dict[str, Any]) -> None:
         hierarchy = pack.get("hierarchy") or {}
         hierarchy_text = f"{len(hierarchy.get('roots', []))}/{hierarchy.get('parent_links', '-')}/{hierarchy.get('max_depth', '-')}" if hierarchy else "-"
         drawing = pack.get("drawing") or {}
-        drawing_text = f"{drawing.get('scale', '-')}, {len(drawing.get('views', []))} views, {drawing.get('visible_paths', '-')} paths" if drawing else "-"
+        drawing_text = f"{drawing.get('scale', '-')}, {len(drawing.get('views', []))} views, {drawing.get('visible_paths', '-')} paths, checker={drawing.get('checker_approval', '-')}" if drawing else "-"
+        kin = pack.get("kinematics") or {}
+        kin_exp = kin.get("expected") if isinstance(kin.get("expected"), dict) else {}
+        kin_text = f"{kin_exp.get('explicit_joints', '-')}/{kin_exp.get('mobility', '-')}" if kin_exp else "-"
+        intf = pack.get("interference") or {}
+        intf_text = f"{intf.get('interference_pairs', '-')} / {float(intf['total_overlap_volume_m3']):.6f}" if finite(intf.get("total_overlap_volume_m3")) else "-"
+        result_text = "accepted (all seven stages passed)" if pack.get("ok") else "FAIL"
         lines.append(
-            f"| `{pack.get('pack')}` | {'pass' if pack.get('ok') else 'FAIL'} | {pack.get('component_types', '-')} / "
+            f"| `{pack.get('pack')}` | {result_text} | {pack.get('component_types', '-')} / "
             f"{pack.get('instance_count', '-')} | {ext_text} | {mass_text} | "
             f"{f'{float(vol)*100:.3f}%' if finite(vol) else '-'} | "
             f"{f'{float(int_vol)*100:.3f}%' if finite(int_vol) else '-'} | {cog_text} | {hierarchy_text} | "
-            f"{drawing_text} | {step_mb} | {pack.get('elapsed_s', '-')} |"
+            f"{kin_text} | {intf_text} | {drawing_text} | {step_mb} | {pack.get('elapsed_s', '-')} |"
         )
     lines += ["", "## Negative tests", "", "| Test | Result | Evidence |", "| --- | --- | --- |"]
     for item in results.get("negative_tests", []):
@@ -957,7 +1349,8 @@ def write_report(results: dict[str, Any]) -> None:
         "", "## MCP assembly loop", "",
         f"- Result: **{'pass' if mcp.get('ok') else 'FAIL'}**" + (f" ({mcp.get('status')})" if mcp.get("status") else ""),
         f"- Evaluations: {mcp.get('attempt_count', '-')}; manifest statuses: {mcp.get('attempt_statuses', '-')}",
-        f"- Rail: too-short car envelope -> failed QA -> repaired envelope -> passed manifest.",
+        f"- Fixture: `{mcp.get('fixture', '-')}` (collision-free car-class fixture).",
+        f"- Rail: too-short fixture envelope -> failed QA -> repaired envelope -> passing seven-stage manifest.",
         f"- Error: {mcp.get('error') or 'none'}", "",
         "## Criteria", "",
     ]
@@ -975,7 +1368,7 @@ def main() -> int:
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--packs", default=",".join(ALL_PACKS))
     parser.add_argument("--skip-mcp", action="store_true")
-    parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument("--timeout", type=float, default=720.0, help="per-CLI-run timeout in seconds (A380 interference scan is slow)")
     args = parser.parse_args()
 
     if args.report_only:
@@ -1041,6 +1434,14 @@ def main() -> int:
         record = {"name": "D_independent_check_rejects_mismatched_step", "ok": False, "errors": [f"{type(exc).__name__}: {exc}"]}
     negatives.append(record)
     print(f"[G6] negative D: {'pass' if record.get('ok') else 'FAIL'} {record.get('errors') or ''}", flush=True)
+    try:
+        record = run_negative_overlap(gate_dir, args.timeout)
+    except subprocess.TimeoutExpired:
+        record = {"name": "E_overlap_fails_closed", "ok": False, "errors": [f"CLI timed out after {args.timeout} s"]}
+    except Exception as exc:  # noqa: BLE001
+        record = {"name": "E_overlap_fails_closed", "ok": False, "errors": [f"{type(exc).__name__}: {exc}"]}
+    negatives.append(record)
+    print(f"[G6] negative E: {'pass' if record.get('ok') else 'FAIL'} {record.get('errors') or ''}", flush=True)
 
     if args.skip_mcp:
         mcp = {"name": "E_mcp_assembly_loop", "ok": False, "status": "skipped",
@@ -1061,7 +1462,7 @@ def main() -> int:
     overall_passed = bool(full_pack_set and len(pack_results) == len(ALL_PACKS) and packs_ok and negatives_ok and mcp_ok)
     generated_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results = {
-        "schema": "loop.assembly-gate-results.v1",
+        "schema": "loop.assembly-gate-results.v2",
         "generated_at": generated_at,
         "overall": {
             "passed": overall_passed,
@@ -1076,12 +1477,14 @@ def main() -> int:
             "mcp_loop_ok": mcp_ok,
         },
         "criteria": {
-            "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI; all four stages pass; the eight required artifacts exist and every hash verifies.",
+            "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate does not claim full pairwise clearance (default interference mode) or human approval.",
             "G6.2": "Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.",
-            "G6.3": "A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/draw, and leaves both null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch.",
-            "G6.4": "Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact.",
-            "G6.5": "assembly_draw emits SVG, PDF, and JSON from real STEP hidden-line TOP/SIDE/FRONT views; drawing schema, title block, BOM summary, extents, instance/subsystem totals, NOT FOR MANUFACTURE warning, and file sizes pass; manifest drawing agrees with the artifact.",
-            "G6.6": "A real MCP client sends a too-short car, receives a failed manifest, repairs the envelope, and receives a passing four-stage manifest in two real evaluations.",
+            "G6.3": "A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/interference/kinematics/vehicle_fea/draw and leaves their records null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch; a deliberately overlapping bicycle variant fails closed at assembly_interference with positive pairs and overlap volume, and the manifest is failed with an interference violation.",
+            "G6.4": "Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact. Spec hierarchy depth is at least three.",
+            "G6.5": "assembly_draw emits SVG, PDF, and JSON from real STEP hidden-line TOP/SIDE/FRONT views; drawing schema, title block, BOM summary, extents, instance/subsystem totals, three reference-only overall dimensions matching step extents, reference-only GD&T, deterministic reference tolerance stack-up, checker approval PENDING, NOT FOR MANUFACTURE warning, and file sizes pass; manifest drawing agrees with the artifact.",
+            "G6.6": "assembly_kinematics passes topology and ROM checks for all explicit joints and matches independently computed instance count, joint counts, mobility, and hierarchy depth.",
+            "G6.7": "vehicle_fea passes model_valid, solved_all_cases, reaction_balance, finite_results, and stress_screen; summary masses agree with BOM within 0.5%; manifest metrics match worst load-case safety factor and maximum displacement. This is coarse frame screening, not certification FEA.",
+            "G6.8": "A real MCP client sends the collision-free fixture with a too-short envelope, receives a failed manifest, repairs the envelope, and receives a passing seven-stage manifest in two real evaluations.",
         },
         "packs": pack_results,
         "negative_tests": negatives,

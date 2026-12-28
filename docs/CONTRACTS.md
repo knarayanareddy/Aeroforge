@@ -205,6 +205,7 @@ CAM is implemented in Rust, not as a Python adapter. The engine converts SI to m
 Input plate bounds in mm: `x in [0,L]`, `y in [0,W]`, `z in [0,T]`. For machining, stock top is `Z=0`, stock bottom is `Z=-T`, and the finished plate occupies `Z in [-T,0]`.
 Required outputs: `part.gcode`, `cam-plan.json`, `stock-simulation.json`.
 Required checks: finite coordinates; tool reach/clearance; cutting moves inside stock; no collision with the finished plate except inside the four intended holes; through holes fully cleared; outside stock fully cleared; G-code has start/end markers and matches plan; simulation report says `passed: true` only if all checks pass.
+Required human-review fields in both `cam-plan.json` and `stock-simulation.json`: `review.human_review_required: true`, `review.human_review_status: "pending"`, `review.cut_authorized: false`, and a warning containing `NOT AUTHORIZED TO CUT METAL`. A passing CAM stage means the simulation checks passed; it does **not** authorize cutting metal. Only a qualified human machinist can approve the setup, tooling, feeds, speeds, G-code, and machine post. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
 
 ## Engine gate order
 

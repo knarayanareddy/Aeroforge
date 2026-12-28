@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify the Rust workspace, all adapter test suites, optional generators, and
+# Verify the Rust workspace, all 11 adapter test suites, optional generators, and
 # (unless --quick) the heavy G6 and G7 real gates.
 #
 # Usage:
@@ -84,6 +84,9 @@ ADAPTER_TESTS=(
   "assembly_build:test_adapter.py"
   "assembly_check:test_assembly_check_adapter.py"
   "assembly_integrity:test_assembly_integrity_adapter.py"
+  "assembly_interference:test_assembly_interference_adapter.py"
+  "assembly_kinematics:test_adapter.py"
+  "vehicle_fea:test_adapter.py"
   "assembly_draw:test_adapter.py"
 )
 for entry in "${ADAPTER_TESTS[@]}"; do
@@ -129,7 +132,7 @@ fi
 
 if [ "$QUICK" -eq 1 ]; then
   echo
-  echo "[verify] QUICK VERIFICATION PASSED (Rust, smoke, 8 adapter suites)."
+  echo "[verify] QUICK VERIFICATION PASSED (Rust, smoke, 11 adapter suites)."
   echo "[verify] G6 and G7 were NOT run. This is not a release sign-off."
   exit 0
 fi
@@ -140,7 +143,7 @@ GATE_TIMEOUT="${LOOP_GATE_TIMEOUT:-1200}"
 [ -f "$G6" ] || fail "missing G6 harness: $G6"
 [ -f "$G7" ] || fail "missing G7 harness: $G7 (do not skip heavy gates in full mode)"
 
-step "Gate G6: five-pack assembly gate + negatives + MCP repair loop"
+step "Gate G6: seven-stage pack pipeline (known overlaps must fail closed) + negatives + MCP repair loop"
 echo "timeout: ${GATE_TIMEOUT}s"
 timeout "$GATE_TIMEOUT" "$PYTHON" "$G6"
 
@@ -148,4 +151,4 @@ step "Gate G7: plate qualification from each vehicle pack"
 timeout "$GATE_TIMEOUT" "$PYTHON" "$G7"
 
 echo
-echo "[verify] FULL VERIFICATION PASSED (Rust, smoke, 8 adapter suites, G6, G7)."
+echo "[verify] FULL VERIFICATION PASSED (Rust, smoke, 11 adapter suites, G6, G7)."

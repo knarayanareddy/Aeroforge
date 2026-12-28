@@ -1,7 +1,7 @@
 # Assembly gate results (G6)
 
-Generated: 2026-12-28T11:03:16Z  
-Overall: **PASS** (5/5 packs, 4/4 negatives, MCP loop = passed).
+Generated: 2026-12-28T20:19:42Z  
+Overall: **PASS** (5/5 packs, 5/5 negatives, MCP loop = passed).
 
 ## Commands
 
@@ -11,15 +11,15 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 /tmp/loop-tools/gate0-env/bin/python tests/gates/run_assembly_gates.py --report-only
 ```
 
-## Vehicle packs (real CLI -> independent STEP re-import, integrity, drawing)
+## Vehicle packs (real CLI; all seven stages including interference must pass)
 
-| Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Drawing | STEP MB | Time (s) |
-| --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | ---: | ---: |
-| `bicycle` | pass | 77 / 80 | 1.800 x 0.620 x 1.100 | 15.2 / 20.0 | 0.012% | 0.006% | 0.809, -0.004, 0.504 | 5/72/1 | 1:20, 4 views, 2113 paths | 2.21 | 16.664 |
-| `car` | pass | 240 / 268 | 4.700 x 1.850 x 1.450 | 1702.5 / 2000.0 | 0.001% | 0.001% | 2.006, -0.013, 0.555 | 11/229/1 | 1:25, 4 views, 2106 paths | 4.17 | 16.027 |
-| `truck` | pass | 304 / 437 | 8.500 x 2.500 x 3.400 | 10951.3 / 12000.0 | 0.000% | 0.000% | 3.569, 0.003, 1.227 | 14/290/1 | 1:50, 4 views, 2154 paths | 7.47 | 27.933 |
-| `boeing_757_200` | pass | 184 / 979 | 47.320 x 38.050 x 13.560 | 88640.5 / 115680.0 | 0.000% | 0.000% | 19.540, -0.003, 5.044 | 8/176/1 | 1:250, 3 views, 1325 paths | 19.37 | 55.111 |
-| `airbus_a380_800` | pass | 342 / 2319 | 72.720 x 79.750 x 24.090 | 321021.0 / 575000.0 | 0.000% | 0.000% | 26.354, -0.001, 9.051 | 8/334/1 | 1:500, 3 views, 2210 paths | 52.37 | 104.602 |
+| Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Joints/mobility | Interference pairs / overlap m^3 | Drawing | STEP MB | Time (s) |
+| --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | ---: | ---: |
+| `bicycle` | accepted (all seven stages passed) | 89 / 101 | 1.800 x 0.620 x 1.100 | 14.4 / 20.0 | 0.012% | 0.006% | 0.834, -0.005, 0.503 | 5/84/8 | 9/9 | 0 / 0.000000 | 1:20, 4 views, 2442 paths, checker=pending | 2.43 | 41.948 |
+| `car` | accepted (all seven stages passed) | 295 / 337 | 4.700 x 1.850 x 1.450 | 1628.9 / 2000.0 | 0.001% | 0.001% | 2.015, -0.006, 0.549 | 11/284/5 | 17/17 | 0 / 0.000000 | 1:50, 4 views, 2629 paths, checker=pending | 4.71 | 43.443 |
+| `truck` | accepted (all seven stages passed) | 366 / 533 | 8.500 x 2.500 x 3.400 | 10521.9 / 12000.0 | 0.000% | 0.000% | 3.594, 0.009, 1.212 | 14/352/6 | 17/17 | 0 / 0.000000 | 1:50, 3 views, 1857 paths, checker=pending | 8.35 | 60.35 |
+| `boeing_757_200` | accepted (all seven stages passed) | 253 / 1319 | 47.320 x 38.050 x 13.560 | 90760.1 / 115680.0 | 0.000% | 0.000% | 19.330, -0.003, 4.884 | 8/245/6 | 22/22 | 0 / 0.000000 | 1:500, 3 views, 3144 paths, checker=pending | 23.23 | 154.095 |
+| `airbus_a380_800` | accepted (all seven stages passed) | 433 / 2919 | 72.720 x 79.750 x 24.090 | 348197.3 / 575000.0 | 0.000% | 0.000% | 25.666, -0.001, 8.797 | 8/425/8 | 42/42 | 0 / 0.000000 | 1:1000, 3 views, 5751 paths, checker=pending | 59.84 | 283.28 |
 
 ## Negative tests
 
@@ -29,31 +29,36 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 | `B_missing_subsystem` | pass | exit 1; status None; failed checks None; error invalid_input |
 | `C_duplicate_id` | pass | exit 1; status None; failed checks None; error invalid_input |
 | `D_independent_check_rejects_mismatched_step` | pass | exit None; status None; failed checks ['scale_match', 'solid_count_match', 'volume_match']; error assembly_qa_failed |
+| `E_overlap_fails_closed` | pass | exit 2; status failed; failed checks ['no_interference']; error None |
 
 ## MCP assembly loop
 
 - Result: **pass**
 - Evaluations: 2; manifest statuses: ['failed', 'passed']
-- Rail: too-short car envelope -> failed QA -> repaired envelope -> passed manifest.
+- Fixture: `.runs/gates/g6/fixture_collision_free_car.json` (collision-free car-class fixture).
+- Rail: too-short fixture envelope -> failed QA -> repaired envelope -> passing seven-stage manifest.
 - Error: none
 
 ## Criteria
 
-- **G6.1**: Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI; all four stages pass; the eight required artifacts exist and every hash verifies.
+- **G6.1**: Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate does not claim full pairwise clearance (default interference mode) or human approval.
 - **G6.2**: Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.
-- **G6.3**: A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/draw, and leaves both null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch.
-- **G6.4**: Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact.
-- **G6.5**: assembly_draw emits SVG, PDF, and JSON from real STEP hidden-line TOP/SIDE/FRONT views; drawing schema, title block, BOM summary, extents, instance/subsystem totals, NOT FOR MANUFACTURE warning, and file sizes pass; manifest drawing agrees with the artifact.
-- **G6.6**: A real MCP client sends a too-short car, receives a failed manifest, repairs the envelope, and receives a passing four-stage manifest in two real evaluations.
+- **G6.3**: A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/interference/kinematics/vehicle_fea/draw and leaves their records null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch; a deliberately overlapping bicycle variant fails closed at assembly_interference with positive pairs and overlap volume, and the manifest is failed with an interference violation.
+- **G6.4**: Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact. Spec hierarchy depth is at least three.
+- **G6.5**: assembly_draw emits SVG, PDF, and JSON from real STEP hidden-line TOP/SIDE/FRONT views; drawing schema, title block, BOM summary, extents, instance/subsystem totals, three reference-only overall dimensions matching step extents, reference-only GD&T, deterministic reference tolerance stack-up, checker approval PENDING, NOT FOR MANUFACTURE warning, and file sizes pass; manifest drawing agrees with the artifact.
+- **G6.6**: assembly_kinematics passes topology and ROM checks for all explicit joints and matches independently computed instance count, joint counts, mobility, and hierarchy depth.
+- **G6.7**: vehicle_fea passes model_valid, solved_all_cases, reaction_balance, finite_results, and stress_screen; summary masses agree with BOM within 0.5%; manifest metrics match worst load-case safety factor and maximum displacement. This is coarse frame screening, not certification FEA.
+- **G6.8**: A real MCP client sends the collision-free fixture with a too-short envelope, receives a failed manifest, repairs the envelope, and receives a passing seven-stage manifest in two real evaluations.
 
 ## Limits and honest notes
 
 - The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.
-- assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views; they have no dimensions, GD&T, sections, tolerance stack-up, or human checker approval.
-- assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; it does not check part-to-part interference, clearance, or contacts, and concept packs can contain overlapping solids.
-- No full-vehicle FEA or full-vehicle CAM planning is part of Gate G6. G7 qualifies one plate bracket per pack under the generic plate load case only.
-- Fasteners, wiring, hydraulic routing, brackets, and other small hardware are represented coarsely or not individually modelled.
+- All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and was run on the bicycle pack only, not on the large packs.
+- assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; assembly_interference separately reports exact-common-volume overlaps for flagged pairs and touching contacts, while default fast mode does not compute full pairwise clearance or prove every shallow unflagged overlap.
+- assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views. It adds reference-only overall dimensions, reference-only datum/GD&T-style callouts, and a deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); these are not ASME/ISO-compliant manufacturing annotations. Checker approval is always PENDING and no human checker reviewed the sheets.
+- assembly_kinematics is topology and single-joint range-of-motion screening only (fixed, revolute, prismatic, spherical, cylindrical); no dynamics, contact, swept-volume, or occupant clearance proof is claimed. Hierarchy depth is multi-level in the packs.
+- vehicle_fea is a coarse reduced-order 3-D Euler-Bernoulli frame screening model built from the pack spec, not detailed shell/solid FEA, not a certification model, and not a design-allowable analysis. No full-vehicle CAM planning is part of Gate G6; G7 qualifies one plate bracket per pack under the generic plate load case only.
+- Fastener families, wiring, hydraulic routing, brackets, and other small hardware are representative or coarse; fasteners are not a complete OEM fastener schedule.
 - Mass from STEP is measured solid volume x mapped nominal material density; the analytic BOM mass is the screening roll-up. STEP carries geometry, not material assignments.
-- Hierarchy is one optional parent link per component, one level deep in the benchmark packs; there are no assembly mates, joints, or kinematic constraints.
 - Airliner geometry and masses have no airworthiness, certification, or OEM-data value; car and truck packs are not road-legal designs.
 - A wheel needs at least three spokes to make one connected solid; the schema enforces spoke_count in [3, 60].

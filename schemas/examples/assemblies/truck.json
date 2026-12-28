@@ -19,6 +19,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
+      "parent": "wheels.front_axle",
       "part_number": "TRUCK-0001",
       "pattern": {
         "count": 1,
@@ -49,12 +50,12 @@
         "diameter_m": 0.34,
         "end_m": [
           1.35,
-          -0.9400000000000001,
+          -0.9200000000000002,
           0.475
         ],
         "start_m": [
           1.35,
-          -0.9700000000000001,
+          -0.9500000000000001,
           0.475
         ]
       },
@@ -103,7 +104,7 @@
       },
       "position_m": [
         1.4900000000000002,
-        -1.01,
+        -0.8750000000000001,
         0.595
       ],
       "rotation_deg": [
@@ -122,16 +123,16 @@
         "diameter_m": 0.1,
         "end_m": [
           1.21,
-          -0.52,
+          -0.5315,
           0.7
         ],
         "start_m": [
           1.07,
-          -0.52,
+          -0.5315,
           0.7
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_left_caliper",
       "part_number": "TRUCK-0004",
       "pattern": {
         "count": 1,
@@ -171,7 +172,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.front_axle",
       "part_number": "TRUCK-0005",
       "pattern": {
         "count": 1,
@@ -202,12 +203,12 @@
         "diameter_m": 0.34,
         "end_m": [
           1.35,
-          0.9400000000000001,
+          0.9200000000000002,
           0.475
         ],
         "start_m": [
           1.35,
-          0.9700000000000001,
+          0.9500000000000001,
           0.475
         ]
       },
@@ -245,7 +246,7 @@
           0.16
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_rotor",
       "part_number": "TRUCK-0007",
       "pattern": {
         "count": 1,
@@ -257,7 +258,7 @@
       },
       "position_m": [
         1.4900000000000002,
-        1.01,
+        0.8750000000000001,
         0.595
       ],
       "rotation_deg": [
@@ -276,16 +277,16 @@
         "diameter_m": 0.1,
         "end_m": [
           1.21,
-          0.52,
+          0.5315,
           0.7
         ],
         "start_m": [
           1.07,
-          0.52,
+          0.5315,
           0.7
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_caliper",
       "part_number": "TRUCK-0008",
       "pattern": {
         "count": 1,
@@ -325,7 +326,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "TRUCK-0009",
       "pattern": {
         "count": 1,
@@ -356,12 +357,12 @@
         "diameter_m": 0.34,
         "end_m": [
           6.3,
-          -0.64,
+          -0.6200000000000001,
           0.475
         ],
         "start_m": [
           6.3,
-          -0.67,
+          -0.65,
           0.475
         ]
       },
@@ -399,7 +400,7 @@
           0.16
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_left_rotor",
       "part_number": "TRUCK-0011",
       "pattern": {
         "count": 1,
@@ -410,8 +411,8 @@
         ]
       },
       "position_m": [
-        6.4399999999999995,
-        -0.7100000000000001,
+        6.451499999999999,
+        -0.49350000000000005,
         0.595
       ],
       "rotation_deg": [
@@ -430,16 +431,16 @@
         "diameter_m": 0.1,
         "end_m": [
           6.16,
-          -0.52,
+          -0.36850000000000005,
           0.7
         ],
         "start_m": [
           6.02,
-          -0.52,
+          -0.36850000000000005,
           0.7
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_left_caliper",
       "part_number": "TRUCK-0012",
       "pattern": {
         "count": 1,
@@ -479,7 +480,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "TRUCK-0013",
       "pattern": {
         "count": 1,
@@ -510,12 +511,12 @@
         "diameter_m": 0.34,
         "end_m": [
           6.3,
-          0.64,
+          0.6200000000000001,
           0.475
         ],
         "start_m": [
           6.3,
-          0.67,
+          0.65,
           0.475
         ]
       },
@@ -553,7 +554,7 @@
           0.16
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_right_rotor",
       "part_number": "TRUCK-0015",
       "pattern": {
         "count": 1,
@@ -564,8 +565,8 @@
         ]
       },
       "position_m": [
-        6.4399999999999995,
-        0.7100000000000001,
+        6.451499999999999,
+        0.49350000000000005,
         0.595
       ],
       "rotation_deg": [
@@ -584,16 +585,16 @@
         "diameter_m": 0.1,
         "end_m": [
           6.16,
-          0.52,
+          0.36850000000000005,
           0.7
         ],
         "start_m": [
           6.02,
-          0.52,
+          0.36850000000000005,
           0.7
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_right_caliper",
       "part_number": "TRUCK-0016",
       "pattern": {
         "count": 1,
@@ -633,7 +634,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "TRUCK-0017",
       "pattern": {
         "count": 1,
@@ -664,12 +665,12 @@
         "diameter_m": 0.34,
         "end_m": [
           6.3,
-          -0.9400000000000001,
+          -0.9200000000000002,
           0.475
         ],
         "start_m": [
           6.3,
-          -0.9700000000000001,
+          -0.9500000000000001,
           0.475
         ]
       },
@@ -707,7 +708,7 @@
           0.16
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_left_rotor",
       "part_number": "TRUCK-0019",
       "pattern": {
         "count": 1,
@@ -719,8 +720,8 @@
       },
       "position_m": [
         6.4399999999999995,
-        -1.01,
-        0.595
+        -0.6285000000000001,
+        0.7765
       ],
       "rotation_deg": [
         0.0,
@@ -738,16 +739,16 @@
         "diameter_m": 0.1,
         "end_m": [
           6.16,
-          -0.52,
-          0.7
+          -0.5315,
+          0.7464999999999999
         ],
         "start_m": [
           6.02,
-          -0.52,
-          0.7
+          -0.5315,
+          0.7464999999999999
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_left_caliper",
       "part_number": "TRUCK-0020",
       "pattern": {
         "count": 1,
@@ -787,7 +788,7 @@
         "tire_thickness_m": 0.025,
         "width_m": 0.28
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.rear_axle",
       "part_number": "TRUCK-0021",
       "pattern": {
         "count": 1,
@@ -818,12 +819,12 @@
         "diameter_m": 0.34,
         "end_m": [
           6.3,
-          0.9400000000000001,
+          0.9200000000000002,
           0.475
         ],
         "start_m": [
           6.3,
-          0.9700000000000001,
+          0.9500000000000001,
           0.475
         ]
       },
@@ -861,7 +862,7 @@
           0.16
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_right_rotor",
       "part_number": "TRUCK-0023",
       "pattern": {
         "count": 1,
@@ -873,8 +874,8 @@
       },
       "position_m": [
         6.4399999999999995,
-        1.01,
-        0.595
+        0.6285000000000001,
+        0.7765
       ],
       "rotation_deg": [
         0.0,
@@ -892,16 +893,16 @@
         "diameter_m": 0.1,
         "end_m": [
           6.16,
-          0.52,
-          0.7
+          0.5315,
+          0.7464999999999999
         ],
         "start_m": [
           6.02,
-          0.52,
-          0.7
+          0.5315,
+          0.7464999999999999
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_right_caliper",
       "part_number": "TRUCK-0024",
       "pattern": {
         "count": 1,
@@ -931,18 +932,17 @@
       "parameters": {
         "end_m": [
           1.35,
-          1.04,
+          0.9,
           0.475
         ],
         "outer_diameter_m": 0.12,
         "start_m": [
           1.35,
-          -1.04,
+          -0.9,
           0.475
         ],
         "wall_thickness_m": 0.02
       },
-      "parent": "wheels.front_left_wheel",
       "part_number": "TRUCK-0025",
       "pattern": {
         "count": 1,
@@ -972,24 +972,24 @@
       "parameters": {
         "end_m": [
           6.3,
-          1.06,
+          0.61,
           0.475
         ],
         "outer_diameter_m": 0.16,
         "start_m": [
           6.3,
-          -1.06,
+          0.17,
           0.475
         ],
         "wall_thickness_m": 0.02
       },
-      "parent": "wheels.front_left_wheel",
+      "parent": "wheels.front_axle",
       "part_number": "TRUCK-0026",
       "pattern": {
-        "count": 1,
+        "count": 2,
         "offset_m": [
           0.0,
-          0.0,
+          -0.78,
           0.0
         ]
       },
@@ -1080,7 +1080,7 @@
       "parameters": {
         "size_m": [
           0.08,
-          0.98,
+          0.8,
           0.14
         ]
       },
@@ -1097,7 +1097,7 @@
       "position_m": [
         1.0,
         0.0,
-        0.78
+        0.27
       ],
       "rotation_deg": [
         0.0,
@@ -1115,10 +1115,10 @@
         "size_m": [
           0.14,
           0.06,
-          0.16
+          0.08
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.crossmember",
       "part_number": "TRUCK-0030",
       "pattern": {
         "count": 4,
@@ -1131,7 +1131,7 @@
       "position_m": [
         1.0,
         -0.45,
-        0.94
+        0.93
       ],
       "rotation_deg": [
         0.0,
@@ -1149,10 +1149,10 @@
         "size_m": [
           0.14,
           0.06,
-          0.16
+          0.08
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.crossmember",
       "part_number": "TRUCK-0031",
       "pattern": {
         "count": 4,
@@ -1165,7 +1165,7 @@
       "position_m": [
         1.0,
         0.45,
-        0.94
+        0.93
       ],
       "rotation_deg": [
         0.0,
@@ -1220,7 +1220,7 @@
           0.45
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rear_underride_bar",
       "part_number": "TRUCK-0033",
       "pattern": {
         "count": 1,
@@ -1233,7 +1233,7 @@
       "position_m": [
         8.4,
         -0.55,
-        0.65
+        0.71
       ],
       "rotation_deg": [
         0.0,
@@ -1254,7 +1254,7 @@
           0.45
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rear_underride_bar",
       "part_number": "TRUCK-0034",
       "pattern": {
         "count": 1,
@@ -1267,7 +1267,7 @@
       "position_m": [
         8.4,
         0.55,
-        0.65
+        0.71
       ],
       "rotation_deg": [
         0.0,
@@ -1300,7 +1300,7 @@
       },
       "position_m": [
         0.95,
-        -0.45,
+        -0.35850000000000004,
         0.94
       ],
       "rotation_deg": [
@@ -1322,7 +1322,7 @@
           0.08
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rail_right",
       "part_number": "TRUCK-0036",
       "pattern": {
         "count": 1,
@@ -1334,7 +1334,7 @@
       },
       "position_m": [
         0.95,
-        0.45,
+        0.5415,
         0.94
       ],
       "rotation_deg": [
@@ -1390,7 +1390,7 @@
           0.42
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rail_right",
       "part_number": "TRUCK-0038",
       "pattern": {
         "count": 1,
@@ -1437,7 +1437,7 @@
       "position_m": [
         6.93,
         -0.58,
-        0.42
+        0.3545
       ],
       "rotation_deg": [
         0.0,
@@ -1458,7 +1458,7 @@
           0.42
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rail_right",
       "part_number": "TRUCK-0040",
       "pattern": {
         "count": 1,
@@ -1471,7 +1471,7 @@
       "position_m": [
         6.93,
         0.58,
-        0.42
+        0.3545
       ],
       "rotation_deg": [
         0.0,
@@ -1488,7 +1488,7 @@
       "parameters": {
         "size_m": [
           2.4,
-          0.025,
+          0.012,
           0.12
         ]
       },
@@ -1504,7 +1504,7 @@
       },
       "position_m": [
         4.0,
-        -1.195,
+        -1.241,
         0.55
       ],
       "rotation_deg": [
@@ -1526,7 +1526,7 @@
           0.12
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rail_right",
       "part_number": "TRUCK-0042",
       "pattern": {
         "count": 1,
@@ -1560,7 +1560,7 @@
           0.16
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.side_guard_left",
       "part_number": "TRUCK-0043",
       "pattern": {
         "count": 2,
@@ -1571,7 +1571,7 @@
         ]
       },
       "position_m": [
-        3.0,
+        2.9085,
         -1.16,
         0.65
       ],
@@ -1594,7 +1594,7 @@
           0.16
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.side_guard_right",
       "part_number": "TRUCK-0044",
       "pattern": {
         "count": 2,
@@ -1606,7 +1606,7 @@
       },
       "position_m": [
         3.0,
-        1.16,
+        1.151,
         0.65
       ],
       "rotation_deg": [
@@ -1626,15 +1626,15 @@
         "end_m": [
           1.0,
           -0.5,
-          0.78
+          0.8065
         ],
         "start_m": [
           1.0,
           -0.56,
-          0.78
+          0.8065
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.crossmember",
       "part_number": "TRUCK-0045",
       "pattern": {
         "count": 7,
@@ -1666,15 +1666,15 @@
         "end_m": [
           1.0,
           0.56,
-          0.78
+          0.8065
         ],
         "start_m": [
           1.0,
           0.5,
-          0.78
+          0.8065
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.crossmember",
       "part_number": "TRUCK-0046",
       "pattern": {
         "count": 7,
@@ -1744,17 +1744,17 @@
       "parameters": {
         "diameter_m": 0.022,
         "end_m": [
-          3.05,
+          3.075885944,
           0.65,
           1.0
         ],
         "start_m": [
-          3.05,
+          3.075885944,
           0.65,
           0.9
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.rail_right",
       "part_number": "TRUCK-0048",
       "pattern": {
         "count": 8,
@@ -1784,17 +1784,17 @@
       "parameters": {
         "diameter_m": 0.022,
         "end_m": [
-          0.95,
+          0.9175,
           -0.45,
-          0.96
+          0.9614999999999999
         ],
         "start_m": [
-          0.95,
+          0.9175,
           -0.45,
-          0.88
+          0.8815
         ]
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.cab_mount_left",
       "part_number": "TRUCK-0049",
       "pattern": {
         "count": 2,
@@ -1929,7 +1929,7 @@
           0.012
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_left",
       "part_number": "TRUCK-0053",
       "pattern": {
         "count": 1,
@@ -2072,7 +2072,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_left",
       "part_number": "TRUCK-0057",
       "pattern": {
         "count": 1,
@@ -2113,7 +2113,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_right",
       "part_number": "TRUCK-0058",
       "pattern": {
         "count": 1,
@@ -2147,7 +2147,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_left",
       "part_number": "TRUCK-0059",
       "pattern": {
         "count": 1,
@@ -2158,7 +2158,7 @@
         ]
       },
       "position_m": [
-        8.463,
+        8.436,
         -0.3,
         1.9
       ],
@@ -2181,7 +2181,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_right",
       "part_number": "TRUCK-0060",
       "pattern": {
         "count": 1,
@@ -2192,7 +2192,7 @@
         ]
       },
       "position_m": [
-        8.463,
+        8.436,
         0.3,
         1.9
       ],
@@ -2317,7 +2317,7 @@
           0.08
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_left",
       "part_number": "TRUCK-0064",
       "pattern": {
         "count": 3,
@@ -2328,8 +2328,8 @@
         ]
       },
       "position_m": [
-        8.475,
-        -1.13,
+        8.458499999999999,
+        -1.1084999999999998,
         1.3
       ],
       "rotation_deg": [
@@ -2385,7 +2385,7 @@
           0.08
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_right",
       "part_number": "TRUCK-0066",
       "pattern": {
         "count": 3,
@@ -2396,8 +2396,8 @@
         ]
       },
       "position_m": [
-        8.475,
-        1.13,
+        8.458499999999999,
+        1.1084999999999998,
         1.3
       ],
       "rotation_deg": [
@@ -2419,7 +2419,7 @@
           0.06
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.roof",
       "part_number": "TRUCK-0067",
       "pattern": {
         "count": 5,
@@ -2453,7 +2453,7 @@
           2.2
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_left",
       "part_number": "TRUCK-0068",
       "pattern": {
         "count": 6,
@@ -2465,7 +2465,7 @@
       },
       "position_m": [
         3.25,
-        -1.238,
+        -1.224,
         2.22
       ],
       "rotation_deg": [
@@ -2487,7 +2487,7 @@
           2.2
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_right",
       "part_number": "TRUCK-0069",
       "pattern": {
         "count": 6,
@@ -2499,7 +2499,7 @@
       },
       "position_m": [
         3.25,
-        1.238,
+        1.224,
         2.22
       ],
       "rotation_deg": [
@@ -2521,7 +2521,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_left",
       "part_number": "TRUCK-0070",
       "pattern": {
         "count": 1,
@@ -2533,7 +2533,7 @@
       },
       "position_m": [
         5.675,
-        -1.225,
+        -1.2,
         1.75
       ],
       "rotation_deg": [
@@ -2555,7 +2555,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_left",
       "part_number": "TRUCK-0071",
       "pattern": {
         "count": 1,
@@ -2567,7 +2567,7 @@
       },
       "position_m": [
         5.675,
-        -1.225,
+        -1.2,
         2.55
       ],
       "rotation_deg": [
@@ -2589,7 +2589,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_right",
       "part_number": "TRUCK-0072",
       "pattern": {
         "count": 1,
@@ -2601,7 +2601,7 @@
       },
       "position_m": [
         5.675,
-        1.225,
+        1.2,
         1.75
       ],
       "rotation_deg": [
@@ -2623,7 +2623,7 @@
           0.04
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_right",
       "part_number": "TRUCK-0073",
       "pattern": {
         "count": 1,
@@ -2635,7 +2635,7 @@
       },
       "position_m": [
         5.675,
-        1.225,
+        1.2,
         2.55
       ],
       "rotation_deg": [
@@ -2653,17 +2653,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          3.3,
+          3.3325,
           -1.12,
           3.34
         ],
         "start_m": [
-          3.3,
+          3.3325,
           -1.17,
           3.34
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.roof_bow",
       "part_number": "TRUCK-0074",
       "pattern": {
         "count": 5,
@@ -2693,17 +2693,17 @@
       "parameters": {
         "diameter_m": 0.012,
         "end_m": [
-          3.3,
+          3.3325,
           1.17,
           3.34
         ],
         "start_m": [
-          3.3,
+          3.3325,
           1.12,
           3.34
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.roof_bow",
       "part_number": "TRUCK-0075",
       "pattern": {
         "count": 5,
@@ -2737,7 +2737,7 @@
           0.06
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_left",
       "part_number": "TRUCK-0076",
       "pattern": {
         "count": 6,
@@ -2771,7 +2771,7 @@
           0.06
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.side_right",
       "part_number": "TRUCK-0077",
       "pattern": {
         "count": 6,
@@ -2805,7 +2805,7 @@
           0.03
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.roof",
       "part_number": "TRUCK-0078",
       "pattern": {
         "count": 1,
@@ -2839,7 +2839,7 @@
           0.03
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.roof",
       "part_number": "TRUCK-0079",
       "pattern": {
         "count": 1,
@@ -2850,7 +2850,7 @@
         ]
       },
       "position_m": [
-        6.4,
+        6.3935,
         0.0,
         3.36
       ],
@@ -2873,7 +2873,7 @@
           0.08
         ]
       },
-      "parent": "cargo.floor",
+      "parent": "cargo.rear_door_left",
       "part_number": "TRUCK-0080",
       "pattern": {
         "count": 1,
@@ -2884,7 +2884,7 @@
         ]
       },
       "position_m": [
-        8.445,
+        8.4185,
         0.9,
         2.95
       ],
@@ -3008,7 +3008,7 @@
           0.14
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0084",
       "pattern": {
         "count": 1,
@@ -3019,9 +3019,9 @@
         ]
       },
       "position_m": [
-        0.8,
+        0.675,
         0.0,
-        2.66
+        2.645
       ],
       "rotation_deg": [
         0.0,
@@ -3073,7 +3073,7 @@
         "size_m": [
           0.04,
           2.15,
-          0.84
+          0.82
         ]
       },
       "parent": "cab.floor",
@@ -3087,9 +3087,9 @@
         ]
       },
       "position_m": [
-        0.32,
+        0.33,
         0.0,
-        1.42
+        1.41
       ],
       "rotation_deg": [
         0.0,
@@ -3110,7 +3110,7 @@
           0.68
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.front_lower_panel",
       "part_number": "TRUCK-0087",
       "pattern": {
         "count": 1,
@@ -3121,7 +3121,7 @@
         ]
       },
       "position_m": [
-        0.3,
+        0.28,
         0.0,
         1.22
       ],
@@ -3144,7 +3144,7 @@
           0.904
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0088",
       "pattern": {
         "count": 1,
@@ -3173,15 +3173,15 @@
       "name": "Cab A pillar, left",
       "parameters": {
         "end_m": [
-          0.8,
-          -1.03,
-          2.64
+          0.539941488,
+          -1.084,
+          2.647013266
         ],
         "outer_diameter_m": 0.065,
         "start_m": [
-          0.36,
-          -1.03,
-          1.83
+          0.09994148799999997,
+          -1.084,
+          1.837013266
         ],
         "wall_thickness_m": 0.006
       },
@@ -3253,7 +3253,7 @@
           0.74
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0091",
       "pattern": {
         "count": 1,
@@ -3284,10 +3284,10 @@
         "size_m": [
           1.4,
           0.03,
-          0.06
+          0.04
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.side_window_left",
       "part_number": "TRUCK-0092",
       "pattern": {
         "count": 1,
@@ -3300,7 +3300,7 @@
       "position_m": [
         1.32,
         -1.135,
-        2.59
+        2.61
       ],
       "rotation_deg": [
         0.0,
@@ -3321,7 +3321,7 @@
           0.8
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.side_window_left",
       "part_number": "TRUCK-0093",
       "pattern": {
         "count": 1,
@@ -3355,7 +3355,7 @@
           0.05
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0094",
       "pattern": {
         "count": 1,
@@ -3367,7 +3367,7 @@
       },
       "position_m": [
         1.85,
-        -1.148,
+        -1.1615,
         1.68
       ],
       "rotation_deg": [
@@ -3389,7 +3389,7 @@
           0.05
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0095",
       "pattern": {
         "count": 1,
@@ -3402,7 +3402,7 @@
       "position_m": [
         1.74,
         -1.075,
-        2.71
+        2.68
       ],
       "rotation_deg": [
         0.0,
@@ -3423,7 +3423,7 @@
           0.34
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.mirror_arm_left",
       "part_number": "TRUCK-0096",
       "pattern": {
         "count": 1,
@@ -3452,19 +3452,19 @@
       "name": "Cab mirror arm, left",
       "parameters": {
         "end_m": [
-          0.63,
+          0.618149958,
           -1.22,
-          2.0
+          2.183654056
         ],
         "outer_diameter_m": 0.025,
         "start_m": [
-          0.75,
+          0.738149958,
           -1.05,
-          2.05
+          2.2336540559999998
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0097",
       "pattern": {
         "count": 1,
@@ -3494,7 +3494,7 @@
       "parameters": {
         "size_m": [
           0.5,
-          0.14,
+          0.12,
           0.04
         ]
       },
@@ -3510,7 +3510,7 @@
       },
       "position_m": [
         1.15,
-        -1.18,
+        -0.85,
         0.62
       ],
       "rotation_deg": [
@@ -3532,7 +3532,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.step_left",
       "part_number": "TRUCK-0099",
       "pattern": {
         "count": 1,
@@ -3543,7 +3543,7 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.8434999999999999,
         -1.09,
         0.68
       ],
@@ -3566,7 +3566,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.step_left",
       "part_number": "TRUCK-0100",
       "pattern": {
         "count": 1,
@@ -3578,8 +3578,8 @@
       },
       "position_m": [
         1.35,
-        -1.09,
-        0.68
+        -0.9385000000000001,
+        0.6965
       ],
       "rotation_deg": [
         0.0,
@@ -3607,7 +3607,7 @@
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "cab.floor",
+      "parent": "cab.b_pillar_left",
       "part_number": "TRUCK-0101",
       "pattern": {
         "count": 1,
@@ -3641,7 +3641,7 @@
           0.015
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.windshield",
       "part_number": "TRUCK-0102",
       "pattern": {
         "count": 1,
@@ -3652,7 +3652,7 @@
         ]
       },
       "position_m": [
-        0.42,
+        0.307304839,
         -0.35,
         1.98
       ],
@@ -3675,7 +3675,7 @@
           0.2
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.windshield",
       "part_number": "TRUCK-0103",
       "pattern": {
         "count": 1,
@@ -3686,7 +3686,7 @@
         ]
       },
       "position_m": [
-        0.7,
+        0.801566695,
         -0.4,
         2.46
       ],
@@ -3709,7 +3709,7 @@
           0.12
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0104",
       "pattern": {
         "count": 1,
@@ -3721,7 +3721,7 @@
       },
       "position_m": [
         0.72,
-        -1.14,
+        -1.1664999999999999,
         1.7
       ],
       "rotation_deg": [
@@ -3743,7 +3743,7 @@
           0.12
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0105",
       "pattern": {
         "count": 1,
@@ -3755,7 +3755,7 @@
       },
       "position_m": [
         0.72,
-        -1.14,
+        -1.1664999999999999,
         1.25
       ],
       "rotation_deg": [
@@ -3777,7 +3777,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0106",
       "pattern": {
         "count": 1,
@@ -3789,7 +3789,7 @@
       },
       "position_m": [
         2.02,
-        -1.11,
+        -1.0985,
         1.45
       ],
       "rotation_deg": [
@@ -3818,7 +3818,7 @@
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_left",
       "part_number": "TRUCK-0107",
       "pattern": {
         "count": 1,
@@ -3859,7 +3859,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0108",
       "pattern": {
         "count": 1,
@@ -3888,15 +3888,15 @@
       "name": "Cab A pillar, right",
       "parameters": {
         "end_m": [
-          0.8,
-          1.03,
-          2.64
+          0.539941488,
+          1.084,
+          2.647013266
         ],
         "outer_diameter_m": 0.065,
         "start_m": [
-          0.36,
-          1.03,
-          1.83
+          0.09994148799999997,
+          1.084,
+          1.837013266
         ],
         "wall_thickness_m": 0.006
       },
@@ -3968,7 +3968,7 @@
           0.74
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0111",
       "pattern": {
         "count": 1,
@@ -3999,10 +3999,10 @@
         "size_m": [
           1.4,
           0.03,
-          0.06
+          0.04
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.side_window_right",
       "part_number": "TRUCK-0112",
       "pattern": {
         "count": 1,
@@ -4015,7 +4015,7 @@
       "position_m": [
         1.32,
         1.135,
-        2.59
+        2.61
       ],
       "rotation_deg": [
         0.0,
@@ -4036,7 +4036,7 @@
           0.8
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.side_window_right",
       "part_number": "TRUCK-0113",
       "pattern": {
         "count": 1,
@@ -4070,7 +4070,7 @@
           0.05
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0114",
       "pattern": {
         "count": 1,
@@ -4082,7 +4082,7 @@
       },
       "position_m": [
         1.85,
-        1.148,
+        1.1615,
         1.68
       ],
       "rotation_deg": [
@@ -4104,7 +4104,7 @@
           0.05
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0115",
       "pattern": {
         "count": 1,
@@ -4117,7 +4117,7 @@
       "position_m": [
         1.74,
         1.075,
-        2.71
+        2.68
       ],
       "rotation_deg": [
         0.0,
@@ -4138,7 +4138,7 @@
           0.34
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.mirror_arm_right",
       "part_number": "TRUCK-0116",
       "pattern": {
         "count": 1,
@@ -4167,19 +4167,19 @@
       "name": "Cab mirror arm, right",
       "parameters": {
         "end_m": [
-          0.63,
+          0.618149958,
           1.22,
-          2.0
+          2.183654056
         ],
         "outer_diameter_m": 0.025,
         "start_m": [
-          0.75,
+          0.738149958,
           1.05,
-          2.05
+          2.2336540559999998
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0117",
       "pattern": {
         "count": 1,
@@ -4209,7 +4209,7 @@
       "parameters": {
         "size_m": [
           0.5,
-          0.14,
+          0.12,
           0.04
         ]
       },
@@ -4225,7 +4225,7 @@
       },
       "position_m": [
         1.15,
-        1.18,
+        0.85,
         0.62
       ],
       "rotation_deg": [
@@ -4247,7 +4247,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.step_right",
       "part_number": "TRUCK-0119",
       "pattern": {
         "count": 1,
@@ -4258,7 +4258,7 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.8434999999999999,
         1.09,
         0.68
       ],
@@ -4281,7 +4281,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.step_right",
       "part_number": "TRUCK-0120",
       "pattern": {
         "count": 1,
@@ -4293,8 +4293,8 @@
       },
       "position_m": [
         1.35,
-        1.09,
-        0.68
+        0.9385000000000001,
+        0.6965
       ],
       "rotation_deg": [
         0.0,
@@ -4322,7 +4322,7 @@
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "cab.floor",
+      "parent": "cab.b_pillar_right",
       "part_number": "TRUCK-0121",
       "pattern": {
         "count": 1,
@@ -4356,7 +4356,7 @@
           0.015
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.windshield",
       "part_number": "TRUCK-0122",
       "pattern": {
         "count": 1,
@@ -4367,7 +4367,7 @@
         ]
       },
       "position_m": [
-        0.42,
+        0.307304839,
         0.35,
         1.98
       ],
@@ -4390,7 +4390,7 @@
           0.2
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.windshield",
       "part_number": "TRUCK-0123",
       "pattern": {
         "count": 1,
@@ -4401,7 +4401,7 @@
         ]
       },
       "position_m": [
-        0.7,
+        0.801566695,
         0.4,
         2.46
       ],
@@ -4424,7 +4424,7 @@
           0.12
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0124",
       "pattern": {
         "count": 1,
@@ -4436,7 +4436,7 @@
       },
       "position_m": [
         0.72,
-        1.14,
+        1.1664999999999999,
         1.7
       ],
       "rotation_deg": [
@@ -4458,7 +4458,7 @@
           0.12
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0125",
       "pattern": {
         "count": 1,
@@ -4470,7 +4470,7 @@
       },
       "position_m": [
         0.72,
-        1.14,
+        1.1664999999999999,
         1.25
       ],
       "rotation_deg": [
@@ -4492,7 +4492,7 @@
           0.1
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0126",
       "pattern": {
         "count": 1,
@@ -4504,7 +4504,7 @@
       },
       "position_m": [
         2.02,
-        1.11,
+        1.0985,
         1.45
       ],
       "rotation_deg": [
@@ -4533,7 +4533,7 @@
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_lower_right",
       "part_number": "TRUCK-0127",
       "pattern": {
         "count": 1,
@@ -4574,7 +4574,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "cab.floor",
+      "parent": "cab.roof",
       "part_number": "TRUCK-0128",
       "pattern": {
         "count": 1,
@@ -4608,7 +4608,7 @@
           0.22
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.front_lower_panel",
       "part_number": "TRUCK-0129",
       "pattern": {
         "count": 1,
@@ -4642,7 +4642,7 @@
           0.34
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.front_apron",
       "part_number": "TRUCK-0130",
       "pattern": {
         "count": 1,
@@ -4653,7 +4653,7 @@
         ]
       },
       "position_m": [
-        0.285,
+        0.245,
         0.0,
         1.28
       ],
@@ -4682,13 +4682,13 @@
         "offset_m": [
           0.0,
           0.0,
-          -0.022
+          -0.028
         ]
       },
       "position_m": [
         1.35,
         -0.62,
-        0.62
+        0.66
       ],
       "rotation_deg": [
         0.0,
@@ -4716,13 +4716,13 @@
         "offset_m": [
           0.0,
           0.0,
-          -0.025
+          -0.033
         ]
       },
       "position_m": [
         6.3,
-        -0.62,
-        0.62
+        -0.575,
+        0.68
       ],
       "rotation_deg": [
         0.0,
@@ -4754,8 +4754,8 @@
         ]
       },
       "position_m": [
-        0.72,
-        -0.62,
+        0.6985,
+        -0.643,
         0.7
       ],
       "rotation_deg": [
@@ -4790,7 +4790,7 @@
       "position_m": [
         1.98,
         -0.62,
-        0.7
+        0.764
       ],
       "rotation_deg": [
         0.0,
@@ -4811,7 +4811,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0135",
       "pattern": {
         "count": 1,
@@ -4822,7 +4822,7 @@
         ]
       },
       "position_m": [
-        5.52,
+        5.4985,
         -0.62,
         0.7
       ],
@@ -4845,7 +4845,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0136",
       "pattern": {
         "count": 1,
@@ -4856,7 +4856,7 @@
         ]
       },
       "position_m": [
-        7.08,
+        7.1015,
         -0.62,
         0.7
       ],
@@ -4916,16 +4916,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.1,
-          -0.72,
+          -0.6485,
           0.95
         ],
         "start_m": [
           6.1,
-          -0.72,
+          -0.6485,
           0.56
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0138",
       "pattern": {
         "count": 1,
@@ -4956,12 +4956,12 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2,
-          -0.62,
+          -0.6655,
           0.66
         ],
         "start_m": [
           1.2,
-          -0.62,
+          -0.6655,
           0.5
         ]
       },
@@ -4995,17 +4995,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.1,
-          -0.62,
-          0.66
+          6.1305,
+          -0.6605,
+          0.5975
         ],
         "start_m": [
-          6.1,
-          -0.62,
-          0.5
+          6.1305,
+          -0.6605,
+          0.4375
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0140",
       "pattern": {
         "count": 2,
@@ -5073,7 +5073,7 @@
           0.1
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0142",
       "pattern": {
         "count": 1,
@@ -5103,17 +5103,17 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          5.3,
+          5.216758684999999,
           -0.48,
           0.6
         ],
         "start_m": [
-          6.3,
+          6.216758684999999,
           -0.48,
           0.5
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_left",
       "part_number": "TRUCK-0143",
       "pattern": {
         "count": 1,
@@ -5144,16 +5144,16 @@
         "diameter_m": 0.022,
         "end_m": [
           1.35,
-          -0.7,
+          -0.6875,
           0.56
         ],
         "start_m": [
           0.98,
-          -0.7,
+          -0.6875,
           0.58
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_sway_bar",
       "part_number": "TRUCK-0144",
       "pattern": {
         "count": 1,
@@ -5194,13 +5194,13 @@
         "offset_m": [
           0.0,
           0.0,
-          -0.022
+          -0.028
         ]
       },
       "position_m": [
         1.35,
         0.62,
-        0.62
+        0.66
       ],
       "rotation_deg": [
         0.0,
@@ -5228,13 +5228,13 @@
         "offset_m": [
           0.0,
           0.0,
-          -0.025
+          -0.033
         ]
       },
       "position_m": [
         6.3,
-        0.62,
-        0.62
+        0.575,
+        0.68
       ],
       "rotation_deg": [
         0.0,
@@ -5255,7 +5255,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_leaf_right",
       "part_number": "TRUCK-0147",
       "pattern": {
         "count": 1,
@@ -5267,7 +5267,7 @@
       },
       "position_m": [
         0.72,
-        0.62,
+        0.7515000000000001,
         0.7
       ],
       "rotation_deg": [
@@ -5289,7 +5289,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_leaf_right",
       "part_number": "TRUCK-0148",
       "pattern": {
         "count": 1,
@@ -5300,7 +5300,7 @@
         ]
       },
       "position_m": [
-        1.98,
+        2.0015,
         0.62,
         0.7
       ],
@@ -5323,7 +5323,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0149",
       "pattern": {
         "count": 1,
@@ -5334,7 +5334,7 @@
         ]
       },
       "position_m": [
-        5.52,
+        5.4985,
         0.62,
         0.7
       ],
@@ -5357,7 +5357,7 @@
           0.18
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0150",
       "pattern": {
         "count": 1,
@@ -5368,7 +5368,7 @@
         ]
       },
       "position_m": [
-        7.08,
+        7.1015,
         0.62,
         0.7
       ],
@@ -5388,16 +5388,16 @@
         "diameter_m": 0.04,
         "end_m": [
           1.2,
-          0.72,
+          0.738,
           0.95
         ],
         "start_m": [
           1.2,
-          0.72,
+          0.738,
           0.56
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_leaf_right",
       "part_number": "TRUCK-0151",
       "pattern": {
         "count": 1,
@@ -5428,16 +5428,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.1,
-          0.72,
+          0.6485,
           0.95
         ],
         "start_m": [
           6.1,
-          0.72,
+          0.6485,
           0.56
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0152",
       "pattern": {
         "count": 1,
@@ -5468,16 +5468,16 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2,
-          0.62,
-          0.66
+          0.5745,
+          0.5985
         ],
         "start_m": [
           1.2,
-          0.62,
-          0.5
+          0.5745,
+          0.4385
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_leaf_right",
       "part_number": "TRUCK-0153",
       "pattern": {
         "count": 2,
@@ -5507,17 +5507,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.1,
-          0.62,
-          0.66
+          6.1305,
+          0.6605,
+          0.5975
         ],
         "start_m": [
-          6.1,
-          0.62,
-          0.5
+          6.1305,
+          0.6605,
+          0.4375
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0154",
       "pattern": {
         "count": 2,
@@ -5551,7 +5551,7 @@
           0.1
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_leaf_right",
       "part_number": "TRUCK-0155",
       "pattern": {
         "count": 1,
@@ -5585,7 +5585,7 @@
           0.1
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0156",
       "pattern": {
         "count": 1,
@@ -5615,17 +5615,17 @@
       "parameters": {
         "diameter_m": 0.035,
         "end_m": [
-          5.3,
+          5.216758684999999,
           0.48,
           0.6
         ],
         "start_m": [
-          6.3,
+          6.216758684999999,
           0.48,
           0.5
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.rear_leaf_right",
       "part_number": "TRUCK-0157",
       "pattern": {
         "count": 1,
@@ -5655,17 +5655,17 @@
       "parameters": {
         "diameter_m": 0.022,
         "end_m": [
-          1.35,
-          0.7,
-          0.56
+          1.287906272,
+          0.729,
+          0.5275160350000001
         ],
         "start_m": [
-          0.98,
-          0.7,
-          0.58
+          0.917906272,
+          0.729,
+          0.547516035
         ]
       },
-      "parent": "suspension.front_leaf_left",
+      "parent": "suspension.front_sway_bar",
       "part_number": "TRUCK-0158",
       "pattern": {
         "count": 1,
@@ -5694,15 +5694,15 @@
       "name": "Front anti-roll bar",
       "parameters": {
         "end_m": [
-          0.98,
+          1.2,
           0.72,
-          0.58
+          0.3
         ],
         "outer_diameter_m": 0.04,
         "start_m": [
-          0.98,
+          1.2,
           -0.72,
-          0.58
+          0.3
         ],
         "wall_thickness_m": 0.004
       },
@@ -5736,7 +5736,7 @@
       "parameters": {
         "size_m": [
           0.16,
-          0.14,
+          0.12,
           0.18
         ]
       },
@@ -5750,8 +5750,8 @@
         ]
       },
       "position_m": [
-        1.2,
-        0.5,
+        1.32,
+        -0.355,
         0.72
       ],
       "rotation_deg": [
@@ -5785,7 +5785,7 @@
       },
       "position_m": [
         1.2,
-        0.62,
+        0.6865,
         0.6
       ],
       "rotation_deg": [
@@ -5803,18 +5803,18 @@
       "parameters": {
         "end_m": [
           1.35,
-          0.92,
-          0.48
+          0.909943955,
+          0.376036573
         ],
         "outer_diameter_m": 0.035,
         "start_m": [
           1.2,
-          0.65,
-          0.5
+          0.639943955,
+          0.396036573
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.pitman_arm",
       "part_number": "TRUCK-0162",
       "pattern": {
         "count": 1,
@@ -5843,19 +5843,19 @@
       "name": "Tie rod",
       "parameters": {
         "end_m": [
-          1.36,
-          0.95,
-          0.48
+          1.429,
+          0.9315,
+          0.286
         ],
         "outer_diameter_m": 0.035,
         "start_m": [
-          1.36,
-          -0.95,
-          0.48
+          1.429,
+          -0.9684999999999999,
+          0.286
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.drag_link",
       "part_number": "TRUCK-0163",
       "pattern": {
         "count": 1,
@@ -5885,17 +5885,17 @@
       "parameters": {
         "diameter_m": 0.05,
         "end_m": [
-          1.35,
-          -1.0,
+          1.5465,
+          -0.9435,
           0.56
         ],
         "start_m": [
-          1.35,
-          -1.0,
+          1.5465,
+          -0.9435,
           0.4
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.tie_rod",
       "part_number": "TRUCK-0164",
       "pattern": {
         "count": 1,
@@ -5925,17 +5925,17 @@
       "parameters": {
         "diameter_m": 0.05,
         "end_m": [
-          1.35,
-          1.0,
+          1.5465,
+          0.9435,
           0.56
         ],
         "start_m": [
-          1.35,
-          1.0,
+          1.5465,
+          0.9435,
           0.4
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.tie_rod",
       "part_number": "TRUCK-0165",
       "pattern": {
         "count": 1,
@@ -5966,13 +5966,13 @@
         "end_m": [
           1.68,
           0.4,
-          1.9
+          1.95
         ],
         "outer_diameter_m": 0.045,
         "start_m": [
           1.2,
-          0.45,
-          0.8
+          0.3,
+          1.03
         ],
         "wall_thickness_m": 0.005
       },
@@ -6005,19 +6005,19 @@
       "name": "Steering wheel rim",
       "parameters": {
         "end_m": [
-          1.7,
+          1.71,
           0.4,
           1.95
         ],
         "outer_diameter_m": 0.46,
         "start_m": [
-          1.68,
+          1.69,
           0.4,
           1.95
         ],
         "wall_thickness_m": 0.04
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.u_joint_upper",
       "part_number": "TRUCK-0167",
       "pattern": {
         "count": 1,
@@ -6047,17 +6047,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          1.69,
-          0.61,
+          1.7205,
+          0.619294229,
           1.95
         ],
         "start_m": [
-          1.69,
-          0.4,
+          1.7205,
+          0.409294229,
           1.95
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.wheel_ring",
       "part_number": "TRUCK-0168",
       "pattern": {
         "count": 1,
@@ -6087,17 +6087,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          1.69,
+          1.7205,
           0.29500000000000004,
           2.1318653347947323
         ],
         "start_m": [
-          1.69,
+          1.7205,
           0.4,
           1.95
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.wheel_ring",
       "part_number": "TRUCK-0169",
       "pattern": {
         "count": 1,
@@ -6127,17 +6127,17 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          1.69,
+          1.7205,
           0.29499999999999993,
-          1.7681346652052679
+          1.757634665205268
         ],
         "start_m": [
-          1.69,
+          1.7205,
           0.4,
-          1.95
+          1.9395
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.wheel_ring",
       "part_number": "TRUCK-0170",
       "pattern": {
         "count": 1,
@@ -6171,7 +6171,7 @@
           0.08
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.column",
       "part_number": "TRUCK-0171",
       "pattern": {
         "count": 1,
@@ -6183,7 +6183,7 @@
       },
       "position_m": [
         1.4,
-        0.43,
+        0.463896246,
         1.25
       ],
       "rotation_deg": [
@@ -6205,7 +6205,7 @@
           0.08
         ]
       },
-      "parent": "steering.gearbox",
+      "parent": "steering.u_joint_lower",
       "part_number": "TRUCK-0172",
       "pattern": {
         "count": 1,
@@ -6217,7 +6217,7 @@
       },
       "position_m": [
         1.55,
-        0.41,
+        0.46389624599999996,
         1.6
       ],
       "rotation_deg": [
@@ -6234,7 +6234,7 @@
       "name": "Engine block",
       "parameters": {
         "size_m": [
-          0.85,
+          0.75,
           0.55,
           0.35
         ]
@@ -6249,7 +6249,7 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.9,
         0.0,
         0.65
       ],
@@ -6267,7 +6267,7 @@
       "name": "Cylinder head",
       "parameters": {
         "size_m": [
-          0.82,
+          0.72,
           0.48,
           0.08
         ]
@@ -6283,9 +6283,9 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.9,
         0.0,
-        0.86
+        0.87
       ],
       "rotation_deg": [
         0.0,
@@ -6301,12 +6301,12 @@
       "name": "Valve cover",
       "parameters": {
         "size_m": [
-          0.78,
+          0.68,
           0.42,
           0.04
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "TRUCK-0175",
       "pattern": {
         "count": 1,
@@ -6317,9 +6317,9 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.9,
         0.0,
-        0.92
+        0.935
       ],
       "rotation_deg": [
         0.0,
@@ -6335,7 +6335,7 @@
       "name": "Oil pan",
       "parameters": {
         "size_m": [
-          0.7,
+          0.66,
           0.4,
           0.1
         ]
@@ -6351,7 +6351,7 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.93,
         0.0,
         0.4
       ],
@@ -6369,12 +6369,12 @@
       "name": "Intake manifold",
       "parameters": {
         "size_m": [
-          0.6,
+          0.52,
           0.14,
           0.1
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "TRUCK-0177",
       "pattern": {
         "count": 1,
@@ -6385,7 +6385,7 @@
         ]
       },
       "position_m": [
-        0.95,
+        0.9,
         0.32,
         0.9
       ],
@@ -6403,12 +6403,12 @@
       "name": "Exhaust manifold",
       "parameters": {
         "size_m": [
-          0.6,
+          0.52,
           0.12,
           0.1
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "TRUCK-0178",
       "pattern": {
         "count": 1,
@@ -6419,8 +6419,8 @@
         ]
       },
       "position_m": [
-        0.95,
-        -0.32,
+        0.9,
+        -0.35,
         0.84
       ],
       "rotation_deg": [
@@ -6438,17 +6438,17 @@
       "parameters": {
         "diameter_m": 0.22,
         "end_m": [
-          1.58,
-          -0.32,
+          1.38,
+          0.3,
           0.86
         ],
         "start_m": [
-          1.42,
-          -0.32,
+          1.3,
+          0.3,
           0.86
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.exhaust_manifold",
       "part_number": "TRUCK-0179",
       "pattern": {
         "count": 1,
@@ -6478,17 +6478,17 @@
       "parameters": {
         "diameter_m": 0.025,
         "end_m": [
-          0.58,
-          0.0,
-          0.97
+          0.5780496909999999,
+          -0.003825646,
+          1.0414999999999999
         ],
         "start_m": [
-          0.58,
-          0.0,
-          0.93
+          0.5780496909999999,
+          -0.003825646,
+          1.0015
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "TRUCK-0180",
       "pattern": {
         "count": 6,
@@ -6519,13 +6519,13 @@
         "diameter_m": 0.16,
         "end_m": [
           0.66,
-          0.3,
-          0.72
+          -0.39,
+          0.58
         ],
         "start_m": [
           0.5,
-          0.3,
-          0.72
+          -0.39,
+          0.58
         ]
       },
       "parent": "powertrain.engine_block",
@@ -6559,12 +6559,12 @@
         "diameter_m": 0.12,
         "end_m": [
           0.66,
-          -0.3,
+          -0.5315,
           0.58
         ],
         "start_m": [
           0.5,
-          -0.3,
+          -0.5315,
           0.58
         ]
       },
@@ -6614,8 +6614,8 @@
       },
       "position_m": [
         0.7,
-        0.42,
-        0.76
+        0.6,
+        0.8
       ],
       "rotation_deg": [
         0.0,
@@ -6632,14 +6632,14 @@
       "parameters": {
         "diameter_m": 0.12,
         "end_m": [
-          0.66,
-          0.45,
-          0.82
+          0.6385000000000001,
+          0.4385,
+          0.8815
         ],
         "start_m": [
-          0.55,
-          0.45,
-          0.82
+          0.5285000000000001,
+          0.4385,
+          0.8815
         ]
       },
       "parent": "powertrain.engine_block",
@@ -6671,9 +6671,9 @@
       "name": "Timing gear cover",
       "parameters": {
         "size_m": [
-          0.05,
-          0.4,
-          0.38
+          0.02,
+          0.12,
+          0.12
         ]
       },
       "parent": "powertrain.engine_block",
@@ -6687,9 +6687,9 @@
         ]
       },
       "position_m": [
-        0.5,
-        0.0,
-        0.65
+        0.54,
+        0.34,
+        0.48850000000000005
       ],
       "rotation_deg": [
         0.0,
@@ -6705,13 +6705,13 @@
       "name": "Accessory drive belt",
       "parameters": {
         "end_m": [
-          0.52,
+          0.5085000000000001,
           0.34,
           0.48
         ],
         "outer_diameter_m": 0.03,
         "start_m": [
-          0.52,
+          0.5085000000000001,
           0.34,
           0.84
         ],
@@ -6746,14 +6746,14 @@
       "name": "Oil dipstick tube",
       "parameters": {
         "end_m": [
-          0.95,
-          0.31,
+          1.2814999999999999,
+          0.298508143,
           0.8
         ],
         "outer_diameter_m": 0.01,
         "start_m": [
-          0.95,
-          0.29,
+          1.2814999999999999,
+          0.278508143,
           0.45
         ],
         "wall_thickness_m": 0.001
@@ -6786,15 +6786,15 @@
       "material_id": "aluminum_6061_t6",
       "name": "Piston",
       "parameters": {
-        "diameter_m": 0.1,
+        "diameter_m": 0.085,
         "end_m": [
           0.58,
-          0.0,
+          0.36,
           0.8
         ],
         "start_m": [
           0.58,
-          0.0,
+          0.36,
           0.62
         ]
       },
@@ -6828,17 +6828,17 @@
       "parameters": {
         "diameter_m": 0.03,
         "end_m": [
-          0.58,
-          0.12,
-          0.58
+          0.5964999999999999,
+          0.68,
+          0.49815384599999996
         ],
         "start_m": [
-          0.58,
-          0.0,
-          0.63
+          0.5964999999999999,
+          0.56,
+          0.548153846
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.piston",
       "part_number": "TRUCK-0189",
       "pattern": {
         "count": 6,
@@ -6868,17 +6868,17 @@
       "parameters": {
         "diameter_m": 0.08,
         "end_m": [
-          1.45,
-          0.0,
+          1.24,
+          0.46,
           0.56
         ],
         "start_m": [
-          0.45,
-          0.0,
+          0.5,
+          0.46,
           0.56
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.connecting_rod",
       "part_number": "TRUCK-0190",
       "pattern": {
         "count": 1,
@@ -6908,17 +6908,17 @@
       "parameters": {
         "diameter_m": 0.045,
         "end_m": [
-          1.42,
-          0.15,
-          0.8
+          1.3915,
+          0.16599999999999998,
+          1.024
         ],
         "start_m": [
-          0.48,
-          0.15,
-          0.8
+          0.45149999999999996,
+          0.16599999999999998,
+          1.024
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.cylinder_head",
       "part_number": "TRUCK-0191",
       "pattern": {
         "count": 1,
@@ -6948,13 +6948,13 @@
       "parameters": {
         "end_m": [
           0.58,
-          0.0,
+          0.36,
           0.82
         ],
         "outer_diameter_m": 0.11,
         "start_m": [
           0.58,
-          0.0,
+          0.36,
           0.55
         ],
         "wall_thickness_m": 0.008
@@ -7072,7 +7072,7 @@
         ]
       },
       "position_m": [
-        1.58,
+        1.81,
         0.0,
         0.66
       ],
@@ -7090,19 +7090,19 @@
       "name": "Clutch housing",
       "parameters": {
         "end_m": [
-          1.25,
+          1.43,
           0.0,
-          0.66
+          0.75
         ],
-        "outer_diameter_m": 0.5,
+        "outer_diameter_m": 0.36,
         "start_m": [
-          1.12,
+          1.285,
           0.0,
-          0.66
+          0.75
         ],
         "wall_thickness_m": 0.015
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0196",
       "pattern": {
         "count": 1,
@@ -7136,7 +7136,7 @@
           0.08
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0197",
       "pattern": {
         "count": 1,
@@ -7147,9 +7147,9 @@
         ]
       },
       "position_m": [
-        1.8,
+        1.81,
         0.0,
-        0.48
+        0.4
       ],
       "rotation_deg": [
         0.0,
@@ -7166,17 +7166,17 @@
       "parameters": {
         "diameter_m": 0.05,
         "end_m": [
-          1.94,
-          0.0,
+          1.95,
+          -0.26,
           0.66
         ],
         "start_m": [
-          1.25,
-          0.0,
+          1.5,
+          -0.26,
           0.66
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0198",
       "pattern": {
         "count": 1,
@@ -7206,17 +7206,17 @@
       "parameters": {
         "diameter_m": 0.055,
         "end_m": [
-          1.94,
-          0.0,
+          1.95,
+          -0.26,
           0.58
         ],
         "start_m": [
-          1.25,
-          0.0,
+          1.5,
+          -0.26,
           0.58
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0199",
       "pattern": {
         "count": 1,
@@ -7246,17 +7246,17 @@
       "parameters": {
         "diameter_m": 0.26,
         "end_m": [
-          1.345,
-          0.0,
-          0.64
+          1.525,
+          0.36,
+          0.52
         ],
         "start_m": [
-          1.32,
-          0.0,
-          0.64
+          1.5,
+          0.36,
+          0.52
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0200",
       "pattern": {
         "count": 6,
@@ -7291,13 +7291,13 @@
         ],
         "outer_diameter_m": 0.11,
         "start_m": [
-          1.95,
+          2.185,
           0.0,
           0.52
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.transmission_case",
       "part_number": "TRUCK-0201",
       "pattern": {
         "count": 1,
@@ -7331,7 +7331,7 @@
           0.12
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.driveshaft_front",
       "part_number": "TRUCK-0202",
       "pattern": {
         "count": 1,
@@ -7342,9 +7342,9 @@
         ]
       },
       "position_m": [
-        3.85,
+        3.848231711,
         0.0,
-        0.5
+        0.37350892599999996
       ],
       "rotation_deg": [
         0.0,
@@ -7372,7 +7372,7 @@
         ],
         "wall_thickness_m": 0.008
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.center_bearing",
       "part_number": "TRUCK-0203",
       "pattern": {
         "count": 1,
@@ -7406,7 +7406,7 @@
           0.3
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.driveshaft_rear",
       "part_number": "TRUCK-0204",
       "pattern": {
         "count": 1,
@@ -7419,7 +7419,7 @@
       "position_m": [
         6.3,
         0.0,
-        0.48
+        0.5
       ],
       "rotation_deg": [
         0.0,
@@ -7437,7 +7437,7 @@
         "diameter_m": 0.08,
         "end_m": [
           6.3,
-          -0.72,
+          -0.6,
           0.475
         ],
         "start_m": [
@@ -7446,7 +7446,7 @@
           0.475
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.differential",
       "part_number": "TRUCK-0205",
       "pattern": {
         "count": 1,
@@ -7477,7 +7477,7 @@
         "diameter_m": 0.08,
         "end_m": [
           6.3,
-          0.72,
+          0.6,
           0.475
         ],
         "start_m": [
@@ -7486,7 +7486,7 @@
           0.475
         ]
       },
-      "parent": "powertrain.engine_block",
+      "parent": "powertrain.differential",
       "part_number": "TRUCK-0206",
       "pattern": {
         "count": 1,
@@ -7517,13 +7517,13 @@
         "end_m": [
           1.9,
           -0.42,
-          0.45
+          0.294348058
         ],
         "outer_diameter_m": 0.09,
         "start_m": [
           1.5,
           -0.34,
-          0.8
+          0.6443480580000001
         ],
         "wall_thickness_m": 0.004
       },
@@ -7557,17 +7557,17 @@
         "end_m": [
           2.8,
           -0.5,
-          0.58
+          0.52
         ],
         "outer_diameter_m": 0.28,
         "start_m": [
           2.0,
           -0.5,
-          0.58
+          0.52
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "exhaust.downpipe",
+      "parent": "exhaust.connector",
       "part_number": "TRUCK-0208",
       "pattern": {
         "count": 1,
@@ -7596,15 +7596,15 @@
       "name": "Exhaust connector pipe",
       "parameters": {
         "end_m": [
-          2.7,
-          0.9,
-          0.75
+          2.83,
+          0.95,
+          0.33377147000000007
         ],
         "outer_diameter_m": 0.09,
         "start_m": [
-          2.8,
+          2.82,
           -0.5,
-          0.58
+          0.17377147000000004
         ],
         "wall_thickness_m": 0.004
       },
@@ -7637,19 +7637,19 @@
       "name": "Vertical exhaust stack",
       "parameters": {
         "end_m": [
-          2.7,
+          2.83,
           0.95,
           2.95
         ],
         "outer_diameter_m": 0.11,
         "start_m": [
-          2.7,
+          2.83,
           0.95,
           0.75
         ],
         "wall_thickness_m": 0.004
       },
-      "parent": "exhaust.downpipe",
+      "parent": "exhaust.muffler",
       "part_number": "TRUCK-0210",
       "pattern": {
         "count": 1,
@@ -7678,19 +7678,19 @@
       "name": "Exhaust stack heat shield",
       "parameters": {
         "end_m": [
-          2.7,
+          3.0065,
           0.95,
           2.5
         ],
         "outer_diameter_m": 0.19,
         "start_m": [
-          2.7,
+          3.0065,
           0.95,
           1.3
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "exhaust.downpipe",
+      "parent": "exhaust.stack",
       "part_number": "TRUCK-0211",
       "pattern": {
         "count": 1,
@@ -7722,15 +7722,15 @@
         "end_m": [
           2.1,
           -0.5,
-          0.6
+          0.7115
         ],
         "start_m": [
           2.1,
           -0.5,
-          0.55
+          0.6615000000000001
         ]
       },
-      "parent": "exhaust.downpipe",
+      "parent": "exhaust.muffler",
       "part_number": "TRUCK-0212",
       "pattern": {
         "count": 3,
@@ -7776,7 +7776,7 @@
       "position_m": [
         0.42,
         0.0,
-        1.15
+        0.6
       ],
       "rotation_deg": [
         0.0,
@@ -7792,15 +7792,15 @@
       "name": "Fan shroud",
       "parameters": {
         "end_m": [
-          0.55,
+          0.522,
           0.0,
-          1.12
+          0.6
         ],
         "outer_diameter_m": 0.62,
         "start_m": [
-          0.48,
+          0.452,
           0.0,
-          1.12
+          0.6
         ],
         "wall_thickness_m": 0.03
       },
@@ -7834,11 +7834,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0215",
       "pattern": {
         "count": 1,
@@ -7849,9 +7849,9 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.5335,
+        0.16,
+        0.4535
       ],
       "rotation_deg": [
         0.0,
@@ -7868,11 +7868,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0216",
       "pattern": {
         "count": 1,
@@ -7883,12 +7883,12 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.48,
+        0.373820508,
+        0.7385640646055102
       ],
       "rotation_deg": [
-        30.0,
+        60.0,
         0.0,
         0.0
       ],
@@ -7902,11 +7902,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0217",
       "pattern": {
         "count": 1,
@@ -7917,12 +7917,12 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.48,
+        -0.37382050799999994,
+        0.7385640646055102
       ],
       "rotation_deg": [
-        60.0,
+        120.0,
         0.0,
         0.0
       ],
@@ -7936,11 +7936,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0218",
       "pattern": {
         "count": 1,
@@ -7951,12 +7951,12 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.5335,
+        -0.16,
+        0.4535
       ],
       "rotation_deg": [
-        90.0,
+        180.0,
         0.0,
         0.0
       ],
@@ -7970,11 +7970,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0219",
       "pattern": {
         "count": 1,
@@ -7985,12 +7985,12 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.48,
+        -0.08000000000000007,
+        0.2005577133944898
       ],
       "rotation_deg": [
-        120.0,
+        240.0,
         0.0,
         0.0
       ],
@@ -8004,11 +8004,11 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.42,
-          0.08
+          0.18,
+          0.04
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_hub",
       "part_number": "TRUCK-0220",
       "pattern": {
         "count": 1,
@@ -8019,12 +8019,12 @@
         ]
       },
       "position_m": [
-        0.61,
-        0.0,
-        1.12
+        0.48,
+        0.08000000000000002,
+        0.2005577133944898
       ],
       "rotation_deg": [
-        150.0,
+        300.0,
         0.0,
         0.0
       ],
@@ -8038,17 +8038,17 @@
       "parameters": {
         "diameter_m": 0.12,
         "end_m": [
-          0.65,
+          0.5635,
           0.0,
-          1.12
+          0.4135
         ],
         "start_m": [
-          0.58,
+          0.5235000000000001,
           0.0,
-          1.12
+          0.4135
         ]
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.fan_shroud",
       "part_number": "TRUCK-0221",
       "pattern": {
         "count": 1,
@@ -8093,9 +8093,9 @@
         ]
       },
       "position_m": [
-        0.38,
+        0.362,
         0.0,
-        1.55
+        0.7
       ],
       "rotation_deg": [
         0.0,
@@ -8112,14 +8112,14 @@
       "parameters": {
         "end_m": [
           0.95,
-          0.3,
-          0.92
+          0.090007222,
+          1.031393143
         ],
         "outer_diameter_m": 0.06,
         "start_m": [
-          0.42,
-          0.25,
-          1.55
+          0.48,
+          0.04000722200000001,
+          1.071393143
         ],
         "wall_thickness_m": 0.005
       },
@@ -8152,15 +8152,15 @@
       "name": "Radiator lower hose",
       "parameters": {
         "end_m": [
-          0.95,
-          -0.28,
-          0.6
+          0.887194205,
+          -0.401236194,
+          0.46
         ],
         "outer_diameter_m": 0.06,
         "start_m": [
-          0.42,
-          -0.25,
-          0.95
+          0.467194205,
+          -0.341236194,
+          0.3
         ],
         "wall_thickness_m": 0.005
       },
@@ -8209,9 +8209,9 @@
         ]
       },
       "position_m": [
-        2.25,
-        0.65,
-        1.25
+        2.55,
+        0.0,
+        1.42
       ],
       "rotation_deg": [
         0.0,
@@ -8269,18 +8269,18 @@
       "parameters": {
         "end_m": [
           0.95,
-          0.32,
-          0.9
+          0.149920045,
+          1.068742763
         ],
         "outer_diameter_m": 0.07,
         "start_m": [
           0.85,
-          0.75,
-          1.5
+          0.5799200449999999,
+          1.668742763
         ],
         "wall_thickness_m": 0.005
       },
-      "parent": "thermal.radiator",
+      "parent": "thermal.air_filter_housing",
       "part_number": "TRUCK-0227",
       "pattern": {
         "count": 1,
@@ -8344,12 +8344,12 @@
       "parameters": {
         "diameter_m": 0.04,
         "end_m": [
-          0.42,
+          0.4715,
           -0.55,
           0.84
         ],
         "start_m": [
-          0.42,
+          0.4715,
           -0.55,
           0.8
         ]
@@ -8441,7 +8441,7 @@
       "position_m": [
         3.1,
         -1.05,
-        0.835
+        0.8464999999999999
       ],
       "rotation_deg": [
         0.0,
@@ -8475,7 +8475,7 @@
       "position_m": [
         3.7,
         -1.05,
-        0.835
+        0.8464999999999999
       ],
       "rotation_deg": [
         0.0,
@@ -8493,13 +8493,13 @@
         "end_m": [
           3.7,
           -1.12,
-          1.05
+          1.2823182770000001
         ],
         "outer_diameter_m": 0.05,
         "start_m": [
           3.7,
           -1.0,
-          0.8
+          1.0323182770000001
         ],
         "wall_thickness_m": 0.004
       },
@@ -8534,16 +8534,16 @@
         "diameter_m": 0.06,
         "end_m": [
           3.7,
-          -1.12,
+          -1.1740380760000002,
           1.08
         ],
         "start_m": [
           3.7,
-          -1.12,
+          -1.1740380760000002,
           1.05
         ]
       },
-      "parent": "fuel.tank",
+      "parent": "fuel.filler_neck",
       "part_number": "TRUCK-0234",
       "pattern": {
         "count": 1,
@@ -8573,14 +8573,14 @@
       "parameters": {
         "end_m": [
           1.42,
-          -0.36,
-          0.55
+          -0.395,
+          0.9
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          2.95,
-          -0.9,
-          0.6
+          3.2,
+          -0.395,
+          0.9
         ],
         "wall_thickness_m": 0.002
       },
@@ -8614,14 +8614,14 @@
       "parameters": {
         "end_m": [
           1.42,
-          -0.34,
-          0.6
+          -0.375,
+          0.92
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          2.95,
-          -0.88,
-          0.66
+          3.2,
+          -0.375,
+          0.92
         ],
         "wall_thickness_m": 0.002
       },
@@ -8713,7 +8713,7 @@
       "position_m": [
         3.375,
         0.55,
-        0.635
+        0.6415
       ],
       "rotation_deg": [
         0.0,
@@ -8788,7 +8788,7 @@
       "position_m": [
         4.075,
         0.55,
-        0.635
+        0.6415
       ],
       "rotation_deg": [
         0.0,
@@ -8863,7 +8863,7 @@
       "position_m": [
         4.775,
         0.55,
-        0.635
+        0.6415
       ],
       "rotation_deg": [
         0.0,
@@ -8881,17 +8881,17 @@
         "end_m": [
           1.5,
           0.55,
-          0.7
+          0.74899693
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
           4.0,
           0.55,
-          0.62
+          0.66899693
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "fuel.tank",
+      "parent": "fuel.air_tank_0",
       "part_number": "TRUCK-0243",
       "pattern": {
         "count": 1,
@@ -8922,17 +8922,17 @@
         "end_m": [
           1.5,
           0.5,
-          0.66
+          0.708999531
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
           4.7,
           0.5,
-          0.62
+          0.668999531
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "fuel.tank",
+      "parent": "fuel.air_tank_1",
       "part_number": "TRUCK-0244",
       "pattern": {
         "count": 1,
@@ -8977,7 +8977,7 @@
       },
       "position_m": [
         3.25,
-        -0.98,
+        -0.7,
         0.6
       ],
       "rotation_deg": [
@@ -9045,8 +9045,8 @@
       },
       "position_m": [
         3.25,
-        -0.98,
-        0.455
+        -0.7,
+        0.44
       ],
       "rotation_deg": [
         0.0,
@@ -9067,7 +9067,7 @@
           0.02
         ]
       },
-      "parent": "electrical.battery_left",
+      "parent": "electrical.battery_right",
       "part_number": "TRUCK-0248",
       "pattern": {
         "count": 1,
@@ -9080,7 +9080,7 @@
       "position_m": [
         3.25,
         0.98,
-        0.455
+        0.44
       ],
       "rotation_deg": [
         0.0,
@@ -9096,15 +9096,15 @@
       "name": "Battery cable, left",
       "parameters": {
         "end_m": [
-          1.6,
-          -0.4,
-          0.6
+          1.82986398,
+          -0.515865808,
+          0.368503329
         ],
         "outer_diameter_m": 0.02,
         "start_m": [
-          3.06,
-          -0.92,
-          0.56
+          3.2898639800000002,
+          -1.035865808,
+          0.32850332900000007
         ],
         "wall_thickness_m": 0.003
       },
@@ -9138,18 +9138,18 @@
       "parameters": {
         "end_m": [
           1.6,
-          0.4,
-          0.6
+          0.395,
+          0.92
         ],
         "outer_diameter_m": 0.02,
         "start_m": [
           3.06,
           0.92,
-          0.56
+          0.9
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "electrical.battery_left",
+      "parent": "electrical.battery_right",
       "part_number": "TRUCK-0250",
       "pattern": {
         "count": 1,
@@ -9178,15 +9178,15 @@
       "name": "Axle brake hose, front left",
       "parameters": {
         "end_m": [
-          1.2000000000000002,
-          -0.45,
-          0.7
+          1.2561122370000002,
+          -0.42888776300000003,
+          0.6405727959999999
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          1.35,
-          -0.6,
-          0.6
+          1.406112237,
+          -0.578887763,
+          0.540572796
         ],
         "wall_thickness_m": 0.002
       },
@@ -9219,19 +9219,19 @@
       "name": "Axle brake hose, front right",
       "parameters": {
         "end_m": [
-          1.2000000000000002,
-          0.45,
-          0.7
+          1.2561122370000002,
+          0.42888776300000003,
+          0.6730727959999999
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          1.35,
-          0.6,
-          0.6
+          1.406112237,
+          0.578887763,
+          0.5730727959999999
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_rotor",
       "part_number": "TRUCK-0252",
       "pattern": {
         "count": 1,
@@ -9260,19 +9260,19 @@
       "name": "Axle brake hose, rear left",
       "parameters": {
         "end_m": [
-          6.1499999999999995,
-          -0.45,
+          6.166112236999999,
+          -0.263887763,
           0.7
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          6.3,
-          -0.6,
+          6.316112237,
+          -0.41388776299999996,
           0.6
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_left_rotor",
       "part_number": "TRUCK-0253",
       "pattern": {
         "count": 1,
@@ -9301,19 +9301,19 @@
       "name": "Axle brake hose, rear right",
       "parameters": {
         "end_m": [
-          6.1499999999999995,
-          0.45,
+          6.166112236999999,
+          0.263887763,
           0.7
         ],
         "outer_diameter_m": 0.012,
         "start_m": [
-          6.3,
-          0.6,
+          6.316112237,
+          0.41388776299999996,
           0.6
         ],
         "wall_thickness_m": 0.002
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_right_rotor",
       "part_number": "TRUCK-0254",
       "pattern": {
         "count": 1,
@@ -9344,16 +9344,16 @@
         "diameter_m": 0.04,
         "end_m": [
           1.25,
-          -1.06,
+          -0.55,
           0.62
         ],
         "start_m": [
           1.1,
-          -1.06,
+          -0.55,
           0.62
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_left_caliper",
       "part_number": "TRUCK-0255",
       "pattern": {
         "count": 1,
@@ -9384,16 +9384,16 @@
         "diameter_m": 0.04,
         "end_m": [
           1.25,
-          1.06,
+          0.55,
           0.62
         ],
         "start_m": [
           1.1,
-          1.06,
+          0.55,
           0.62
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.front_right_caliper",
       "part_number": "TRUCK-0256",
       "pattern": {
         "count": 1,
@@ -9424,16 +9424,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.2,
-          -0.76,
-          0.62
+          -0.5135000000000001,
+          0.638913151
         ],
         "start_m": [
           6.05,
-          -0.76,
-          0.62
+          -0.5135000000000001,
+          0.638913151
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_left_caliper",
       "part_number": "TRUCK-0257",
       "pattern": {
         "count": 1,
@@ -9464,16 +9464,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.2,
-          0.76,
-          0.62
+          0.5135000000000001,
+          0.638913151
         ],
         "start_m": [
           6.05,
-          0.76,
-          0.62
+          0.5135000000000001,
+          0.638913151
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_inner_right_caliper",
       "part_number": "TRUCK-0258",
       "pattern": {
         "count": 1,
@@ -9504,16 +9504,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.2,
-          -1.06,
-          0.62
+          -0.47200000000000003,
+          0.638913151
         ],
         "start_m": [
           6.05,
-          -1.06,
-          0.62
+          -0.47200000000000003,
+          0.638913151
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_left_caliper",
       "part_number": "TRUCK-0259",
       "pattern": {
         "count": 1,
@@ -9544,16 +9544,16 @@
         "diameter_m": 0.04,
         "end_m": [
           6.2,
-          1.06,
-          0.62
+          0.47200000000000003,
+          0.638913151
         ],
         "start_m": [
           6.05,
-          1.06,
-          0.62
+          0.47200000000000003,
+          0.638913151
         ]
       },
-      "parent": "brakes.front_left_rotor",
+      "parent": "brakes.rear_outer_right_caliper",
       "part_number": "TRUCK-0260",
       "pattern": {
         "count": 1,
@@ -9665,7 +9665,7 @@
         ]
       },
       "position_m": [
-        1.72,
+        1.87,
         -0.48,
         1.67
       ],
@@ -9699,9 +9699,9 @@
         ]
       },
       "position_m": [
-        1.68,
+        1.83,
         -0.48,
-        2.08
+        2.12
       ],
       "rotation_deg": [
         0.0,
@@ -9801,7 +9801,7 @@
         ]
       },
       "position_m": [
-        1.85,
+        1.6735000000000002,
         -0.48,
         1.7
       ],
@@ -9877,7 +9877,7 @@
       },
       "position_m": [
         1.3,
-        -1.1,
+        -1.0885,
         1.6
       ],
       "rotation_deg": [
@@ -9896,7 +9896,7 @@
         "size_m": [
           0.45,
           0.55,
-          0.01
+          0.005
         ]
       },
       "parent": "cabin.seat_base_left",
@@ -9912,7 +9912,7 @@
       "position_m": [
         1.75,
         -0.48,
-        1.008
+        1.006
       ],
       "rotation_deg": [
         0.0,
@@ -9944,7 +9944,7 @@
         ]
       },
       "position_m": [
-        1.31,
+        1.3215000000000001,
         -0.48,
         1.6
       ],
@@ -10001,7 +10001,7 @@
           0.14
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0273",
       "pattern": {
         "count": 1,
@@ -10035,7 +10035,7 @@
           0.62
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0274",
       "pattern": {
         "count": 1,
@@ -10046,7 +10046,7 @@
         ]
       },
       "position_m": [
-        1.72,
+        1.87,
         0.48,
         1.67
       ],
@@ -10069,7 +10069,7 @@
           0.22
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0275",
       "pattern": {
         "count": 1,
@@ -10080,9 +10080,9 @@
         ]
       },
       "position_m": [
-        1.68,
+        1.83,
         0.48,
-        2.08
+        2.12
       ],
       "rotation_deg": [
         0.0,
@@ -10103,7 +10103,7 @@
           0.08
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0276",
       "pattern": {
         "count": 1,
@@ -10137,7 +10137,7 @@
           0.08
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0277",
       "pattern": {
         "count": 1,
@@ -10171,7 +10171,7 @@
           0.75
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0278",
       "pattern": {
         "count": 1,
@@ -10182,7 +10182,7 @@
         ]
       },
       "position_m": [
-        1.85,
+        1.6735000000000002,
         0.48,
         1.7
       ],
@@ -10212,7 +10212,7 @@
         ],
         "wall_thickness_m": 0.003
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0279",
       "pattern": {
         "count": 1,
@@ -10246,7 +10246,7 @@
           0.06
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0280",
       "pattern": {
         "count": 1,
@@ -10258,7 +10258,7 @@
       },
       "position_m": [
         1.3,
-        1.1,
+        1.0885,
         1.6
       ],
       "rotation_deg": [
@@ -10277,10 +10277,10 @@
         "size_m": [
           0.45,
           0.55,
-          0.01
+          0.005
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0281",
       "pattern": {
         "count": 1,
@@ -10293,7 +10293,7 @@
       "position_m": [
         1.75,
         0.48,
-        1.008
+        1.006
       ],
       "rotation_deg": [
         0.0,
@@ -10314,7 +10314,7 @@
           0.06
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.seat_base_right",
       "part_number": "TRUCK-0282",
       "pattern": {
         "count": 1,
@@ -10325,8 +10325,8 @@
         ]
       },
       "position_m": [
-        1.31,
-        0.48,
+        1.4615,
+        0.513896246,
         1.6
       ],
       "rotation_deg": [
@@ -10343,7 +10343,7 @@
       "name": "Sleeper bunk base",
       "parameters": {
         "size_m": [
-          0.65,
+          0.42,
           1.7,
           0.08
         ]
@@ -10359,7 +10359,7 @@
         ]
       },
       "position_m": [
-        2.35,
+        2.52,
         0.0,
         1.07
       ],
@@ -10377,12 +10377,12 @@
       "name": "Sleeper bunk mattress",
       "parameters": {
         "size_m": [
-          0.65,
+          0.42,
           1.65,
           0.14
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.sleeper_base",
       "part_number": "TRUCK-0284",
       "pattern": {
         "count": 1,
@@ -10393,7 +10393,7 @@
         ]
       },
       "position_m": [
-        2.35,
+        2.52,
         0.0,
         1.18
       ],
@@ -10450,7 +10450,7 @@
           0.22
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.dashboard",
       "part_number": "TRUCK-0286",
       "pattern": {
         "count": 1,
@@ -10461,9 +10461,9 @@
         ]
       },
       "position_m": [
-        1.42,
+        1.38,
         0.35,
-        1.62
+        1.68
       ],
       "rotation_deg": [
         0.0,
@@ -10484,7 +10484,7 @@
           0.25
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.dashboard",
       "part_number": "TRUCK-0287",
       "pattern": {
         "count": 1,
@@ -10518,7 +10518,7 @@
           0.16
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.dashboard",
       "part_number": "TRUCK-0288",
       "pattern": {
         "count": 1,
@@ -10529,7 +10529,7 @@
         ]
       },
       "position_m": [
-        1.3,
+        1.3165,
         -0.55,
         1.45
       ],
@@ -10552,7 +10552,7 @@
           0.03
         ]
       },
-      "parent": "cabin.seat_base_left",
+      "parent": "cabin.dashboard",
       "part_number": "TRUCK-0289",
       "pattern": {
         "count": 1,
@@ -10596,7 +10596,7 @@
         ]
       },
       "position_m": [
-        0.285,
+        0.245,
         -0.82,
         1.08
       ],
@@ -10630,7 +10630,7 @@
         ]
       },
       "position_m": [
-        0.285,
+        0.245,
         0.82,
         1.08
       ],
@@ -10664,7 +10664,7 @@
         ]
       },
       "position_m": [
-        0.285,
+        0.245,
         -0.58,
         0.98
       ],
@@ -10687,7 +10687,7 @@
           0.08
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.headlight_right",
       "part_number": "TRUCK-0293",
       "pattern": {
         "count": 1,
@@ -10698,7 +10698,7 @@
         ]
       },
       "position_m": [
-        0.285,
+        0.245,
         0.58,
         0.98
       ],
@@ -10767,7 +10767,7 @@
       },
       "position_m": [
         3.6,
-        -1.242,
+        -1.2325,
         1.14
       ],
       "rotation_deg": [
@@ -10789,7 +10789,7 @@
           0.05
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.headlight_right",
       "part_number": "TRUCK-0296",
       "pattern": {
         "count": 5,
@@ -10801,7 +10801,7 @@
       },
       "position_m": [
         3.6,
-        1.242,
+        1.2325,
         1.14
       ],
       "rotation_deg": [
@@ -10857,7 +10857,7 @@
           0.28
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.headlight_right",
       "part_number": "TRUCK-0298",
       "pattern": {
         "count": 1,
@@ -10891,7 +10891,7 @@
           0.14
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.tail_left",
       "part_number": "TRUCK-0299",
       "pattern": {
         "count": 1,
@@ -10925,7 +10925,7 @@
           0.14
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.tail_right",
       "part_number": "TRUCK-0300",
       "pattern": {
         "count": 1,
@@ -10993,7 +10993,7 @@
           0.15
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.tail_left",
       "part_number": "TRUCK-0302",
       "pattern": {
         "count": 1,
@@ -11004,7 +11004,7 @@
         ]
       },
       "position_m": [
-        8.478,
+        8.475999999999999,
         0.0,
         1.5
       ],
@@ -11027,7 +11027,7 @@
           0.04
         ]
       },
-      "parent": "lighting.headlight_left",
+      "parent": "lighting.plate_rear",
       "part_number": "TRUCK-0303",
       "pattern": {
         "count": 1,
@@ -11050,6 +11050,2408 @@
       "subsystem": "lighting"
     },
     {
+      "id": "brakes.air_dryer",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Air dryer",
+      "parameters": {
+        "diameter_m": 0.08,
+        "end_m": [
+          2.5,
+          -0.22,
+          0.58
+        ],
+        "start_m": [
+          2.5,
+          -0.22,
+          0.3
+        ]
+      },
+      "parent": "brakes.front_left_rotor",
+      "part_number": "TRUCK-0304",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "fuel.water_separator",
+      "kind": "rod",
+      "material_id": "aluminum_6061_t6",
+      "name": "Fuel water separator",
+      "parameters": {
+        "diameter_m": 0.06,
+        "end_m": [
+          2.9,
+          -0.95,
+          0.58
+        ],
+        "start_m": [
+          2.9,
+          -0.95,
+          0.4
+        ]
+      },
+      "parent": "fuel.tank",
+      "part_number": "TRUCK-0305",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuel"
+    },
+    {
+      "id": "cabin.brake_pedal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Brake pedal arm",
+      "parameters": {
+        "diameter_m": 0.022,
+        "end_m": [
+          1.42,
+          0.32,
+          1.17
+        ],
+        "start_m": [
+          1.45,
+          0.32,
+          1.32
+        ]
+      },
+      "parent": "cabin.dashboard",
+      "part_number": "TRUCK-0306",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.brake_pedal_pad",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Brake pedal pad",
+      "parameters": {
+        "size_m": [
+          0.025,
+          0.1,
+          0.14
+        ]
+      },
+      "parent": "cabin.brake_pedal",
+      "part_number": "TRUCK-0307",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.41,
+        0.32,
+        1.09
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.clutch_pedal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Clutch pedal arm",
+      "parameters": {
+        "diameter_m": 0.022,
+        "end_m": [
+          1.42,
+          0.2,
+          1.17
+        ],
+        "start_m": [
+          1.45,
+          0.2,
+          1.32
+        ]
+      },
+      "parent": "cabin.dashboard",
+      "part_number": "TRUCK-0308",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.clutch_pedal_pad",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Clutch pedal pad",
+      "parameters": {
+        "size_m": [
+          0.025,
+          0.1,
+          0.14
+        ]
+      },
+      "parent": "cabin.clutch_pedal",
+      "part_number": "TRUCK-0309",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.41,
+        0.2,
+        1.09
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.accelerator_pedal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Accelerator pedal arm",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.43,
+          0.58,
+          1.17
+        ],
+        "start_m": [
+          1.48,
+          0.58,
+          1.2
+        ]
+      },
+      "parent": "cabin.dashboard",
+      "part_number": "TRUCK-0310",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.accelerator_pedal_pad",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Accelerator pedal pad",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.08,
+          0.12
+        ]
+      },
+      "parent": "cabin.accelerator_pedal",
+      "part_number": "TRUCK-0311",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.42,
+        0.58,
+        1.1
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.gear_shifter",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Gear shifter lever",
+      "parameters": {
+        "diameter_m": 0.025,
+        "end_m": [
+          1.85,
+          0.0,
+          1.78
+        ],
+        "start_m": [
+          1.85,
+          0.0,
+          1.53
+        ]
+      },
+      "parent": "cabin.center_console",
+      "part_number": "TRUCK-0312",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "cabin.gear_shifter_knob",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Gear shifter knob",
+      "parameters": {
+        "size_m": [
+          0.06,
+          0.06,
+          0.06
+        ]
+      },
+      "parent": "cabin.gear_shifter",
+      "part_number": "TRUCK-0313",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.85,
+        0.0,
+        1.81
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "chassis.mudflap_front_left",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Front mudflap, left",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.3,
+          0.42
+        ]
+      },
+      "parent": "chassis.rail_left",
+      "part_number": "TRUCK-0314",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.88,
+        -1.02,
+        0.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "chassis"
+    },
+    {
+      "id": "chassis.mudflap_front_right",
+      "kind": "box",
+      "material_id": "rubber_tire",
+      "name": "Front mudflap, right",
+      "parameters": {
+        "size_m": [
+          0.02,
+          0.3,
+          0.42
+        ]
+      },
+      "parent": "chassis.rail_right",
+      "part_number": "TRUCK-0315",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.88,
+        1.02,
+        0.42
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "chassis"
+    },
+    {
+      "id": "electrical.battery_disconnect",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Battery disconnect switch",
+      "parameters": {
+        "size_m": [
+          0.07,
+          0.07,
+          0.05
+        ]
+      },
+      "parent": "electrical.battery_left",
+      "part_number": "TRUCK-0316",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.3,
+        -0.7,
+        0.765
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "electrical"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.4355950864665639,
+          -0.8800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          1.4355950864665639,
+          -0.9000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "TRUCK-0317",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.35,
+          -0.8800000000000001,
+          0.565
+        ],
+        "start_m": [
+          1.35,
+          -0.9000000000000001,
+          0.565
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "TRUCK-0318",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.2644049135334363,
+          -0.8800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          1.2644049135334363,
+          -0.9000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "TRUCK-0319",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.2970993272936775,
+          -0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          1.2970993272936775,
+          -0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "TRUCK-0320",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_left_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front left 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.4029006727063227,
+          -0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          1.4029006727063227,
+          -0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.front_left_wheel",
+      "part_number": "TRUCK-0321",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.4355950864665639,
+          0.8800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          1.4355950864665639,
+          0.9000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "TRUCK-0322",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.35,
+          0.8800000000000001,
+          0.565
+        ],
+        "start_m": [
+          1.35,
+          0.9000000000000001,
+          0.565
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "TRUCK-0323",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.2644049135334363,
+          0.8800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          1.2644049135334363,
+          0.9000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "TRUCK-0324",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.2970993272936775,
+          0.9485000000000001,
+          0.2944999995062547
+        ],
+        "start_m": [
+          1.2970993272936775,
+          0.9685000000000001,
+          0.2944999995062547
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "TRUCK-0325",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_front_right_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, front right 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          1.4029006727063227,
+          0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          1.4029006727063227,
+          0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.front_right_wheel",
+      "part_number": "TRUCK-0326",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_left_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner left 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.390500000466564,
+          -0.5800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          6.390500000466564,
+          -0.6000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.rear_inner_left_wheel",
+      "part_number": "TRUCK-0327",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_left_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner left 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.3,
+          -0.6485000000000001,
+          0.6555
+        ],
+        "start_m": [
+          6.3,
+          -0.6685000000000001,
+          0.6555
+        ]
+      },
+      "parent": "wheels.rear_inner_left_wheel",
+      "part_number": "TRUCK-0328",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_left_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner left 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.209499999533436,
+          -0.5800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          6.209499999533436,
+          -0.6000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.rear_inner_left_wheel",
+      "part_number": "TRUCK-0329",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_left_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner left 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.247099327293677,
+          -0.5800000000000001,
+          0.38449999950625474
+        ],
+        "start_m": [
+          6.247099327293677,
+          -0.6000000000000001,
+          0.38449999950625474
+        ]
+      },
+      "parent": "wheels.rear_inner_left_wheel",
+      "part_number": "TRUCK-0330",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_left_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner left 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.352900672706323,
+          -0.5800000000000001,
+          0.38449999950625474
+        ],
+        "start_m": [
+          6.352900672706323,
+          -0.6000000000000001,
+          0.38449999950625474
+        ]
+      },
+      "parent": "wheels.rear_inner_left_wheel",
+      "part_number": "TRUCK-0331",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_right_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner right 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.390500000466564,
+          0.5800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          6.390500000466564,
+          0.6000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.rear_inner_right_wheel",
+      "part_number": "TRUCK-0332",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_right_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner right 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.3,
+          0.6485000000000001,
+          0.6555
+        ],
+        "start_m": [
+          6.3,
+          0.6685000000000001,
+          0.6555
+        ]
+      },
+      "parent": "wheels.rear_inner_right_wheel",
+      "part_number": "TRUCK-0333",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_right_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner right 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.209499999533436,
+          0.5800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          6.209499999533436,
+          0.6000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.rear_inner_right_wheel",
+      "part_number": "TRUCK-0334",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_right_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner right 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.247099327293677,
+          0.5800000000000001,
+          0.38449999950625474
+        ],
+        "start_m": [
+          6.247099327293677,
+          0.6000000000000001,
+          0.38449999950625474
+        ]
+      },
+      "parent": "wheels.rear_inner_right_wheel",
+      "part_number": "TRUCK-0335",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_inner_right_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear inner right 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.352900672706323,
+          0.5800000000000001,
+          0.38449999950625474
+        ],
+        "start_m": [
+          6.352900672706323,
+          0.6000000000000001,
+          0.38449999950625474
+        ]
+      },
+      "parent": "wheels.rear_inner_right_wheel",
+      "part_number": "TRUCK-0336",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_left_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer left 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.385595086466564,
+          -0.8800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          6.385595086466564,
+          -0.9000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.rear_outer_left_wheel",
+      "part_number": "TRUCK-0337",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_left_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer left 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.3,
+          -0.8800000000000001,
+          0.565
+        ],
+        "start_m": [
+          6.3,
+          -0.9000000000000001,
+          0.565
+        ]
+      },
+      "parent": "wheels.rear_outer_left_wheel",
+      "part_number": "TRUCK-0338",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_left_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer left 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.214404913533436,
+          -0.8800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          6.214404913533436,
+          -0.9000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.rear_outer_left_wheel",
+      "part_number": "TRUCK-0339",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_left_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer left 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.247099327293677,
+          -0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          6.247099327293677,
+          -0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.rear_outer_left_wheel",
+      "part_number": "TRUCK-0340",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_left_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer left 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.352900672706323,
+          -0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          6.352900672706323,
+          -0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.rear_outer_left_wheel",
+      "part_number": "TRUCK-0341",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_right_0",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer right 0",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.385595086466564,
+          0.8800000000000001,
+          0.5028115294937452
+        ],
+        "start_m": [
+          6.385595086466564,
+          0.9000000000000001,
+          0.5028115294937452
+        ]
+      },
+      "parent": "wheels.rear_outer_right_wheel",
+      "part_number": "TRUCK-0342",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_right_1",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer right 1",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.3,
+          0.8800000000000001,
+          0.565
+        ],
+        "start_m": [
+          6.3,
+          0.9000000000000001,
+          0.565
+        ]
+      },
+      "parent": "wheels.rear_outer_right_wheel",
+      "part_number": "TRUCK-0343",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_right_2",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer right 2",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.214404913533436,
+          0.8800000000000001,
+          0.5028115294937453
+        ],
+        "start_m": [
+          6.214404913533436,
+          0.9000000000000001,
+          0.5028115294937453
+        ]
+      },
+      "parent": "wheels.rear_outer_right_wheel",
+      "part_number": "TRUCK-0344",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_right_3",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer right 3",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.247099327293677,
+          0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          6.247099327293677,
+          0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.rear_outer_right_wheel",
+      "part_number": "TRUCK-0345",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.lug_bolt_rear_outer_right_4",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Wheel lug bolt, rear outer right 4",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          6.352900672706323,
+          0.8800000000000001,
+          0.4021884705062547
+        ],
+        "start_m": [
+          6.352900672706323,
+          0.9000000000000001,
+          0.4021884705062547
+        ]
+      },
+      "parent": "wheels.rear_outer_right_wheel",
+      "part_number": "TRUCK-0346",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "suspension.u_bolt_nut_front_left",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Front U-bolt nut pair, left",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.02
+        ]
+      },
+      "parent": "suspension.u_bolt_front_left",
+      "part_number": "TRUCK-0347",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.3,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.2,
+        -0.62,
+        0.684
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.u_bolt_nut_rear_left",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear U-bolt nut pair, left",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.02
+        ]
+      },
+      "parent": "suspension.u_bolt_rear_left",
+      "part_number": "TRUCK-0348",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.4,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.138999999999999,
+        -0.634,
+        0.675
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "chassis.crossmember_nut_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Crossmember nut, left",
+      "parameters": {
+        "diameter_m": 0.032,
+        "end_m": [
+          1.0,
+          -0.57,
+          0.78
+        ],
+        "start_m": [
+          1.0,
+          -0.51,
+          0.78
+        ]
+      },
+      "parent": "chassis.crossmember_bolt_left",
+      "part_number": "TRUCK-0349",
+      "pattern": {
+        "count": 7,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "chassis"
+    },
+    {
+      "id": "cargo.roof_bow_washer_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Roof bow washer, left",
+      "parameters": {
+        "diameter_m": 0.026,
+        "end_m": [
+          3.3,
+          -1.18,
+          3.3055
+        ],
+        "start_m": [
+          3.3,
+          -1.15,
+          3.3055
+        ]
+      },
+      "parent": "cargo.roof_bow_bolt_left",
+      "part_number": "TRUCK-0350",
+      "pattern": {
+        "count": 5,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cargo"
+    },
+    {
+      "id": "cargo.door_hinge_bolt_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear door hinge bolt, left",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          8.4835,
+          -1.1524999999999999,
+          1.3475000000000001
+        ],
+        "start_m": [
+          8.433499999999999,
+          -1.1524999999999999,
+          1.3475000000000001
+        ]
+      },
+      "parent": "cargo.door_hinge_left",
+      "part_number": "TRUCK-0351",
+      "pattern": {
+        "count": 3,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.8
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cargo"
+    },
+    {
+      "id": "cab.door_hinge_bolt_left",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Cab door hinge bolt, left",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.035
+        ]
+      },
+      "parent": "cab.door_lower_left",
+      "part_number": "TRUCK-0352",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.45
+        ]
+      },
+      "position_m": [
+        0.72,
+        -1.101,
+        1.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cab"
+    },
+    {
+      "id": "suspension.shock_bolt_front_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front shock bolt, left",
+      "parameters": {
+        "diameter_m": 0.015,
+        "end_m": [
+          1.2289999999999999,
+          -0.7,
+          0.9
+        ],
+        "start_m": [
+          1.2289999999999999,
+          -0.76,
+          0.9
+        ]
+      },
+      "parent": "suspension.front_shock_left",
+      "part_number": "TRUCK-0353",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.shock_bolt_rear_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear shock bolt, left",
+      "parameters": {
+        "diameter_m": 0.015,
+        "end_m": [
+          6.1,
+          -0.7,
+          0.9590000000000001
+        ],
+        "start_m": [
+          6.1,
+          -0.76,
+          0.9590000000000001
+        ]
+      },
+      "parent": "suspension.rear_shock_left",
+      "part_number": "TRUCK-0354",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "cabin.seat_mount_bolt_left",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Seat mount bolt, left",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          1.65,
+          -0.7364999999999999,
+          1.2085000000000001
+        ],
+        "start_m": [
+          1.65,
+          -0.7364999999999999,
+          1.1685
+        ]
+      },
+      "parent": "cabin.seat_base_left",
+      "part_number": "TRUCK-0355",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.35,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "suspension.u_bolt_nut_front_right",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Front U-bolt nut pair, right",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.02
+        ]
+      },
+      "parent": "suspension.u_bolt_front_right",
+      "part_number": "TRUCK-0356",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.3,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.2,
+        0.62,
+        0.684
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.u_bolt_nut_rear_right",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear U-bolt nut pair, right",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.02
+        ]
+      },
+      "parent": "suspension.u_bolt_rear_right",
+      "part_number": "TRUCK-0357",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.4,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        6.138999999999999,
+        0.634,
+        0.675
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "chassis.crossmember_nut_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Crossmember nut, right",
+      "parameters": {
+        "diameter_m": 0.032,
+        "end_m": [
+          1.0,
+          0.5685,
+          0.78
+        ],
+        "start_m": [
+          1.0,
+          0.5085000000000001,
+          0.78
+        ]
+      },
+      "parent": "chassis.crossmember_bolt_right",
+      "part_number": "TRUCK-0358",
+      "pattern": {
+        "count": 7,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "chassis"
+    },
+    {
+      "id": "cargo.roof_bow_washer_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Roof bow washer, right",
+      "parameters": {
+        "diameter_m": 0.026,
+        "end_m": [
+          3.3,
+          1.18,
+          3.3055
+        ],
+        "start_m": [
+          3.3,
+          1.15,
+          3.3055
+        ]
+      },
+      "parent": "cargo.roof_bow_bolt_right",
+      "part_number": "TRUCK-0359",
+      "pattern": {
+        "count": 5,
+        "offset_m": [
+          1.05,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cargo"
+    },
+    {
+      "id": "cargo.door_hinge_bolt_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear door hinge bolt, right",
+      "parameters": {
+        "diameter_m": 0.012,
+        "end_m": [
+          8.4835,
+          1.1524999999999999,
+          1.3475000000000001
+        ],
+        "start_m": [
+          8.433499999999999,
+          1.1524999999999999,
+          1.3475000000000001
+        ]
+      },
+      "parent": "cargo.door_hinge_right",
+      "part_number": "TRUCK-0360",
+      "pattern": {
+        "count": 3,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.8
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cargo"
+    },
+    {
+      "id": "cab.door_hinge_bolt_right",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Cab door hinge bolt, right",
+      "parameters": {
+        "size_m": [
+          0.035,
+          0.035,
+          0.035
+        ]
+      },
+      "parent": "cab.door_lower_right",
+      "part_number": "TRUCK-0361",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.0,
+          0.0,
+          -0.45
+        ]
+      },
+      "position_m": [
+        0.72,
+        1.101,
+        1.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cab"
+    },
+    {
+      "id": "suspension.shock_bolt_front_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front shock bolt, right",
+      "parameters": {
+        "diameter_m": 0.015,
+        "end_m": [
+          1.2289999999999999,
+          0.7,
+          0.9
+        ],
+        "start_m": [
+          1.2289999999999999,
+          0.76,
+          0.9
+        ]
+      },
+      "parent": "suspension.front_shock_right",
+      "part_number": "TRUCK-0362",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "suspension.shock_bolt_rear_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear shock bolt, right",
+      "parameters": {
+        "diameter_m": 0.015,
+        "end_m": [
+          6.1,
+          0.7,
+          0.9590000000000001
+        ],
+        "start_m": [
+          6.1,
+          0.76,
+          0.9590000000000001
+        ]
+      },
+      "parent": "suspension.rear_shock_right",
+      "part_number": "TRUCK-0363",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "suspension"
+    },
+    {
+      "id": "cabin.seat_mount_bolt_right",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Seat mount bolt, right",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          1.65,
+          0.7364999999999999,
+          1.2085000000000001
+        ],
+        "start_m": [
+          1.65,
+          0.7364999999999999,
+          1.1685
+        ]
+      },
+      "parent": "cabin.seat_base_right",
+      "part_number": "TRUCK-0364",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          0.35,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cabin"
+    },
+    {
+      "id": "chassis.cab_mount_washer",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Cab mount washer",
+      "parameters": {
+        "diameter_m": 0.05,
+        "end_m": [
+          0.955,
+          -0.5065000000000001,
+          0.8885
+        ],
+        "start_m": [
+          0.955,
+          -0.5065000000000001,
+          0.8785
+        ]
+      },
+      "parent": "chassis.cab_mount_bolt",
+      "part_number": "TRUCK-0365",
+      "pattern": {
+        "count": 2,
+        "offset_m": [
+          1.6,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "chassis"
+    },
+    {
       "id": "chassis.mounting_plate",
       "kind": "plate",
       "material_id": "steel_1018_nominal",
@@ -11063,7 +13465,7 @@
         "thickness_m": 0.012,
         "width_m": 0.08
       },
-      "parent": "chassis.rail_left",
+      "parent": "chassis.crossmember",
       "part_number": "TRK-PLT-001",
       "pattern": {
         "count": 1,
@@ -11093,6 +13495,229 @@
     "length": 8.5,
     "width": 2.5
   },
+  "joints": [
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_left_wheel",
+      "id": "wheel_spin_front_left",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.front_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_right_wheel",
+      "id": "wheel_spin_front_right",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.front_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_inner_left_wheel",
+      "id": "wheel_spin_rear_inner_left",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_inner_right_wheel",
+      "id": "wheel_spin_rear_inner_right",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_outer_left_wheel",
+      "id": "wheel_spin_rear_outer_left",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_outer_right_wheel",
+      "id": "wheel_spin_rear_outer_right",
+      "lower_limit": -3.14,
+      "parent_id": "wheels.rear_axle",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.48,
+        -0.05,
+        1.1
+      ],
+      "component_id": "steering.wheel_ring",
+      "id": "steering_wheel_spin",
+      "lower_limit": -3.14,
+      "parent_id": "steering.gearbox",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "cab.door_lower_left",
+      "id": "cab_door_hinge_left",
+      "lower_limit": -1.2,
+      "parent_id": "cab.floor",
+      "type": "revolute",
+      "upper_limit": 0.9
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "cab.door_lower_right",
+      "id": "cab_door_hinge_right",
+      "lower_limit": -0.9,
+      "parent_id": "cab.floor",
+      "type": "revolute",
+      "upper_limit": 1.2
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_shock_left",
+      "id": "suspension_travel_front_left",
+      "lower_limit": -0.06,
+      "parent_id": "suspension.front_leaf_left",
+      "type": "prismatic",
+      "upper_limit": 0.06
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_shock_left",
+      "id": "suspension_travel_rear_left",
+      "lower_limit": -0.06,
+      "parent_id": "suspension.rear_leaf_left",
+      "type": "prismatic",
+      "upper_limit": 0.06
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_shock_right",
+      "id": "suspension_travel_front_right",
+      "lower_limit": -0.06,
+      "parent_id": "suspension.front_leaf_right",
+      "type": "prismatic",
+      "upper_limit": 0.06
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_shock_right",
+      "id": "suspension_travel_rear_right",
+      "lower_limit": -0.06,
+      "parent_id": "suspension.rear_leaf_right",
+      "type": "prismatic",
+      "upper_limit": 0.06
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.driveshaft_front",
+      "id": "driveshaft_front_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.transmission_case",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.driveshaft_rear",
+      "id": "driveshaft_rear_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.center_bearing",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "powertrain.differential",
+      "id": "differential_spin",
+      "lower_limit": -3.14,
+      "parent_id": "powertrain.driveshaft_rear",
+      "type": "revolute",
+      "upper_limit": 3.14
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "thermal.fan_hub",
+      "id": "fan_spin",
+      "lower_limit": -3.14,
+      "parent_id": "thermal.fan_shroud",
+      "type": "revolute",
+      "upper_limit": 3.14
+    }
+  ],
   "mass_budget_kg": 12000.0,
   "schema": "loop.assembly-spec.v1",
   "vehicle_class": "truck"

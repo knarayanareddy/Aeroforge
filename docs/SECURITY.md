@@ -35,8 +35,9 @@ checks, or the independent checker; never from an LLM.
 - **No network:** adapters do not make network calls. Network is used only by
   setup/container/CI package installation.
 - **CAM safety:** stock-removal and collision simulation must pass, and output
-  still carries a human-review requirement. Automated CAM pass is not permission
-  to cut metal.
+  still carries `review.human_review_required: true`,
+  `review.human_review_status: "pending"`, and `review.cut_authorized: false`.
+  Automated CAM pass is not permission to cut metal.
 
 ## Untrusted specs and deployment
 
@@ -53,13 +54,16 @@ checks, or the independent checker; never from an LLM.
 ## Supply chain
 
 - Rust dependencies are locked by `Cargo.lock`.
-- Python packages are installed from conda-forge by `scripts/setup_toolchain.sh`
-  with pins for Python 3.11, CadQuery 2.8.0, Gmsh 4.15.2, CalculiX 2.24; some
-  supporting packages are resolved at setup time. The micromamba download and
-  conda packages are not digest-verified by this repository.
+- Python packages are installed by `scripts/setup_toolchain.sh` from
+  `scripts/environment.lock.txt`, which pins 340 package URLs; micromamba 2.10.0
+  is pinned by URL and SHA-256. The conda package files themselves are not
+  individually digest-verified by this repository. A fresh local environment
+  built from the lock file imported the required CAD/FEA/drawing packages.
 - Docker base tags and GitHub Actions references are pinned by tag/major version,
   not by digest. Pin digests and verify checksums before regulated or
-  high-assurance use.
+  high-assurance use. GitHub Actions run `52284974468` passed required jobs for
+  commit `7e87d51`; the phase-3 tree is not yet run there. The Docker image is
+  still unbuilt on this host.
 - Report suspected vulnerabilities privately to the repository owner (for
   example through the repository's private security advisory channel). Do not
   include exploit details in a public issue. No bug-bounty or response SLA is

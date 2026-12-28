@@ -20,71 +20,109 @@ includes no cargo or occupants and is not a legal weight rating.
 
 ## What is modelled
 
-- Bicycle: diamond frame tubes, fork, 24-spoke wheels, rotors, chainring,
-  cranks, pedals, chain runs, cassette, derailleurs, brake calipers, levers and
-  cables, saddle, grips, lights, reflectors, rack, fenders, stays, bolts, and
-  one steel mounting plate bracket (`frame.mounting_plate`) for qualification.
+- Bicycle: diamond frame tubes, fork, 24-spoke wheels, axles, rotors,
+  chainring, cranks, pedals, chain runs, cassette, derailleurs, brake calipers,
+  brake pads, levers and cables, headset bearing cups, saddle, grips, lights,
+  reflectors, pedal reflectors, rack, fenders, stays, representative bolts and
+  washers, and one steel mounting plate bracket (`frame.mounting_plate`) for
+  qualification.
 - Car: body panels, bumpers, roof, glass, lights, mirrors, hinges, latches, door
-  hardware, four wheels with 5-spoke rims, rotors, calipers and hoses, control
-  arms, springs, shocks, subframes, anti-roll bars, steering, engine block and
-  internals, transmission gears, driveshaft, differential, exhaust, cooling,
-  electrical, fuel system, cabin parts, and one steel mounting plate bracket
-  (`body.mounting_plate`) for qualification.
+  hardware, four wheels with 5-spoke rims, rotors, calipers and hoses, brake
+  booster, master cylinder and fluid reservoir, brake and accelerator pedals,
+  gear shifter and cable, control arms, springs, shocks, subframes, anti-roll
+  bars, steering, engine block and internals, flywheel, transmission gears,
+  driveshaft, differential, exhaust with oxygen sensor, cooling with washer
+  reservoir and hose, electrical, fuel system, cabin parts, lug wrench, and one
+  steel mounting plate bracket (`body.mounting_plate`) for qualification.
 - Truck: ladder frame, crossmembers, gussets, mounts, bolts, cargo box panels,
   doors, bows, ribs, rails, hinges, lights, cab shell, glass, doors, mirrors,
-  steps, air horns, six wheels, rotors, calipers, slack adjusters, brake
-  chambers, leaf springs, hangers, shocks, U-bolts, steering, engine and
-  internals, transmission, driveshaft, axle, exhaust stack, cooling, fuel and
-  air tanks, batteries, seats, sleeper bunk, dashboard, lighting, and one steel
-  mounting plate bracket (`chassis.mounting_plate`) for qualification.
+  steps, grab handles, air horns, six wheels, rotors, calipers, slack adjusters,
+  brake chambers, air compressor and air dryer, front and rear mud flaps, leaf
+  springs, hangers, shocks, U-bolts, steering, engine and internals,
+  transmission, driveshaft, axle, exhaust stack, cooling, fuel and air tanks,
+  fuel water separator, batteries with disconnect switch, brake/clutch/
+  accelerator pedals, gear shifter, seats, sleeper bunk, dashboard, lighting,
+  and one steel mounting plate bracket (`chassis.mounting_plate`) for
+  qualification.
 
-## Current pack totals (2026-12-28, phase 2)
+## Current pack totals (2026-12-28, phase 3)
 
-| Pack | Component types | Instances | Extents L x W x H (m) | BOM mass (kg) | Budget (kg) | Roots / parent links / max depth | Qualification plate |
-| --- | ---: | ---: | --- | ---: | ---: | --- | --- |
-| Bicycle | 77 | 80 | 1.80 x 0.62 x 1.10 | 15.246 | 20 | 5 / 72 / 1 | `frame.mounting_plate` (`BIKE-PLT-001`) |
-| Car | 240 | 268 | 4.70 x 1.85 x 1.45 | 1,702.545 | 2,000 | 11 / 229 / 1 | `body.mounting_plate` (`CAR-PLT-001`) |
-| Truck | 304 | 437 | 8.50 x 2.50 x 3.40 | 10,951.281 | 12,000 | 14 / 290 / 1 | `chassis.mounting_plate` (`TRK-PLT-001`) |
+| Pack | Component types | Instances | Extents L x W x H (m) | BOM mass (kg) | Budget (kg) | Roots / parent links / max depth | Joints | Qualification plate |
+| --- | ---: | ---: | --- | ---: | ---: | --- | --- | --- |
+| Bicycle | 89 | 101 | 1.80 x 0.62 x 1.10 | 14.395 | 20 | 5 / 84 / 8 | 9 revolute | `frame.mounting_plate` (`BIKE-PLT-001`) |
+| Car | 295 | 337 | 4.70 x 1.85 x 1.45 | 1,628.893 | 2,000 | 11 / 284 / 5 | 13 revolute, 4 prismatic | `body.mounting_plate` (`CAR-PLT-001`) |
+| Truck | 366 | 533 | 8.50 x 2.50 x 3.40 | 10,521.864 | 12,000 | 14 / 352 / 6 | 13 revolute, 4 prismatic | `chassis.mounting_plate` (`TRK-PLT-001`) |
 
-## Hierarchy and qualification bracket
+## Hierarchy, joints, and qualification bracket
 
-- Every component except one root per subsystem has a `parent` field. The root
-  is the first component generated for that subsystem; all other components in
-  the same subsystem point to that root. Parent links stay inside one subsystem
-  and are acyclic.
+- Every component except one root per subsystem has a `parent` field. Each
+  subsystem root is the designated component in the generator (for wheels, the
+  axle beam) and all other components form a multi-level tree inside that
+  subsystem. Parent links stay inside one subsystem and are acyclic. Maximum
+  depth is 8 (bicycle), 5 (car), and 6 (truck).
+- Each pack has a top-level `joints` array of explicit kinematic joints. The
+  current sets cover wheel spin (all wheels, revolute about the axle), bicycle
+  fork steering, cranks, pedals, cassette, jockey wheel and kickstand, car
+  steering wheel, four door hinges, four suspension shock travel joints,
+  driveshaft, differential, transmission input shaft and cooling fan, and truck
+  steering wheel, two cab door hinges, four suspension travel joints,
+  driveshaft sections, differential and cooling fan. These are topological
+  links and single-joint range-of-motion inputs for the kinematics adapter; no
+  dynamics, clearances, or swept-volume checks are included.
 - Each pack has exactly one `plate` bracket, made of `steel_1018_nominal`, with
   the contract plate dimensions 0.12 x 0.08 x 0.012 m and four 8 mm through
   holes. Its position is inside the existing envelope, so it does not change
   the pack extents or scale ratio. It exists so the real plate CAD -> QA -> FEA
   -> drawing -> CAM chain can qualify a physical part from each vehicle pack.
-- The bracket added about 0.88 kg to each pack's BOM mass. All pack masses
-  remain below their budgets.
+- Representative fastener detail was added as actual closed solids: wheel lug
+  bolts, brake caliper bolts, door hinge bolts, subframe bolts and nuts, seat
+  mount bolts, engine mount bolts (car), U-bolt nuts, chassis crossmember nuts,
+  roof-bow washers, cargo and cab hinge bolts, shock bolts, seat mount bolts,
+  cab mount washers (truck), rack washers, caliper bolts, seat clamp bolt and
+  fender-stay bolts (bicycle). These are representative families, not a
+  complete fastener schedule.
 
 ## Simplifications and known limits
 
 - Geometry uses only the eight generic assembly kinds in
   `docs/ASSEMBLY_CONTRACTS.md`. Detailed parts are built from real closed
   solids, not loaded meshes.
+- Typical-part coverage was extended on 2026-12-28. The added parts are small
+  closed solids placed at functional locations, and all three packs pass the
+  default `assembly_interference` check with zero interference pairs and zero
+  overlap volume (touching contacts: 5 bicycle, 22 car, 23 truck).
+- Some earlier clearance shifts still leave parts detached from their mating
+  parts: car steering wheel ring/spokes/column, car rear anti-roll bar, truck
+  exhaust connector, truck oil dipstick, truck left battery cable, and truck
+  rear outer calipers. The car bellhousing was rebuilt as a short on-axis tube
+  with a flywheel inside and no shift. These remaining layouts are concept-level
+  and need connection fixes before engineering use.
 - A `wheel` has one `material_id`; these packs use `rubber_tire` for the whole
   wheel, so the BOM mass approximates a tyre-plus-wheel assembly rather than
   separating rim alloy from rubber.
-- Engine internals, gear sets, and some suspension parts are overlapping
-  representative solids inside their housings. They contribute volume and mass
-  but are not valid for service loads or kinematic motion.
+- Engine internals, gear sets, and some suspension and body parts were
+  separated or relocated into clear bands to remove solid overlaps. The packs
+  pass the default `assembly_interference` check with zero overlap, but they
+  are still representative concept solids, not valid for service loads or
+  kinematic motion.
 - Body and cargo skins are thin solid boxes. They are not stamped, formed, or
-  ruled panels. Interior trim, seals, hoses, wiring branches, fasteners, and
-  bearings are represented only by the listed components.
+  ruled panels. Interior trim, seals, hoses, wiring branches, and bearings are
+  represented only by the listed components. Fasteners are representative
+  families only; there is no complete fastener schedule, preload, thread
+  engagement, or locking detail.
 - Fluids, fuel, oil, coolant, cargo, riders, passengers, and luggage are not
   added to the BOM mass.
-- No 3D interference, fastener engagement, kinematics, crash, fatigue, NVH,
-  aero, or manufacturing (DFM) check has been run on these packs. They fit the
+- No 3D interference, fastener engagement, crash, fatigue, NVH, aero, or
+  manufacturing (DFM) check has been run by the generator. They fit the
   declared envelope by analytic geometry only.
 - The generator's self-check verifies schema keys, parameter rules, class
   envelope limits, required subsystems, instance counts, analytic bounds,
   analytic volume, mass budget, unique ids, parent references (same subsystem,
-  no cycles, exactly one root per subsystem), hierarchy depth, and the exact
-  qualification plate component. Real CadQuery STEP build and independent QA
-  are separate loop stages.
+  no cycles, exactly one root per subsystem), hierarchy depth, joint keys,
+  types, axes, limits, child uniqueness, parent references, resolved-tree
+  cycles, and the exact qualification plate component. Real CadQuery STEP
+  build, independent QA, interference scan, and kinematics are separate loop
+  stages.
 
 ## Reproduce
 

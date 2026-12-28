@@ -24,7 +24,7 @@ python3 examples/ten_plate_e2e.py --plates plate-08,plate-09,plate-10
 | G2 | passed_automated_only | 10/10 automated drawing checks; 29.252 s; human review pending |
 | G3 | passed | coupon error 1.131%; plate-01 stress change 0.899%, deflection change 0.13%; plate-03 stress change 1.736%; pytest True |
 | G4 | passed | 2 attempts, 6.0 mm -> 8.0 mm, finalized=True, 16.674 s |
-| G5 | passed | exit 0, 12 hashes verified, overcut=0, CAM crate tests=True, 19.981 s |
+| G5 | passed | exit 0, 12 hashes verified, overcut=0, CAM crate tests=True, human review pending / cut_authorized=false, 19.981 s |
 | G5B | passed | 10/10 plates finalized; total 300.309 s |
 
 ## Ten-plate E2E details

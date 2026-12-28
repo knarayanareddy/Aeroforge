@@ -5,7 +5,10 @@ This file is the source of truth for the multi-part assembly layer: `AssemblySpe
 manifest. It extends the single-part plate loop in [`CONTRACTS.md`](CONTRACTS.md).
 Phase 2 adds optional `parent` hierarchy, `assembly_integrity`, `assembly_draw`,
 the four-stage pipeline, and `qualify-component`; read
-[`ASSEMBLY_PHASE2.md`](ASSEMBLY_PHASE2.md) together with this file.
+[`ASSEMBLY_PHASE2.md`](ASSEMBLY_PHASE2.md) together with this file. Phase 3 adds
+optional `joints`, `assembly_interference`, `assembly_kinematics`, `vehicle_fea`,
+drawing reference annotations, and the seven-stage manifest v2; read
+[`ASSEMBLY_PHASE3.md`](ASSEMBLY_PHASE3.md) together with this file.
 All public JSON uses SI units. STEP files use millimetres.
 
 The assembly layer is for scale concept models. Five benchmark packs cover a

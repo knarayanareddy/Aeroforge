@@ -1,9 +1,11 @@
 //! Multi-part assembly evaluation: build -> independent QA -> mass properties
-//! and hierarchy -> general-arrangement drawing -> manifest.
+//! and hierarchy -> interference -> kinematics -> coarse whole-vehicle FEA ->
+//! annotated concept GA drawing -> manifest.
 //!
 //! This module is separate from the single-part plate pipeline. It calls the
 //! assembly adapters through the same strict process runner, then adds
 //! deterministic control-layer checks that do not trust adapter pass flags.
+//! The interference stage fails closed on any positive overlap volume.
 
 use crate::adapters::{run_adapter, AdapterOutcome, EngineConfig};
 use loop_assembly::AssemblySpec;
@@ -21,9 +23,12 @@ use uuid::Uuid;
 
 use crate::orchestrator::EngineError;
 
-pub const ASSEMBLY_MANIFEST_SCHEMA: &str = "loop.assembly-manifest.v1";
+pub const ASSEMBLY_MANIFEST_SCHEMA: &str = "loop.assembly-manifest.v2";
 pub const ASSEMBLY_QA_SCHEMA: &str = "loop.assembly-qa.v1";
 pub const ASSEMBLY_INTEGRITY_SCHEMA: &str = "loop.assembly-integrity.v1";
+pub const ASSEMBLY_INTERFERENCE_SCHEMA: &str = "loop.assembly-interference.v1";
+pub const ASSEMBLY_KINEMATICS_SCHEMA: &str = "loop.assembly-kinematics.v1";
+pub const VEHICLE_FEA_SCHEMA: &str = "loop.vehicle-fea.v1";
 pub const ASSEMBLY_DRAWING_SCHEMA: &str = "loop.assembly-drawing.v1";
 const VOLUME_REL_TOL: f64 = 0.005;
 const MASS_REL_TOL: f64 = 0.005;
@@ -36,6 +41,26 @@ const REQUIRED_INTEGRITY_CHECKS: [&str; 5] = [
     "cog_inside_envelope",
     "inertia_positive",
     "hierarchy_valid",
+];
+const REQUIRED_INTERFERENCE_CHECKS: [&str; 3] = [
+    "mapped_solids",
+    "no_interference",
+    "prefilter_complete",
+];
+const REQUIRED_KINEMATICS_CHECKS: [&str; 6] = [
+    "spec_valid",
+    "connected",
+    "acyclic",
+    "mobility_nonnegative",
+    "joints_mapped",
+    "rom_finite",
+];
+const REQUIRED_VEHICLE_FEA_CHECKS: [&str; 5] = [
+    "model_valid",
+    "solved_all_cases",
+    "reaction_balance",
+    "finite_results",
+    "stress_screen",
 ];
 const REQUIRED_DRAWING_VIEWS: [&str; 3] = ["top", "side", "front"];
 const REQUIRED_DRAWING_ARTIFACTS: [&str; 3] = [
@@ -97,6 +122,14 @@ pub struct AssemblyMetrics {
     pub inertia_kg_m2: Option<[[f64; 3]; 3]>,
     pub principal_moments_kg_m2: Option<[f64; 3]>,
     pub hierarchy: HierarchyMetrics,
+    pub explicit_joints: usize,
+    pub moving_joints: usize,
+    pub mobility: u32,
+    pub interference_pairs: u64,
+    pub total_overlap_volume_m3: f64,
+    pub interference_full_exact_scan: bool,
+    pub vehicle_fea_min_safety_factor: Option<f64>,
+    pub vehicle_fea_max_displacement_m: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -114,6 +147,9 @@ pub struct AssemblyManifest {
     pub engines: Vec<EngineInfo>,
     pub qa: Value,
     pub integrity: Value,
+    pub interference: Value,
+    pub kinematics: Value,
+    pub vehicle_fea: Value,
     pub drawing: Value,
     pub metrics: AssemblyMetrics,
     pub violations: Vec<String>,
@@ -287,7 +323,10 @@ fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> Result<(), EngineE
     Ok(())
 }
 
-/// Run build -> independent QA -> integrity -> drawing -> manifest for one AssemblySpec.
+/// Run build -> QA -> integrity -> interference -> kinematics -> vehicle FEA -> drawing -> manifest.
+///
+/// The run passes only when every stage passes. A positive part-to-part overlap fails the
+/// interference stage and therefore the whole manifest.
 pub fn run_assembly_evaluation(
     config: &EngineConfig,
     spec: &AssemblySpec,
@@ -305,7 +344,10 @@ pub fn run_assembly_evaluation(
     let material_mass = spec
         .mass_by_material()
         .map_err(|errors| EngineError::Input(errors.join("; ")))?;
-    let instance_count = spec.expanded_instance_count() as u64;
+    let kinematic_expected = spec
+        .kinematic_summary()
+        .map_err(|errors| EngineError::Input(errors.join("; ")))?;
+    let instance_count = kinematic_expected.instance_count as u64;
     let component_types = spec.component_type_count();
     let subsystem_counts = spec.subsystem_counts();
     let subsystems: Vec<String> = subsystem_counts.keys().cloned().collect();
@@ -326,8 +368,16 @@ pub fn run_assembly_evaluation(
     let mut engines: Vec<EngineInfo> = Vec::new();
     let mut qa_value = Value::Null;
     let mut integrity_value = Value::Null;
+    let mut interference_value = Value::Null;
+    let mut kinematics_value = Value::Null;
+    let mut vehicle_fea_value = Value::Null;
     let mut drawing_value = Value::Null;
     let mut check_passed = false;
+    let mut interference_pairs_count: u64 = 0;
+    let mut interference_overlap_volume = 0.0_f64;
+    let mut interference_full_exact_scan = false;
+    let mut fea_min_safety_factor: Option<f64> = None;
+    let mut fea_max_displacement_m: Option<f64> = None;
     let mut center_of_mass_m: Option<[f64; 3]> = None;
     let mut inertia_kg_m2: Option<[[f64; 3]; 3]> = None;
     let mut principal_moments_kg_m2: Option<[f64; 3]> = None;
@@ -829,7 +879,559 @@ pub fn run_assembly_evaluation(
         });
     }
 
-    // 4. General-arrangement drawing from the real STEP.
+    // 4. Part-to-part interference/contact gate. Any positive overlap fails.
+    if !check_passed {
+        stages.push(blocked_stage("assembly_interference", "assembly_check"));
+    } else {
+        let interference_request = AdapterRequest::new(
+            Uuid::new_v4().to_string(),
+            "assembly_interference",
+            AdapterInput {
+                assembly_spec: Some(spec_value.clone()),
+                ..Default::default()
+            },
+        );
+        let interference = run_adapter(
+            config,
+            &run_dir,
+            "assembly_interference",
+            "assembly_interference",
+            &interference_request,
+            &[("assembly.step", &model_step)],
+            config.interference_timeout,
+        )?;
+        let interference_engine = Some(interference.result.engine.clone());
+        let interference_declared = declared_names(&interference);
+        if interference.result.status == AdapterStatus::Passed
+            && !interference_declared.contains("assembly-interference.json")
+        {
+            return Err(controller_error(
+                "assembly_interference returned passed but did not declare assembly-interference.json",
+            ));
+        }
+        artifacts.extend(outcome_artifacts(&interference));
+        if let Some(engine) = &interference_engine {
+            record_engine(&mut engines, engine);
+        }
+        interference_value = read_job_json(
+            &interference.job_dir,
+            "assembly-interference.json",
+            "assembly_interference",
+        )?;
+        let shape_ok = validate_interference_shape(&interference_value)?;
+        let adapter_passed = interference.result.status == AdapterStatus::Passed;
+        let checks_object = interference_value.get("checks").and_then(Value::as_object);
+        let all_reported_checks = checks_object
+            .map(|checks| {
+                REQUIRED_INTERFERENCE_CHECKS
+                    .iter()
+                    .all(|name| checks.get(*name).and_then(Value::as_bool) == Some(true))
+            })
+            .unwrap_or(false);
+        let errors_empty = interference_value
+            .get("errors")
+            .and_then(Value::as_array)
+            .map(|errors| errors.is_empty())
+            .unwrap_or(false);
+        let reported_pairs = interference_value
+            .pointer("/summary/interference_pairs")
+            .and_then(Value::as_u64);
+        let reported_overlap = interference_value
+            .pointer("/summary/total_overlap_volume_m3")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value >= 0.0);
+        let reported_solid_count = interference_value
+            .pointer("/summary/solid_count")
+            .and_then(Value::as_u64);
+        let reported_mapped_count = interference_value
+            .pointer("/summary/mapped_count")
+            .and_then(Value::as_u64);
+        let reported_instance_count = interference_value
+            .pointer("/summary/instance_count")
+            .and_then(Value::as_u64);
+        let reported_touching = interference_value
+            .pointer("/summary/touching_pairs")
+            .and_then(Value::as_u64);
+        let pairs = interference_value
+            .get("pairs")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let pairs_truncated = interference_value
+            .get("pairs_truncated")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let full_exact_scan = interference_value
+            .pointer("/summary/full_exact_scan")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let no_interference_flag = checks_object
+            .and_then(|checks| checks.get("no_interference"))
+            .and_then(Value::as_bool);
+        let record_passed = shape_ok
+            && interference_value.get("passed").and_then(Value::as_bool) == Some(true)
+            && errors_empty
+            && all_reported_checks
+            && pairs.is_empty()
+            && reported_pairs == Some(0);
+        let pair_list_complete = pairs_truncated || reported_pairs == Some(pairs.len() as u64);
+        let no_interference_consistent = match (reported_pairs, no_interference_flag) {
+            (Some(count), Some(flag)) => flag == (count == 0),
+            _ => false,
+        };
+        let overlap_consistent = match (reported_pairs, reported_overlap) {
+            (Some(0), Some(volume)) => volume <= 1e-12,
+            (Some(count), Some(volume)) if count > 0 => volume > 0.0,
+            _ => false,
+        };
+        let control_counts = reported_instance_count == Some(instance_count)
+            && reported_solid_count == Some(instance_count)
+            && reported_mapped_count == Some(instance_count);
+        let control_consistency = shape_ok
+            && pair_list_complete
+            && no_interference_consistent
+            && overlap_consistent
+            && control_counts;
+        let control_no_interference = reported_pairs == Some(0)
+            && pairs.is_empty()
+            && no_interference_flag == Some(true);
+        interference_pairs_count = reported_pairs.unwrap_or(0);
+        interference_overlap_volume = reported_overlap.unwrap_or(0.0);
+        interference_full_exact_scan = full_exact_scan;
+
+        let mut checks: Vec<CheckResult> = Vec::new();
+        checks.push(CheckResult::new(
+            "adapter_passed",
+            adapter_passed,
+            if adapter_passed {
+                "assembly_interference returned status=passed".to_string()
+            } else {
+                interference
+                    .result
+                    .error
+                    .as_ref()
+                    .map(|err| format!("{}: {}", err.code, err.message))
+                    .unwrap_or_else(|| "assembly_interference returned status=failed".to_string())
+            },
+        ));
+        checks.push(CheckResult::new(
+            "interference_shape",
+            shape_ok,
+            if shape_ok {
+                "assembly-interference.json has the required schema and fields".to_string()
+            } else {
+                "assembly-interference.json is missing or has no valid record".to_string()
+            },
+        ));
+        checks.push(CheckResult::new(
+            "interference_passed",
+            record_passed,
+            format!(
+                "interference record reports passed={:?}, interference_pairs={:?}, pairs_listed={}",
+                interference_value.get("passed"), reported_pairs, pairs.len()
+            ),
+        ));
+        for name in REQUIRED_INTERFERENCE_CHECKS {
+            let passed = checks_object
+                .and_then(|checks| checks.get(name))
+                .and_then(Value::as_bool)
+                == Some(true);
+            checks.push(CheckResult::new(name, passed, "reported by assembly_interference"));
+        }
+        checks.push(CheckResult::new(
+            "control_no_interference",
+            control_no_interference,
+            format!(
+                "interference pairs {:?} (list {}, truncated={pairs_truncated}), overlap volume {:?} m^3, touching pairs {:?}, no_interference={:?}",
+                reported_pairs, pairs.len(), reported_overlap, reported_touching, no_interference_flag
+            ),
+        ));
+        checks.push(CheckResult::new(
+            "control_interference_consistency",
+            control_consistency,
+            format!(
+                "solid/mapped/instance counts {:?}/{:?}/{:?}, spec instances {instance_count}; pair list complete={pair_list_complete}, flag consistent={no_interference_consistent}, overlap consistent={overlap_consistent}",
+                reported_solid_count, reported_mapped_count, reported_instance_count
+            ),
+        ));
+        let passed = checks.iter().all(|check| check.passed);
+        stages.push(StageResult {
+            name: "assembly_interference".into(),
+            status: if passed {
+                StageStatus::Passed
+            } else {
+                StageStatus::Failed
+            },
+            checks,
+            details: json!({
+                "summary": interference.result.summary,
+                "error": interference.result.error,
+                "control": {
+                    "instance_count": instance_count,
+                    "interference_pairs": reported_pairs,
+                    "total_overlap_volume_m3": reported_overlap,
+                    "touching_pairs": reported_touching,
+                    "pairs_listed": pairs.len(),
+                    "pairs_truncated": pairs_truncated,
+                    "full_exact_scan": full_exact_scan,
+                },
+            }),
+            engine: interference_engine,
+        });
+    }
+
+    // 5. Kinematic topology and range-of-motion screening.
+    if !check_passed {
+        stages.push(blocked_stage("assembly_kinematics", "assembly_check"));
+    } else {
+        let kinematics_request = AdapterRequest::new(
+            Uuid::new_v4().to_string(),
+            "assembly_kinematics",
+            AdapterInput {
+                assembly_spec: Some(spec_value.clone()),
+                ..Default::default()
+            },
+        );
+        let kinematics = run_adapter(
+            config,
+            &run_dir,
+            "assembly_kinematics",
+            "assembly_kinematics",
+            &kinematics_request,
+            &[],
+            config.assembly_timeout,
+        )?;
+        let kinematics_engine = Some(kinematics.result.engine.clone());
+        let kinematics_declared = declared_names(&kinematics);
+        if kinematics.result.status == AdapterStatus::Passed
+            && !kinematics_declared.contains("assembly-kinematics.json")
+        {
+            return Err(controller_error(
+                "assembly_kinematics returned passed but did not declare assembly-kinematics.json",
+            ));
+        }
+        artifacts.extend(outcome_artifacts(&kinematics));
+        if let Some(engine) = &kinematics_engine {
+            record_engine(&mut engines, engine);
+        }
+        kinematics_value = read_job_json(
+            &kinematics.job_dir,
+            "assembly-kinematics.json",
+            "assembly_kinematics",
+        )?;
+        let shape_ok = validate_kinematics_shape(&kinematics_value)?;
+        let adapter_passed = kinematics.result.status == AdapterStatus::Passed;
+        let checks_object = kinematics_value.get("checks").and_then(Value::as_object);
+        let all_reported_checks = checks_object
+            .map(|checks| {
+                REQUIRED_KINEMATICS_CHECKS
+                    .iter()
+                    .all(|name| checks.get(*name).and_then(Value::as_bool) == Some(true))
+            })
+            .unwrap_or(false);
+        let errors_empty = kinematics_value
+            .get("errors")
+            .and_then(Value::as_array)
+            .map(|errors| errors.is_empty())
+            .unwrap_or(false);
+        let record_passed = shape_ok
+            && kinematics_value.get("passed").and_then(Value::as_bool) == Some(true)
+            && errors_empty
+            && all_reported_checks;
+        let expected = kinematics_value.get("expected");
+        let expected_instance_count = expected
+            .and_then(|value| value.get("instance_count"))
+            .and_then(Value::as_u64);
+        let expected_joint_links = expected
+            .and_then(|value| value.get("joint_links"))
+            .and_then(Value::as_u64);
+        let expected_explicit_joints = expected
+            .and_then(|value| value.get("explicit_joints"))
+            .and_then(Value::as_u64);
+        let expected_moving_joints = expected
+            .and_then(|value| value.get("moving_joints"))
+            .and_then(Value::as_u64);
+        let expected_mobility = expected
+            .and_then(|value| value.get("mobility"))
+            .and_then(Value::as_u64);
+        let expected_max_depth = expected
+            .and_then(|value| value.get("max_depth"))
+            .and_then(Value::as_u64);
+        let joints_len = kinematics_value
+            .get("joints")
+            .and_then(Value::as_array)
+            .map(|joints| joints.len() as u64);
+        let control_expected = expected_instance_count == Some(instance_count)
+            && expected_joint_links == Some(instance_count)
+            && expected_explicit_joints == Some(kinematic_expected.explicit_joints as u64)
+            && expected_moving_joints == Some(kinematic_expected.moving_joints as u64)
+            && expected_mobility == Some(kinematic_expected.mobility as u64)
+            && expected_max_depth == Some(kinematic_expected.max_depth as u64)
+            && joints_len == Some(kinematic_expected.explicit_joints as u64);
+
+        let mut checks: Vec<CheckResult> = Vec::new();
+        checks.push(CheckResult::new(
+            "adapter_passed",
+            adapter_passed,
+            if adapter_passed {
+                "assembly_kinematics returned status=passed".to_string()
+            } else {
+                kinematics
+                    .result
+                    .error
+                    .as_ref()
+                    .map(|err| format!("{}: {}", err.code, err.message))
+                    .unwrap_or_else(|| "assembly_kinematics returned status=failed".to_string())
+            },
+        ));
+        checks.push(CheckResult::new(
+            "kinematics_shape",
+            shape_ok,
+            if shape_ok {
+                "assembly-kinematics.json has the required schema and fields".to_string()
+            } else {
+                "assembly-kinematics.json is missing or has no valid record".to_string()
+            },
+        ));
+        checks.push(CheckResult::new(
+            "kinematics_passed",
+            record_passed,
+            "kinematics record reports passed=true, all six checks true, and no errors"
+                .to_string(),
+        ));
+        for name in REQUIRED_KINEMATICS_CHECKS {
+            let passed = checks_object
+                .and_then(|checks| checks.get(name))
+                .and_then(Value::as_bool)
+                == Some(true);
+            checks.push(CheckResult::new(name, passed, "reported by assembly_kinematics"));
+        }
+        checks.push(CheckResult::new(
+            "control_kinematics_expected",
+            control_expected,
+            format!(
+                "adapter instance/joint_links/explicit/moving/mobility/max_depth/joints {:?}/{:?}/{:?}/{:?}/{:?}/{:?}/{:?}; spec {instance_count}/{instance_count}/{}/{}/{}/{}/{}",
+                expected_instance_count, expected_joint_links, expected_explicit_joints,
+                expected_moving_joints, expected_mobility, expected_max_depth, joints_len,
+                kinematic_expected.explicit_joints, kinematic_expected.moving_joints,
+                kinematic_expected.mobility, kinematic_expected.max_depth, kinematic_expected.explicit_joints
+            ),
+        ));
+        let passed = checks.iter().all(|check| check.passed);
+        stages.push(StageResult {
+            name: "assembly_kinematics".into(),
+            status: if passed {
+                StageStatus::Passed
+            } else {
+                StageStatus::Failed
+            },
+            checks,
+            details: json!({
+                "summary": kinematics.result.summary,
+                "error": kinematics.result.error,
+                "control": {
+                    "instance_count": instance_count,
+                    "explicit_joints": expected_explicit_joints,
+                    "moving_joints": expected_moving_joints,
+                    "mobility": expected_mobility,
+                    "max_depth": expected_max_depth,
+                    "joints_listed": joints_len,
+                },
+            }),
+            engine: kinematics_engine,
+        });
+    }
+
+    // 6. Coarse reduced-order whole-vehicle frame FEA screening.
+    if !check_passed {
+        stages.push(blocked_stage("vehicle_fea", "assembly_check"));
+    } else {
+        let fea_request = AdapterRequest::new(
+            Uuid::new_v4().to_string(),
+            "vehicle_fea",
+            AdapterInput {
+                assembly_spec: Some(spec_value.clone()),
+                ..Default::default()
+            },
+        );
+        let fea = run_adapter(
+            config,
+            &run_dir,
+            "vehicle_fea",
+            "vehicle_fea",
+            &fea_request,
+            &[],
+            config.assembly_timeout,
+        )?;
+        let fea_engine = Some(fea.result.engine.clone());
+        let fea_declared = declared_names(&fea);
+        if fea.result.status == AdapterStatus::Passed && !fea_declared.contains("vehicle-fea.json") {
+            return Err(controller_error(
+                "vehicle_fea returned passed but did not declare vehicle-fea.json",
+            ));
+        }
+        artifacts.extend(outcome_artifacts(&fea));
+        if let Some(engine) = &fea_engine {
+            record_engine(&mut engines, engine);
+        }
+        vehicle_fea_value = read_job_json(&fea.job_dir, "vehicle-fea.json", "vehicle_fea")?;
+        let shape_ok = validate_vehicle_fea_shape(&vehicle_fea_value)?;
+        let adapter_passed = fea.result.status == AdapterStatus::Passed;
+        let checks_object = vehicle_fea_value.get("checks").and_then(Value::as_object);
+        let all_reported_checks = checks_object
+            .map(|checks| {
+                REQUIRED_VEHICLE_FEA_CHECKS
+                    .iter()
+                    .all(|name| checks.get(*name).and_then(Value::as_bool) == Some(true))
+            })
+            .unwrap_or(false);
+        let errors_empty = vehicle_fea_value
+            .get("errors")
+            .and_then(Value::as_array)
+            .map(|errors| errors.is_empty())
+            .unwrap_or(false);
+        let record_passed = shape_ok
+            && vehicle_fea_value.get("passed").and_then(Value::as_bool) == Some(true)
+            && errors_empty
+            && all_reported_checks;
+        let fea_node_count = vehicle_fea_value
+            .pointer("/summary/node_count")
+            .and_then(Value::as_u64);
+        let fea_beam_count = vehicle_fea_value
+            .pointer("/summary/beam_count")
+            .and_then(Value::as_u64);
+        let fea_total_mass = vehicle_fea_value
+            .pointer("/summary/total_mass_kg")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value > 0.0);
+        let fea_bom_mass = vehicle_fea_value
+            .pointer("/summary/bom_mass_kg")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value > 0.0);
+        let mass_relative_error = |value: Option<f64>| {
+            value
+                .map(|mass| {
+                    expected_mass > 0.0 && (mass - expected_mass).abs() / expected_mass <= MASS_REL_TOL
+                })
+                .unwrap_or(false)
+        };
+        let control_fea_mass = mass_relative_error(fea_total_mass) && mass_relative_error(fea_bom_mass);
+        let load_cases = vehicle_fea_value
+            .get("load_cases")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut case_metrics_ok = !load_cases.is_empty();
+        let mut case_screens_ok = !load_cases.is_empty();
+        let mut min_sf: Option<f64> = None;
+        let mut max_disp: Option<f64> = None;
+        for case in &load_cases {
+            let disp = case
+                .get("max_displacement_m")
+                .and_then(Value::as_f64)
+                .filter(|value| value.is_finite() && *value >= 0.0);
+            let sf = case
+                .get("min_yield_safety_factor")
+                .and_then(Value::as_f64)
+                .filter(|value| value.is_finite() && *value > 0.0);
+            match (disp, sf) {
+                (Some(disp), Some(sf)) => {
+                    max_disp = Some(max_disp.map_or(disp, |current: f64| current.max(disp)));
+                    min_sf = Some(min_sf.map_or(sf, |current: f64| current.min(sf)));
+                }
+                _ => case_metrics_ok = false,
+            }
+            if case.get("stress_screen_ok").and_then(Value::as_bool) != Some(true) {
+                case_screens_ok = false;
+            }
+        }
+        let control_fea_results = fea_node_count.unwrap_or(0) > 0
+            && fea_beam_count.unwrap_or(0) > 0
+            && case_metrics_ok
+            && case_screens_ok;
+        fea_min_safety_factor = min_sf;
+        fea_max_displacement_m = max_disp;
+
+        let mut checks: Vec<CheckResult> = Vec::new();
+        checks.push(CheckResult::new(
+            "adapter_passed",
+            adapter_passed,
+            if adapter_passed {
+                "vehicle_fea returned status=passed".to_string()
+            } else {
+                fea.result
+                    .error
+                    .as_ref()
+                    .map(|err| format!("{}: {}", err.code, err.message))
+                    .unwrap_or_else(|| "vehicle_fea returned status=failed".to_string())
+            },
+        ));
+        checks.push(CheckResult::new(
+            "vehicle_fea_shape",
+            shape_ok,
+            if shape_ok {
+                "vehicle-fea.json has the required schema and fields".to_string()
+            } else {
+                "vehicle-fea.json is missing or has no valid record".to_string()
+            },
+        ));
+        checks.push(CheckResult::new(
+            "vehicle_fea_passed",
+            record_passed,
+            "vehicle FEA record reports passed=true, all five checks true, and no errors"
+                .to_string(),
+        ));
+        for name in REQUIRED_VEHICLE_FEA_CHECKS {
+            let passed = checks_object
+                .and_then(|checks| checks.get(name))
+                .and_then(Value::as_bool)
+                == Some(true);
+            checks.push(CheckResult::new(name, passed, "reported by vehicle_fea"));
+        }
+        checks.push(CheckResult::new(
+            "control_fea_mass",
+            control_fea_mass,
+            format!(
+                "FEA total mass {:?} kg, FEA BOM mass {:?} kg, spec BOM {:.6} kg, allowed relative error {MASS_REL_TOL}",
+                fea_total_mass, fea_bom_mass, expected_mass
+            ),
+        ));
+        checks.push(CheckResult::new(
+            "control_fea_results",
+            control_fea_results,
+            format!(
+                "nodes {:?}, beams {:?}, cases {}, metrics_ok={case_metrics_ok}, stress_screens_ok={case_screens_ok}, min SF {:?}, max displacement {:?} m",
+                fea_node_count, fea_beam_count, load_cases.len(), min_sf, max_disp
+            ),
+        ));
+        let passed = checks.iter().all(|check| check.passed);
+        stages.push(StageResult {
+            name: "vehicle_fea".into(),
+            status: if passed {
+                StageStatus::Passed
+            } else {
+                StageStatus::Failed
+            },
+            checks,
+            details: json!({
+                "summary": fea.result.summary,
+                "error": fea.result.error,
+                "control": {
+                    "expected_mass_kg": expected_mass,
+                    "total_mass_kg": fea_total_mass,
+                    "bom_mass_kg": fea_bom_mass,
+                    "node_count": fea_node_count,
+                    "beam_count": fea_beam_count,
+                    "load_case_count": load_cases.len(),
+                    "min_yield_safety_factor": min_sf,
+                    "max_displacement_m": max_disp,
+                },
+            }),
+            engine: fea_engine,
+        });
+    }
+
+    // 7. Annotated concept general-arrangement drawing from the real STEP.
     if !check_passed {
         stages.push(blocked_stage("assembly_draw", "assembly_check"));
     } else {
@@ -964,6 +1566,114 @@ pub fn run_assembly_evaluation(
             .map(|warning| warning.contains("NOT FOR MANUFACTURE"))
             .unwrap_or(false);
 
+        // Reference dimensions must match the measured STEP extents.
+        let dimensions = drawing_value
+            .get("dimensions")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut dimension_values: BTreeMap<String, f64> = BTreeMap::new();
+        let mut dimensions_valid = dimensions.len() == 3;
+        for item in &dimensions {
+            let name = item.get("name").and_then(Value::as_str);
+            let value_m = item
+                .get("value_m")
+                .and_then(Value::as_f64)
+                .filter(|value| value.is_finite() && *value > 0.0);
+            let value_mm = item
+                .get("value_mm")
+                .and_then(Value::as_f64)
+                .filter(|value| value.is_finite() && *value > 0.0);
+            let reference_only = item.get("reference_only").and_then(Value::as_bool) == Some(true);
+            let text_ok = item
+                .get("text")
+                .and_then(Value::as_str)
+                .map(|text| text.contains("mm"))
+                .unwrap_or(false);
+            let mm_consistent = match (value_m, value_mm) {
+                (Some(m), Some(mm)) => (mm - m * 1000.0).abs() <= 0.01,
+                _ => false,
+            };
+            match name {
+                Some(name)
+                    if !name.is_empty()
+                        && value_m.is_some()
+                        && value_mm.is_some()
+                        && reference_only
+                        && text_ok
+                        && mm_consistent =>
+                {
+                    dimension_values.insert(name.to_string(), value_m.unwrap());
+                }
+                _ => dimensions_valid = false,
+            }
+        }
+        let expected_dimensions = [
+            ("overall_length", measured_extents.length),
+            ("overall_width", measured_extents.width),
+            ("overall_height", measured_extents.height),
+        ];
+        let dimensions_match = expected_dimensions.iter().all(|(name, expected)| {
+            dimension_values
+                .get(*name)
+                .map(|value| (value - expected).abs() <= 1e-4 * expected.max(1e-9))
+                .unwrap_or(false)
+        });
+        let control_dimensions = dimensions_valid && dimensions_match;
+
+        let control_gdt_reference_only = drawing_value
+            .pointer("/gdt/reference_only")
+            .and_then(Value::as_bool)
+            == Some(true)
+            && drawing_value
+                .pointer("/gdt/frames")
+                .and_then(Value::as_array)
+                .map(|frames| !frames.is_empty())
+                .unwrap_or(false);
+        let stack_axes = drawing_value
+            .pointer("/tolerance_stack/axes")
+            .and_then(Value::as_object);
+        let control_tolerance_stack = drawing_value
+            .pointer("/tolerance_stack/reference_only")
+            .and_then(Value::as_bool)
+            == Some(true)
+            && drawing_value
+                .pointer("/tolerance_stack/passed")
+                .map(Value::is_boolean)
+                .unwrap_or(false)
+            && ["length", "width", "height"].iter().all(|axis| {
+                stack_axes
+                    .and_then(|axes| axes.get(*axis))
+                    .and_then(Value::as_object)
+                    .map(|entry| {
+                        ["worst_case_m", "rss_m", "limit_m"].iter().all(|field| {
+                            entry
+                                .get(*field)
+                                .and_then(Value::as_f64)
+                                .filter(|value| value.is_finite() && *value >= 0.0)
+                                .is_some()
+                        })
+                    })
+                    .unwrap_or(false)
+            });
+        let control_checker_approval_pending = drawing_value
+            .pointer("/review/checker_approval")
+            .and_then(Value::as_str)
+            == Some("pending")
+            && drawing_value
+                .pointer("/review/required")
+                .and_then(Value::as_bool)
+                == Some(true);
+        let drawing_checks = drawing_value.get("checks").and_then(Value::as_object);
+        let drawing_annotation_checks = ["dimensions_annotated", "tolerance_stack_computed", "checker_approval_pending"]
+            .iter()
+            .all(|name| {
+                drawing_checks
+                    .and_then(|checks| checks.get(*name))
+                    .and_then(Value::as_bool)
+                    == Some(true)
+            });
+
         let mut checks: Vec<CheckResult> = Vec::new();
         checks.push(CheckResult::new(
             "adapter_passed",
@@ -1024,6 +1734,37 @@ pub fn run_assembly_evaluation(
             "control_not_for_manufacture_warning",
             warning_ok,
             "drawing must carry the CONCEPT / NOT FOR MANUFACTURE warning".to_string(),
+        ));
+        checks.push(CheckResult::new(
+            "control_dimensions",
+            control_dimensions,
+            format!(
+                "reference dimensions {:?} vs measured extents length {:.6}, width {:.6}, height {:.6}",
+                dimension_values, measured_extents.length, measured_extents.width, measured_extents.height
+            ),
+        ));
+        checks.push(CheckResult::new(
+            "control_gdt_reference_only",
+            control_gdt_reference_only,
+            "GD&T callouts must be present and marked reference_only=true".to_string(),
+        ));
+        checks.push(CheckResult::new(
+            "control_tolerance_stack",
+            control_tolerance_stack,
+            "reference tolerance stack-up must cover length, width, and height with finite worst-case, RSS, and limit values"
+                .to_string(),
+        ));
+        checks.push(CheckResult::new(
+            "control_checker_approval_pending",
+            control_checker_approval_pending,
+            "drawing must require human checker approval and report checker_approval=pending; no automated approval is accepted"
+                .to_string(),
+        ));
+        checks.push(CheckResult::new(
+            "drawing_annotation_checks",
+            drawing_annotation_checks,
+            "drawing record must report dimensions_annotated, tolerance_stack_computed, and checker_approval_pending as true"
+                .to_string(),
         ));
         let passed = checks.iter().all(|check| check.passed);
         stages.push(StageResult {
@@ -1114,6 +1855,14 @@ pub fn run_assembly_evaluation(
         inertia_kg_m2,
         principal_moments_kg_m2,
         hierarchy,
+        explicit_joints: kinematic_expected.explicit_joints,
+        moving_joints: kinematic_expected.moving_joints,
+        mobility: kinematic_expected.mobility,
+        interference_pairs: interference_pairs_count,
+        total_overlap_volume_m3: interference_overlap_volume,
+        interference_full_exact_scan,
+        vehicle_fea_min_safety_factor: fea_min_safety_factor,
+        vehicle_fea_max_displacement_m: fea_max_displacement_m,
     };
 
     let manifest = AssemblyManifest {
@@ -1130,16 +1879,22 @@ pub fn run_assembly_evaluation(
         engines,
         qa: qa_value,
         integrity: integrity_value,
+        interference: interference_value,
+        kinematics: kinematics_value,
+        vehicle_fea: vehicle_fea_value,
         drawing: drawing_value,
         metrics,
         violations,
         skipped_stages,
         notes: vec![
             "Multi-part concept geometry only. This is not an OEM drawing, a certified stress model, or a manufacturing release.".to_string(),
+            "Stages run in order: assembly_build, assembly_check, assembly_integrity, assembly_interference, assembly_kinematics, vehicle_fea, assembly_draw. Every stage must pass for the manifest to pass.".to_string(),
             "Mass is a BOM screening roll-up of analytic component volume times nominal material density. STEP carries geometry, not material assignments.".to_string(),
-            "assembly_integrity reports mapped solid mass, centre of mass, inertia, and hierarchy. It does not check part-to-part interference, clearance, or contacts; concept packs can contain overlapping solids.".to_string(),
-            "assembly_draw produces a concept general-arrangement sheet from real STEP hidden-line views. It is not a manufacturing drawing and has no dimensions, GD&T, or human checker approval.".to_string(),
-            "Full-vehicle FEA, full-vehicle CAM planning, zero-interference validation, and airworthiness or road-legal approval are not part of this assembly run.".to_string(),
+            "assembly_integrity reports mapped solid mass, centre of mass, inertia, and hierarchy. assembly_interference then checks part-to-part interference and contact; any positive overlap volume fails the manifest.".to_string(),
+            "assembly_kinematics checks joint topology, mobility, and single-joint range-of-motion samples only; it is not dynamics, collision, or swept-volume validation.".to_string(),
+            "vehicle_fea is a deterministic reduced-order 3-D frame model built from the pack: coarse global screening only, not detailed shell/solid FEA, design allowables, or certification.".to_string(),
+            "assembly_draw produces an annotated concept general-arrangement sheet from real STEP hidden-line views. Dimensions and GD&T are reference only, the tolerance stack-up is an assumption, checker approval is pending, and the sheet is not a manufacturing drawing.".to_string(),
+            "Full-vehicle CAM planning, human checker or machinist approval, certification, road legality, and airworthiness are not established by this assembly run.".to_string(),
             "No pass/fail decision is made by an LLM; every gate is deterministic code.".to_string(),
         ],
     };
@@ -1282,14 +2037,14 @@ fn validate_drawing_shape(record: &Value) -> Result<bool, EngineError> {
             "assembly_drawing.json schema must be {ASSEMBLY_DRAWING_SCHEMA}"
         )));
     }
-    for field in ["views", "bom_summary"] {
+    for field in ["views", "bom_summary", "dimensions"] {
         if !record.get(field).map(Value::is_array).unwrap_or(false) {
             return Err(controller_error(format!(
                 "assembly_drawing.json {field} must be an array"
             )));
         }
     }
-    for field in ["totals", "files", "title_block", "extents_m"] {
+    for field in ["totals", "files", "title_block", "extents_m", "gdt", "tolerance_stack", "review"] {
         if !record.get(field).map(Value::is_object).unwrap_or(false) {
             return Err(controller_error(format!(
                 "assembly_drawing.json {field} must be an object"
@@ -1300,6 +2055,132 @@ fn validate_drawing_shape(record: &Value) -> Result<bool, EngineError> {
         return Err(controller_error(
             "assembly_drawing.json warning must be a string",
         ));
+    }
+    Ok(true)
+}
+
+fn validate_interference_shape(record: &Value) -> Result<bool, EngineError> {
+    if record.is_null() {
+        return Ok(false);
+    }
+    if record.get("schema").and_then(Value::as_str) != Some(ASSEMBLY_INTERFERENCE_SCHEMA) {
+        return Err(controller_error(format!(
+            "assembly-interference.json schema must be {ASSEMBLY_INTERFERENCE_SCHEMA}"
+        )));
+    }
+    if !record.get("passed").map(Value::is_boolean).unwrap_or(false) {
+        return Err(controller_error(
+            "assembly-interference.json passed must be a boolean",
+        ));
+    }
+    let checks = record
+        .get("checks")
+        .and_then(Value::as_object)
+        .ok_or_else(|| controller_error("assembly-interference.json checks must be an object"))?;
+    for name in REQUIRED_INTERFERENCE_CHECKS {
+        if !checks.get(name).map(Value::is_boolean).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-interference.json checks.{name} must be a boolean"
+            )));
+        }
+    }
+    for field in ["summary"] {
+        if !record.get(field).map(Value::is_object).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-interference.json {field} must be an object"
+            )));
+        }
+    }
+    for field in ["pairs", "touching_pairs", "errors"] {
+        if !record.get(field).map(Value::is_array).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-interference.json {field} must be an array"
+            )));
+        }
+    }
+    Ok(true)
+}
+
+fn validate_kinematics_shape(record: &Value) -> Result<bool, EngineError> {
+    if record.is_null() {
+        return Ok(false);
+    }
+    if record.get("schema").and_then(Value::as_str) != Some(ASSEMBLY_KINEMATICS_SCHEMA) {
+        return Err(controller_error(format!(
+            "assembly-kinematics.json schema must be {ASSEMBLY_KINEMATICS_SCHEMA}"
+        )));
+    }
+    if !record.get("passed").map(Value::is_boolean).unwrap_or(false) {
+        return Err(controller_error(
+            "assembly-kinematics.json passed must be a boolean",
+        ));
+    }
+    let checks = record
+        .get("checks")
+        .and_then(Value::as_object)
+        .ok_or_else(|| controller_error("assembly-kinematics.json checks must be an object"))?;
+    for name in REQUIRED_KINEMATICS_CHECKS {
+        if !checks.get(name).map(Value::is_boolean).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-kinematics.json checks.{name} must be a boolean"
+            )));
+        }
+    }
+    for field in ["expected"] {
+        if !record.get(field).map(Value::is_object).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-kinematics.json {field} must be an object"
+            )));
+        }
+    }
+    for field in ["joints", "errors"] {
+        if !record.get(field).map(Value::is_array).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "assembly-kinematics.json {field} must be an array"
+            )));
+        }
+    }
+    Ok(true)
+}
+
+fn validate_vehicle_fea_shape(record: &Value) -> Result<bool, EngineError> {
+    if record.is_null() {
+        return Ok(false);
+    }
+    if record.get("schema").and_then(Value::as_str) != Some(VEHICLE_FEA_SCHEMA) {
+        return Err(controller_error(format!(
+            "vehicle-fea.json schema must be {VEHICLE_FEA_SCHEMA}"
+        )));
+    }
+    if !record.get("passed").map(Value::is_boolean).unwrap_or(false) {
+        return Err(controller_error(
+            "vehicle-fea.json passed must be a boolean",
+        ));
+    }
+    let checks = record
+        .get("checks")
+        .and_then(Value::as_object)
+        .ok_or_else(|| controller_error("vehicle-fea.json checks must be an object"))?;
+    for name in REQUIRED_VEHICLE_FEA_CHECKS {
+        if !checks.get(name).map(Value::is_boolean).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "vehicle-fea.json checks.{name} must be a boolean"
+            )));
+        }
+    }
+    for field in ["summary"] {
+        if !record.get(field).map(Value::is_object).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "vehicle-fea.json {field} must be an object"
+            )));
+        }
+    }
+    for field in ["load_cases", "errors"] {
+        if !record.get(field).map(Value::is_array).unwrap_or(false) {
+            return Err(controller_error(format!(
+                "vehicle-fea.json {field} must be an array"
+            )));
+        }
     }
     Ok(true)
 }

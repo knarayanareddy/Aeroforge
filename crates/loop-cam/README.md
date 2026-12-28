@@ -3,6 +3,8 @@
 Deterministic 2.5-D CAM planning and stock-removal simulation for the `mounting_plate` family in the loop engine.
 
 > **Not safe to cut without review.** This crate checks the finished plate, stock clearance, and a heightmap stock-removal model. It does not model the tool holder, fixture, clamps, machine dynamics, or a controller-specific post-processor. Verify the setup and post before cutting metal.
+>
+> **No cutting authorization is issued by the engine.** Every `cam-plan.json` and `stock-simulation.json` carries a `review` object with `human_review_required: true`, `human_review_status: "pending"`, and `cut_authorized: false`. A passing simulation is a safety screen, never permission to cut. Human machinist review remains pending until a qualified person signs off outside the engine.
 
 ## Scope
 
@@ -31,6 +33,7 @@ Added public API:
 - `BoundsMm`
 - `SimulationChecks`
 - `SimulationReport`
+- `CamReview` (human-review state; always pending, never authorized)
 - `simulate_gcode(plate, settings, gcode) -> Result<SimulationReport, CamError>`
 - constants `CAM_PLAN_SCHEMA`, `STOCK_SIMULATION_SCHEMA`, and `CAM_GENERATOR_VERSION`
 
@@ -42,6 +45,22 @@ Typical engine use:
 2. Call `plan_plate_cam`.
 3. Write `part.gcode`, `cam-plan.json` (from `artifacts.plan`), and `stock-simulation.json` (from `artifacts.simulation`).
 4. Require `artifacts.passed == true` before marking the CAM stage passed.
+5. Keep `review.human_review_status == "pending"` and `review.cut_authorized == false`; a passing CAM stage does not authorize cutting metal.
+
+## Human review fields
+
+`cam-plan.json` and `stock-simulation.json` both contain:
+
+```json
+"review": {
+  "human_review_required": true,
+  "human_review_status": "pending",
+  "cut_authorized": false,
+  "warning": "NOT AUTHORIZED TO CUT METAL. Simulation pass is not human approval. A qualified human machinist must review tooling, work holding, fixture, clamps, feeds, speeds, G-code, and the machine post before any cut."
+}
+```
+
+The engine never writes `"approved"` or `cut_authorized: true`. Gate 5 asserts these fields are present and pending. Automation did not perform human review. See [`docs/CAM_HUMAN_REVIEW.md`](../../docs/CAM_HUMAN_REVIEW.md).
 
 ## Planned operations and G-code
 

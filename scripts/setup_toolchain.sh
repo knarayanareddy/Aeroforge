@@ -8,19 +8,40 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS="${LOOP_TOOLS_DIR:-/tmp/loop-tools}"
 ENV="${LOOP_ENV_DIR:-$TOOLS/gate0-env}"
 MAMBA="${TOOLS}/bin/micromamba"
+MAMBA_VERSION="2.10.0"
+MAMBA_URL="https://micro.mamba.pm/api/micromamba/linux-64/${MAMBA_VERSION}"
+MAMBA_SHA256="ac4e93e4e20c41525042e7c789efc6a3a615a954dfed52afebe83ddafe4199ad"
+# Exact conda package URLs exported from the verified environment. Keep this
+# file in sync with the tested env: each line is one pinned package build.
+# Do not URL-encode the `!` in the x264 filename as `%21`: micromamba 2.10.0
+# crashes immediately on that explicit-spec form. The raw `!` URL works.
+LOCK="$ROOT/scripts/environment.lock.txt"
 
 mkdir -p "$TOOLS/bin"
 
 if [ ! -x "$ENV/bin/python" ]; then
+  [ -s "$LOCK" ] || { echo "[setup] missing explicit lock file: $LOCK" >&2; exit 1; }
   if [ ! -x "$MAMBA" ]; then
-    echo "[setup] downloading micromamba"
-    curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest -o "$TOOLS/micromamba.tar.bz2"
+    echo "[setup] downloading micromamba ${MAMBA_VERSION}"
+    curl -fsSL "$MAMBA_URL" -o "$TOOLS/micromamba.tar.bz2" || {
+      echo "[setup] cannot download micromamba ${MAMBA_VERSION}" >&2
+      exit 1
+    }
+    printf '%s  %s\n' "$MAMBA_SHA256" "$TOOLS/micromamba.tar.bz2" | sha256sum -c - || {
+      echo "[setup] micromamba checksum mismatch" >&2
+      exit 1
+    }
     tar -xjf "$TOOLS/micromamba.tar.bz2" -C "$TOOLS" bin/micromamba
   fi
+  GOT_MAMBA="$("$MAMBA" --version 2>/dev/null | head -1)"
+  [ "$GOT_MAMBA" = "$MAMBA_VERSION" ] || {
+    echo "[setup] expected micromamba ${MAMBA_VERSION}, got ${GOT_MAMBA:-unknown}" >&2
+    exit 1
+  }
   echo "[setup] creating Python 3.11 CAD/FEA/drawing environment at $ENV"
-  MAMBA_ROOT_PREFIX="$TOOLS/mamba" "$MAMBA" create -y -p "$ENV" -c conda-forge \
-    python=3.11 cadquery=2.8.0 gmsh=4.15.2 calculix=2.24 \
-    ezdxf numpy reportlab pypdf pytest > "$TOOLS/mamba-create.log" 2>&1 || {
+  echo "[setup] using $(wc -l < "$LOCK") pinned package URLs from scripts/environment.lock.txt"
+  MAMBA_ROOT_PREFIX="$TOOLS/mamba" "$MAMBA" create -y --no-rc -p "$ENV" --file "$LOCK" \
+    > "$TOOLS/mamba-create.log" 2>&1 || {
       tail -60 "$TOOLS/mamba-create.log"
       exit 1
     }

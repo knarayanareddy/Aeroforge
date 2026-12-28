@@ -872,6 +872,26 @@ def run_gate5() -> dict[str, Any]:
         if cam_checks.get(check) is not True:
             errors.append(f"CAM stage check not true: {check}")
 
+    # CAM output must remain explicitly UNREVIEWED and NOT AUTHORIZED to cut.
+    cam_stage_details = cam_stage.get("details") if isinstance(cam_stage.get("details"), dict) else {}
+    for label, record in (("cam-plan.json", cam_plan), ("stock-simulation.json", stock_sim)):
+        review = record.get("review") if isinstance(record.get("review"), dict) else {}
+        if review.get("human_review_required") is not True:
+            errors.append(f"{label}: review.human_review_required is not true")
+        if review.get("human_review_status") != "pending":
+            errors.append(f"{label}: review.human_review_status is not 'pending': {review.get('human_review_status')!r}")
+        if review.get("cut_authorized") is not False:
+            errors.append(f"{label}: review.cut_authorized is not false: {review.get('cut_authorized')!r}")
+        warning = review.get("warning")
+        if not isinstance(warning, str) or "NOT AUTHORIZED TO CUT METAL" not in warning:
+            errors.append(f"{label}: review.warning is missing the no-cutting warning")
+    if cam_stage_details.get("human_review_required") is not True:
+        errors.append("CAM stage details.human_review_required is not true")
+    if cam_stage_details.get("human_review_status") != "pending":
+        errors.append(f"CAM stage details.human_review_status is not 'pending': {cam_stage_details.get('human_review_status')!r}")
+    if cam_stage_details.get("cut_authorized") is not False:
+        errors.append(f"CAM stage details.cut_authorized is not false: {cam_stage_details.get('cut_authorized')!r}")
+
     # CAM crate safety tests, including the injected unsafe ramp.
     cargo_env = base_env()
     cargo_proc = subprocess.run(
@@ -914,6 +934,8 @@ def run_gate5() -> dict[str, Any]:
             "hash_errors": len(hash_errors),
             "cam_plan_passed": cam_plan.get("passed"),
             "stock_simulation_passed": stock_sim.get("passed"),
+            "cam_human_review_status": (cam_plan.get("review") or {}).get("human_review_status") if isinstance(cam_plan.get("review"), dict) else None,
+            "cam_cut_authorized": (cam_plan.get("review") or {}).get("cut_authorized") if isinstance(cam_plan.get("review"), dict) else None,
             "overcut_cells": overcut,
             "gcode_bytes": len(gcode_text.encode("utf-8")),
             "cam_crate_tests_ok": cam_tests_ok,

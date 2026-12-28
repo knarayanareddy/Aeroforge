@@ -21,13 +21,13 @@ AeroForge review and Gate 0 study are in `review/` and `gate0/`.
 - Fail closed. A timeout, missing file, malformed result, hash mismatch, or failed gate is a failure.
 - CAM output is not safe to cut until stock-removal and collision checks pass. Keep this warning visible.
 - Keep the plate loop working: one `mounting_plate` family with four holes, four corner fillets, and the full CAD -> QA -> FEA -> drawing -> CAM chain.
-- Keep the assembly layer on `docs/ASSEMBLY_CONTRACTS.md` plus the phase 2 addendum `docs/ASSEMBLY_PHASE2.md`. It covers five to-scale concept packs (bicycle, car, box truck, Boeing 757-200, Airbus A380-800) with eight generic solid kinds and 11 materials.
+- Keep the assembly layer on `docs/ASSEMBLY_CONTRACTS.md` plus the phase 2 addendum `docs/ASSEMBLY_PHASE2.md` and phase 3 addendum `docs/ASSEMBLY_PHASE3.md`. It covers five to-scale concept packs (bicycle, car, box truck, Boeing 757-200, Airbus A380-800) with eight generic solid kinds and 11 materials.
 - Component `parent` links are optional and structurally validated (existing parent, same subsystem, no self-parent, no cycles). Benchmark packs must have exactly one root per subsystem and a valid parent for every other component. `assembly_integrity` enforces that strict rule.
-- `assembly_integrity` must not import `assembly_build` or read its metadata/BOM. `assembly_draw` must project the real imported STEP, not bounding boxes or build metadata. Both are separate-process adapters.
+- `assembly_integrity`, `assembly_interference`, and `assembly_draw` must not import `assembly_build` or read its metadata/BOM. `assembly_draw` must project the real imported STEP, not bounding boxes or build metadata. All are separate-process adapters. `assembly_interference` fails on any positive common volume; default fast mode is not a full pairwise clearance or fully exact claim.
 - Each benchmark pack must keep exactly one `steel_1018_nominal` `plate` mounting bracket with the phase 2 parameters, count 1, and an in-envelope position so `qualify-component` can run the full plate loop on a real pack part.
 - `qualify-component` is generic plate component screening, not a vehicle load case. Never describe G7 as full-vehicle FEA, full-vehicle CAM, or a manufacturing release.
-- Never claim zero interference or clearance: `assembly_integrity` does not check it and the concept packs can contain overlapping solids. Never describe assembly drawings as manufacturing drawings or as human-reviewed.
-- Do not claim Docker, GitHub Actions, or any unrun gate is verified. Mark them unverified in docs and report what was actually run.
+- The five benchmark packs pass `assembly_interference` in default mode with zero interference pairs and zero overlap volume. Strict mode (`LOOP_INTERFERENCE_STRICT=1`) also passed on all five final packs with zero pairs and zero overlap. Touching contacts are reported separately. Do not hide overlaps behind a waiver; keep the deliberate-overlap negative test in G6. Never describe assembly drawings as manufacturing drawings or as human-reviewed; dimensions/GD&T/tolerance stack are reference-only and checker approval stays `PENDING`.
+- Do not claim Docker, GitHub Actions, or any unrun gate is verified. GitHub Actions run `52284974468` passed required jobs for commit `7e87d51`; the phase-3 tree is not yet verified there. Docker is still unverified on this host (no container engine). Report what was actually run.
 - To add a vehicle, add or generate a valid `AssemblySpec`, include every required subsystem for its class, reach the declared envelope on all three axes, and run the real assembly gate. Do not call a pack OEM data, airworthy, road-legal, or a manufacturing release.
 - Never widen the scale window, volume tolerance, or solid-count check to make a pack pass. Fix the geometry, envelope, or spec instead.
 - Run the gate tests before claiming a gate is complete. Record what passed and what could not be checked.
@@ -38,8 +38,10 @@ Use parallel agents only on disjoint files. The integration lead owns the root `
 
 - **Hierarchy/contracts agent:** owns `crates/loop-assembly/**` (optional `parent`, validation, hierarchy helpers, analytic volumes, mass roll-up, hashing).
 - **Base adapter agent:** owns `adapters/assembly_build/**` and `adapters/assembly_check/**`. Their two `spec_contract.py` copies must stay byte-identical. The checker never imports the builder.
-- **Integrity adapter agent:** owns `adapters/assembly_integrity/**` only. Its self-contained `spec_contract.py` includes parent support; it must not import the builder or read builder metadata/BOM.
-- **Drawing adapter agent:** owns `adapters/assembly_draw/**` only. Real STEP HLR views plus title block and BOM summary; self-contained validator copy.
+- **Integrity adapter agent:** owns `adapters/assembly_integrity/**` only. Its self-contained `spec_contract.py` includes parent and joint support; it must not import the builder or read builder metadata/BOM.
+- **Interference adapter agent:** owns `adapters/assembly_interference/**` only. Separate-process STEP re-import interference/contact/clearance detection; never imports the builder or reads metadata/BOM.
+- **Kinematics and vehicle FEA agents:** own `adapters/assembly_kinematics/**` and `adapters/vehicle_fea/**` only. Each keeps a self-contained spec contract copy. Kinematics is topology/ROM screening; vehicle FEA is coarse frame screening, not certification analysis.
+- **Drawing adapter agent:** owns `adapters/assembly_draw/**` only. Real STEP HLR views plus title block, BOM summary, reference dimensions/GD&T/tolerance stack, and pending checker block; self-contained validator copy.
 - **Road vehicle pack agent:** owns `generate_road_vehicles.py`, `road_sources.md`, and `bicycle.json`, `car.json`, `truck.json` (parents plus one mounting-plate bracket each).
 - **Airliner pack agent:** owns `generate_airliners.py`, `air_sources.md`, and `boeing_757_200.json`, `airbus_a380_800.json` (parents plus one mounting-plate bracket each).
 - **Production packaging agent:** owns new `Dockerfile`, `.dockerignore`, `.github/workflows/**`, `scripts/verify_all.sh`, `scripts/smoke_test.sh`, `docs/PRODUCTION_READINESS.md`, `docs/OPERATIONS.md`, `docs/SECURITY.md`, `docs/RELEASE_CHECKLIST.md`. Must not edit existing files.
@@ -58,10 +60,13 @@ Use parallel agents only on disjoint files. The integration lead owns the root `
 - `adapters/assembly_build`: multi-part STEP compound builder, assembly metadata, bill of materials.
 - `adapters/assembly_check`: independent assembly QA.
 - `adapters/assembly_integrity`: independent mass properties, CoG, inertia, and hierarchy check.
-- `adapters/assembly_draw`: concept general-arrangement SVG/PDF/JSON from real STEP HLR views.
+- `adapters/assembly_interference`: independent overlap, contact, and clearance-check adapter.
+- `adapters/assembly_kinematics`: kinematic topology and single-joint range-of-motion screening.
+- `adapters/vehicle_fea`: reduced-order 3-D Euler-Bernoulli frame FEA for whole-vehicle screening.
+- `adapters/assembly_draw`: concept general-arrangement SVG/PDF/JSON from real STEP HLR views with reference-only annotations and pending checker approval.
 - `schemas/examples/assemblies`: five vehicle concept packs (parents plus one qualification bracket each).
 - `examples/vehicles`: deterministic pack generators and source notes.
 - `examples`: real MCP closed-loop agents for plates and assemblies.
 - `scripts/`: toolchain setup, smoke test, and all-in-one verification; packaging files are at the repo root and `.github/workflows/`.
-- `tests/gates`: real gate harnesses G0-G7 and saved results.
+- `tests/gates`: real gate harnesses G0-G7 and saved results. G6 requires all seven stages to pass with zero interference pairs on the five packs, and proves a deliberately overlapping variant still fails closed at `assembly_interference`.
 - `gate0`: ten-part engine bake-off evidence and recommendation.

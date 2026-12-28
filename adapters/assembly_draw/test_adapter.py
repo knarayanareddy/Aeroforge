@@ -152,6 +152,10 @@ def test_valid_drawing_outputs_and_text(tmp_path: Path) -> None:
     assert "NOT FOR MANUFACTURE" in doc["warning"]
     assert doc["title_block"]["title"] == "FIXTURE BICYCLE FOR DRAWING TESTS"
     assert doc["title_block"]["drawing_number"] == "FIXTURE-BIKE-01"
+    assert doc["review"]["checker_approval"] == "pending"
+    assert doc["review"]["required"] is True
+    assert doc["gdt"]["reference_only"] is True
+    assert doc["tolerance_stack"]["reference_only"] is True
 
     root = ET.fromstring((job / "assembly_drawing.svg").read_bytes())
     assert root.tag.endswith("svg")
@@ -167,6 +171,141 @@ def test_valid_drawing_outputs_and_text(tmp_path: Path) -> None:
     assert len(pdf_text) > 100
     for needle in ("FIXTURE BICYCLE FOR DRAWING TESTS", "FIXTURE-BIKE-01", doc["scale"], "CONCEPT - NOT FOR MANUFACTURE", "BICYCLE", "NET MASS"):
         assert needle.upper() in pdf_text
+
+
+def test_dimensions_gdt_tolerance_and_pending_review(tmp_path: Path) -> None:
+    from pypdf import PdfReader
+
+    job = tmp_path / "job"
+    proc, result = _run(job, _request(fixture_spec()))
+    assert proc.returncode == 0 and result["status"] == "passed", result.get("error")
+    doc = json.loads((job / "assembly_drawing.json").read_text(encoding="utf-8"))
+
+    dims = {item["name"]: item for item in doc["dimensions"]}
+    assert set(dims) == {"overall_length", "overall_width", "overall_height"}
+    assert dims["overall_length"]["value_m"] == pytest.approx(1.8)
+    assert dims["overall_width"]["value_m"] == pytest.approx(0.62)
+    assert dims["overall_height"]["value_m"] == pytest.approx(1.1)
+    assert dims["overall_length"]["value_mm"] == pytest.approx(1800.0)
+    assert dims["overall_width"]["value_mm"] == pytest.approx(620.0)
+    assert dims["overall_height"]["value_mm"] == pytest.approx(1100.0)
+    assert dims["overall_length"]["view"] == "top"
+    assert dims["overall_width"]["view"] == "top"
+    assert dims["overall_height"]["view"] == "side"
+    assert dims["overall_length"]["placement"] == "above_top_view"
+    assert dims["overall_width"]["placement"] == "right_of_top_view"
+    assert dims["overall_height"]["placement"] == "left_of_side_view"
+    assert "1800.0 mm" in dims["overall_length"]["text"]
+    assert all(item["reference_only"] is True for item in dims.values())
+
+    gdt = doc["gdt"]
+    assert gdt["reference_only"] is True
+    assert "not ASME Y14.5 or ISO 1101" in gdt["standard_compliance"]
+    assert [d["label"] for d in gdt["datums"]] == ["A", "B", "C"]
+    assert [d["axis"] for d in gdt["datums"]] == ["x", "y", "z"]
+    assert len(gdt["frames"]) == 2
+    profile = gdt["frames"][0]
+    assert profile["datums"] == ["A", "B", "C"]
+    assert profile["reference_only"] is True
+    assert profile["tolerance_mm"] == pytest.approx(1.5)
+    assert "REFERENCE ONLY" in profile["text"]
+    assert "PROFILE" in profile["text"]
+    assert gdt["frames"][1]["reference_only"] is True
+    assert gdt["frames"][1]["tolerance_mm"] == pytest.approx(1.12, abs=0.001)
+
+    stack = doc["tolerance_stack"]
+    assert stack["reference_only"] is True
+    assert stack["passed"] is True
+    assert stack["assumptions"]["position_tolerance_per_hierarchy_link_m"] == pytest.approx(0.0005)
+    assert stack["assumptions"]["limit_fraction_of_envelope"] == pytest.approx(0.005)
+    expected_axes = {
+        "length": (1.8, 0.0015, 0.009, 0.1, 1.35),
+        "width": (0.62, 0.001, 0.0031, -0.2, 0.15),
+        "height": (1.1, 0.0015, 0.0055, 0.1, 0.75),
+    }
+    for axis, (envelope, worst, limit, min_pos, max_pos) in expected_axes.items():
+        item = stack["axes"][axis]
+        assert item["envelope_m"] == pytest.approx(envelope)
+        assert item["worst_case_m"] == pytest.approx(worst)
+        assert item["rss_m"] == pytest.approx(0.001118033989 if worst == 0.0015 else 0.000707106781, abs=1e-9)
+        assert item["limit_m"] == pytest.approx(limit)
+        assert item["passed"] is True
+        assert item["min_contributor_count"] >= 1 and item["max_contributor_count"] >= 1
+        assert item["min_contributors"] and item["max_contributors"]
+        assert item["min_position_m"] == pytest.approx(min_pos)
+        assert item["max_position_m"] == pytest.approx(max_pos)
+    assert stack["axes"]["width"]["min_contributor_max_depth"] == 0
+    assert stack["axes"]["length"]["min_contributor_max_depth"] == 1
+
+    review = doc["review"]
+    assert review["checker_approval"] == "pending"
+    assert review["required"] is True
+    assert review["fields"] == ["name", "date", "signature"]
+    assert "No human checker" in review["note"]
+    assert doc["checks"]["dimensions_annotated"] is True
+    assert doc["checks"]["tolerance_stack_computed"] is True
+    assert doc["checks"]["checker_approval_pending"] is True
+    assert result["summary"]["dimensions"] == 3
+    assert result["summary"]["checker_approval"] == "pending"
+    assert result["summary"]["tolerance_stack_passed"] is True
+
+    svg_text = "\n".join(
+        (element.text or "") for element in ET.fromstring((job / "assembly_drawing.svg").read_bytes()).iter()
+        if element.tag.endswith("text")
+    ).upper()
+    pdf_text = (PdfReader(str(job / "assembly_drawing.pdf")).pages[0].extract_text() or "").upper()
+    needles = (
+        "L = 1800.0 MM (REF)", "W = 620.0 MM (REF)", "H = 1100.0 MM (REF)",
+        "REFERENCE ONLY", "CHECKER APPROVAL: PENDING", "TOLERANCE STACK-UP",
+        "DATUM FRAME", "DATUMS: A=X-NORMAL", "[PROFILE | 1.50 MM | A | B | C]",
+        "NOT ASME Y14.5 / ISO 1101 COMPLIANT", "HUMAN SIGN-OFF REQUIRED",
+        "NAME:", "DATE:", "SIGNATURE:",
+    )
+    for needle in needles:
+        assert needle in svg_text, f"SVG missing {needle!r}"
+        assert needle in pdf_text, f"PDF missing {needle!r}"
+
+
+def test_tolerance_stack_uses_spec_positions_and_patterns(tmp_path: Path) -> None:
+    spec = fixture_spec()
+    spec["components"][0]["pattern"]["count"] = 10  # z max moves from 0.65 to 0.85
+    job = tmp_path / "job"
+    proc, result = _run(job, _request(spec))
+    assert proc.returncode == 0 and result["status"] == "passed", result.get("error")
+    doc = json.loads((job / "assembly_drawing.json").read_text(encoding="utf-8"))
+    height = doc["tolerance_stack"]["axes"]["height"]
+    assert height["max_position_m"] == pytest.approx(0.85)
+    assert height["max_contributor_max_depth"] == 0
+    assert height["min_contributor_max_depth"] == 1
+    assert height["worst_case_m"] == pytest.approx(0.0015)
+    assert height["rss_m"] == pytest.approx(0.001118033989, abs=1e-9)
+    assert height["passed"] is True
+    assert doc["gdt"]["frames"][0]["tolerance_mm"] == pytest.approx(1.5)
+
+
+def test_tolerance_stack_reports_failed_reference_stack(tmp_path: Path) -> None:
+    spec = fixture_spec()
+    root = spec["components"][0]["id"]
+    child = spec["components"][1]["id"]
+    spec["components"].extend([
+        _box([0.05, 0.05, 0.05], [0.1, -0.25, 0.1], "FIX-007", "frame", count=1, parent=child),
+        _box([0.05, 0.05, 0.05], [0.1, 0.25, 0.1], "FIX-008", "frame", count=1, parent="frame.fix-007"),
+    ])
+    assert root == "frame.fix-001"
+    job = tmp_path / "job"
+    proc, result = _run(job, _request(spec))
+    assert proc.returncode == 0 and result["status"] == "passed", result.get("error")
+    doc = json.loads((job / "assembly_drawing.json").read_text(encoding="utf-8"))
+    width = doc["tolerance_stack"]["axes"]["width"]
+    assert width["min_position_m"] == pytest.approx(-0.25)
+    assert width["max_position_m"] == pytest.approx(0.25)
+    assert width["worst_case_m"] == pytest.approx(0.0035)
+    assert width["limit_m"] == pytest.approx(0.0031)
+    assert width["passed"] is False
+    assert doc["tolerance_stack"]["passed"] is False
+    assert result["summary"]["tolerance_stack_passed"] is False
+    assert doc["review"]["checker_approval"] == "pending"
+    assert doc["checks"]["tolerance_stack_computed"] is True
 
 
 def test_rebuild_is_byte_identical(tmp_path: Path) -> None:
@@ -224,8 +363,11 @@ def test_a4_custom_title_block(tmp_path: Path) -> None:
     assert doc["title_block"]["drawing_number"] == "FIX-GA-002"
     assert doc["title_block"]["revision"] == "C"
     text = (PdfReader(str(job / "assembly_drawing.pdf")).pages[0].extract_text() or "").upper()
-    for needle in ("FIXTURE GA SHEET", "FIX-GA-002", "REV: C", "LOOP TEST", "A4"):
+    for needle in ("FIXTURE GA SHEET", "FIX-GA-002", "REV: C", "LOOP TEST", "A4", "L = 1800.0 MM (REF)", "CHECKER APPROVAL: PENDING", "TOLERANCE STACK-UP"):
         assert needle in text
+    assert doc["review"]["checker_approval"] == "pending"
+    assert doc["tolerance_stack"]["passed"] is True
+    assert doc["dimensions"][0]["value_m"] == pytest.approx(1.8)
 
 
 def test_missing_step_fails_closed(tmp_path: Path) -> None:

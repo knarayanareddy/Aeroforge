@@ -12,7 +12,7 @@ publish unless the owner asks.
       target container was built and started).
 - [ ] `bash scripts/smoke_test.sh` passes.
 - [ ] `bash scripts/verify_all.sh --quick` passes (Rust workspace, release
-      build, eight adapter suites, smoke).
+      build, 11 adapter suites, smoke).
 - [ ] `bash scripts/verify_all.sh --with-generators` passes; generators match
       checked-in pack JSON byte-for-byte.
 - [ ] `bash scripts/verify_all.sh` (full G6 + G7) passes, or the release record
@@ -28,15 +28,20 @@ publish unless the owner asks.
 
 ## Contract, docs, and claims
 
-- [ ] `docs/CONTRACTS.md`, `docs/ASSEMBLY_CONTRACTS.md`, and
-      `docs/ASSEMBLY_PHASE2.md` match the implemented fields, stages, artifacts,
-      and exit codes.
+- [ ] `docs/CONTRACTS.md`, `docs/ASSEMBLY_CONTRACTS.md`,
+      `docs/ASSEMBLY_PHASE2.md`, and `docs/ASSEMBLY_PHASE3.md` match the
+      implemented fields, stages, artifacts, and exit codes.
 - [ ] `README.md`, gates, and release notes state what was verified and what was
       not; no claim of OEM data, certification, airworthiness, road legality,
       zero interference, or manufacturing release.
-- [ ] Limits remain visible: no interference/clearance check, no mates/kinematics,
-      no full-vehicle FEA/CAM, no vehicle-load-case qualification, concept GA
-      drawings only, no human checker approval, CAM requires human review.
+- [ ] Limits remain visible: all five packs pass interference in default mode
+      (zero pairs/zero volume in default and strict modes on all five final packs;
+      no full pairwise clearance in default mode; deliberate-overlap negative
+      still fails closed);
+      kinematics is topology/ROM only; whole-vehicle FEA is coarse frame
+      screening only; no full-vehicle CAM; representative fasteners only; concept
+      GA drawings with reference annotations; no human checker approval and no
+      certification; CAM requires human review before cutting metal.
 - [ ] `.runs/` evidence is not committed; saved gate JSON/Markdown in
       `tests/gates/` is.
 - [ ] Third-party reuse is recorded in `THIRD_PARTY_NOTICES.md`.

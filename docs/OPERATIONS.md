@@ -59,12 +59,24 @@ target/release/loop-engine evaluate-assembly \
 ```
 
 Stages: `assembly_build`, `assembly_check`, `assembly_integrity`,
-`assembly_draw`. Output: `assembly-manifest.json` plus eight hashed artifacts:
-`assembly.step` (mm), `assembly-meta.json`, `bill-of-materials.json`,
-`assembly-qa.json`, `assembly-integrity.json`, and
-`assembly_drawing.{svg,pdf,json}` under `jobs/`. Drawing is a concept
-general-arrangement sheet generated from real STEP hidden-line views, marked
-`CONCEPT - NOT FOR MANUFACTURE`.
+`assembly_interference`, `assembly_kinematics`, `vehicle_fea`, and
+`assembly_draw`. Output: `assembly-manifest.json` (schema
+`loop.assembly-manifest.v2`) plus 11 hashed artifacts: `assembly.step` (mm),
+`assembly-meta.json`, `bill-of-materials.json`, `assembly-qa.json`,
+`assembly-integrity.json`, `assembly-interference.json`,
+`assembly-kinematics.json`, `vehicle-fea.json`, and
+`assembly_drawing.{svg,pdf,json}` under `jobs/`.
+
+A positive solid overlap fails `assembly_interference` and fails the manifest.
+All five 2026-12-28 packs pass all seven stages with zero interference pairs and
+zero overlap volume in default mode; touching contacts are reported separately.
+Strict mode also passed on all five final packs, with zero interference pairs
+and zero overlap volume. `assembly_draw` is still produced after a failed interference
+stage when QA passed. Drawing is a concept general-arrangement
+sheet generated from real STEP hidden-line views, marked
+`CONCEPT - NOT FOR MANUFACTURE`; its dimensions/GD&T/tolerance stack are
+reference-only and checker approval stays `PENDING`. `vehicle_fea` is coarse
+reduced-order frame screening, not certification FEA.
 
 ### `loop-engine qualify-component` (plate inside a pack)
 
@@ -100,7 +112,7 @@ manifest on disk. `evaluate_assembly` is stateless and writes under
 - `bash scripts/smoke_test.sh` — under ~30 s: binary help, imports, `gmsh`/`ccx`
   presence, and five fast fail-closed adapter tests.
 - `bash scripts/verify_all.sh --quick` — smoke, Rust tests, release build, all
-  eight adapter suites. Does **not** run G6/G7; not a release sign-off.
+  11 adapter suites. Does **not** run G6/G7; not a release sign-off.
 - `bash scripts/verify_all.sh` — the above plus G6 (`run_assembly_gates.py`) and
   G7 (`run_qualification_gate.py`). Add `--with-generators` to confirm pack
   generators reproduce checked-in JSON byte-for-byte.
@@ -113,11 +125,13 @@ manifest on disk. `evaluate_assembly` is stateless and writes under
 - Gate harnesses log to `.runs/gates/g6/logs/` and `.runs/gates/g7/logs/`, with
   per-pack jobs, `result.json` traces, and saved gate reports in `tests/gates/`.
   `.runs/` is gitignored and safe to delete.
-- Adapter defaults: CAD 120 s, FEA 300 s, plate drawing 120 s, each assembly
-  stage 300 s. A timeout is a hard failure; the process is killed.
+- Adapter defaults: CAD 120 s, FEA 300 s, plate drawing 120 s, assembly stages
+  300 s, and assembly interference 600 s (A380 takes about 4 minutes alone). A
+  timeout is a hard failure; the process is killed.
 - Reference timing on the authoring VM: a plate qualification is roughly 10–25 s;
-  full assembly packs range from seconds (bicycle) to roughly 1–2 minutes
-  (A380), so full G6 + G7 can take several minutes. Timings are not guarantees.
+  full assembly packs range from under a minute (bicycle/car/truck) to several
+  minutes (A380 interference scan), so full G6 + G7 can take roughly 10 minutes.
+  Timings are not guarantees.
 - Manifests include `run_id` and `created_at`, so manifest bytes are not stable
   across runs. Core geometry, drawings, and generated packs are deterministic;
   artifact sizes and SHA-256 are recorded in each manifest.
@@ -127,7 +141,7 @@ manifest on disk. `evaluate_assembly` is stateless and writes under
 | Code | Meaning |
 | ---: | --- |
 | `0` | Command completed and every required stage passed; manifest/artifacts written. `--quick` also exits 0 after printing that heavy gates were not run. |
-| `2` | A manifest was written but evaluation failed (QA, constraints, integrity, drawing, CAM, or skipped stage). CLI error JSON is not used; read `violations`/stages. |
+| `2` | A manifest was written but evaluation failed (QA, constraints, integrity, interference, kinematics, vehicle FEA, drawing, CAM, or skipped stage). CLI error JSON is not used; read `violations`/stages. A failed overlap variant exits `2`; the five benchmark packs now pass and exit `0`. |
 | `1` | Invalid input, missing environment, adapter/contract failure, or I/O error. A JSON error goes to stderr for CLI commands. |
 | `124` | Shell `timeout` expired in a verification script (gate or smoke wrapper). |
 

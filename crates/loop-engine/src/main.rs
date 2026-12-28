@@ -56,7 +56,7 @@ enum Commands {
         #[arg(long = "skip-cam")]
         skip_cam: bool,
     },
-    /// Evaluate one multi-part assembly through build, QA, integrity, and drawing.
+    /// Evaluate one multi-part assembly through build, QA, integrity, interference, kinematics, vehicle FEA, and drawing.
     EvaluateAssembly {
         /// AssemblySpec JSON file (loop.assembly-spec.v1).
         #[arg(long)]

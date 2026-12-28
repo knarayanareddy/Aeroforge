@@ -802,7 +802,10 @@ fn run_cam_stage(
             "tools": cam.tools,
             "estimated_cut_length_mm": cam.estimated_cut_length_mm,
             "violations": cam.violations,
-            "safety_note": "CAM output is not safe to cut until stock-removal and collision checks pass and a human reviews tooling, work holding, feeds, speeds, and the machine post.",
+            "human_review_required": true,
+            "human_review_status": "pending",
+            "cut_authorized": false,
+            "safety_note": "CAM output is not safe to cut until stock-removal and collision checks pass and a human reviews tooling, work holding, feeds, speeds, and the machine post. Engine pass is not cutting authorization.",
         }),
         engine: engine.clone(),
     };

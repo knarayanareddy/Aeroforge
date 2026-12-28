@@ -3,7 +3,10 @@
 This addendum extends [`ASSEMBLY_CONTRACTS.md`](ASSEMBLY_CONTRACTS.md). The
 existing build and check contracts stay valid. Phase 2 adds hierarchy, mass
 properties, assembly general-arrangement drawings, a four-stage full pipeline,
-and single-plate qualification inside vehicle packs.
+and single-plate qualification inside vehicle packs. **Phase 3**
+([`ASSEMBLY_PHASE3.md`](ASSEMBLY_PHASE3.md)) extends the pipeline to seven
+stages, adds interference, joints/kinematics, whole-vehicle frame FEA, drawing
+reference annotations, explicit CAM review fields, and the environment lock.
 
 All phase 2 data is still preliminary concept data. It is not a certification,
 airworthiness, road-legal, or manufacturing release.

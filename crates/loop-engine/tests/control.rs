@@ -183,9 +183,22 @@ impl CamPlanner for FakeCam {
             plan: json!({
                 "schema": "loop.cam-plan.v1",
                 "passed": self.passed,
-                "checks": {"stock_removal": self.passed, "collision_free": self.passed}
+                "checks": {"stock_removal": self.passed, "collision_free": self.passed},
+                "review": {
+                    "human_review_required": true,
+                    "human_review_status": "pending",
+                    "cut_authorized": false
+                }
             }),
-            simulation: json!({"schema": "loop.stock-simulation.v1", "passed": self.passed}),
+            simulation: json!({
+                "schema": "loop.stock-simulation.v1",
+                "passed": self.passed,
+                "review": {
+                    "human_review_required": true,
+                    "human_review_status": "pending",
+                    "cut_authorized": false
+                }
+            }),
             violations: if self.passed {
                 vec![]
             } else {
@@ -267,6 +280,7 @@ fn config_for(root: &Path, behavior: Value) -> EngineConfig {
         fea_timeout: Duration::from_secs(5),
         draw_timeout: Duration::from_secs(5),
         assembly_timeout: Duration::from_secs(60),
+        interference_timeout: Duration::from_secs(600),
     }
 }
 

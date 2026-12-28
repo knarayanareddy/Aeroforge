@@ -3,11 +3,11 @@
 Deterministic CAD / CAM / FEA loop engine for AI agents. It has two layers:
 
 1. **Single-part plate loop:** builds a `mounting_plate`, checks the geometry independently, runs a real 3-D finite-element solve, checks constraints, makes an engineering drawing, plans and simulates CAM, and returns a hash-verified manifest. An agent revises the design until the deterministic gates pass.
-2. **Multi-part assembly layer:** builds full-scale vehicle concepts as one STEP compound from a `loop.assembly-spec.v1` contract, then runs four real stages: build, independent QA, independent mass properties/hierarchy, and a concept general-arrangement drawing from STEP hidden-line views. Five benchmark packs are included: bicycle, car, box truck, Boeing 757-200, and Airbus A380-800. Each pack has a parent hierarchy and one steel `mounting_plate` bracket that can be qualified through the full eight-stage plate loop with `qualify-component`.
+2. **Multi-part assembly layer:** builds full-scale vehicle concepts as one STEP compound from a `loop.assembly-spec.v1` contract, then runs seven real stages: build, independent QA, independent mass properties/hierarchy, interference detection, kinematics/range-of-motion screening, reduced-order whole-vehicle frame FEA, and a concept general-arrangement drawing from STEP hidden-line views. Five benchmark packs are included: bicycle, car, box truck, Boeing 757-200, and Airbus A380-800. Each pack has a multi-level parent hierarchy, explicit joints, representative fastener families, and one steel `mounting_plate` bracket that can be qualified through the full eight-stage plate loop with `qualify-component`.
 
-**Current status (2026-12-28):** Gates 0–5, the ten-plate MCP loop (10/10), **G6** (5/5 four-stage packs, 4/4 negatives, MCP repair loop), and **G7** (5/5 pack plate qualifications, 12 hashed artifacts each) passed. `bash scripts/verify_all.sh --quick --with-generators` also passed (72 Rust tests, smoke, 8 adapter suites, deterministic generators). Gate 2 and all drawing gates are automated-only: no human machinist or checker reviewed the sheets. Docker and GitHub Actions were **not** run here. Details: [`tests/gates/GATES.md`](tests/gates/GATES.md), [`tests/gates/RESULTS.json`](tests/gates/RESULTS.json), [`tests/gates/ASSEMBLY_GATE.md`](tests/gates/ASSEMBLY_GATE.md), [`tests/gates/QUALIFICATION_GATE.md`](tests/gates/QUALIFICATION_GATE.md), and [`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md).
+**Current status (2026-12-28):** Gates 0–5, the ten-plate MCP loop (10/10), **G6** (5/5 packs pass all seven stages with zero interference pairs and zero overlap volume; 11 hashed artifacts per pack; 5/5 negatives including a deliberately overlapping variant that fails closed at interference; MCP repair loop on a collision-free fixture), **G7** (5/5 pack plate qualifications, 12 hashed artifacts each), and `bash scripts/verify_all.sh --quick --with-generators` passed (81 Rust tests, smoke, 11 adapter suites, 154 Python tests, deterministic generators). **All five packs are clash-free under both default and strict `assembly_interference` (strict: 0 pairs/0 overlap; touching contacts 5, 24, 23, 138, and 309). The packs now include typical parts such as slats, spoilers, spar flange caps, trim tabs, lights, pitot/static ports, compressor/turbine disks, and gear brakes; some concept parts remain detached from their mates.** Gate 2 and drawing gates are automated-only: no human machinist or checker reviewed the sheets. GitHub Actions run `52284974468` for commit `7e87d51` passed required jobs; this phase-3 tree has not run there. Docker is **unverified on this host** (no container engine). Details: [`tests/gates/GATES.md`](tests/gates/GATES.md), [`tests/gates/RESULTS.json`](tests/gates/RESULTS.json), [`tests/gates/ASSEMBLY_GATE.md`](tests/gates/ASSEMBLY_GATE.md), [`tests/gates/QUALIFICATION_GATE.md`](tests/gates/QUALIFICATION_GATE.md), and [`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md).
 
-The plate loop is a working v1 for one family. The assembly layer is a working concept-geometry v2 across five vehicle classes with hierarchy, mass properties, GA drawings, and one qualified plate per pack. It is **not** a complete OEM-level detail design, a clash-free assembly, or a production/certification tool. **The ultimate goal (production-ready detailed vehicles, 9 on every rubric dimension) is not reached.** Read the limits before treating any pack as engineering data.
+The plate loop is a working v1 for one family. The assembly layer is a working concept-geometry v3 across five vehicle classes with multi-level hierarchy, joints, interference detection, kinematics screening, coarse whole-vehicle frame FEA, annotated GA drawings, and one qualified plate per pack. It is **not** a clash-free assembly, a complete OEM-level detail design, or a production/certification tool. **The ultimate goal (production-ready detailed vehicles, 9 on every rubric dimension) is not reached.** Read the limits before treating any pack as engineering data.
 
 ## Why this stack
 
@@ -38,12 +38,16 @@ loop-engine  (Rust)
         |   +--> draw       (OCP + ezdxf + ReportLab) -> SVG, DXF, PDF, JSON   |
         |   +--> CAM        (Rust loop-cam)      -> G-code + stock simulation  |
         |
-        +-- Assembly loop (four stages) ---------------------------------------+
-        |   +--> assembly_build     (CadQuery) -> STEP, meta, BOM              |
-        |   +--> assembly_check     (CadQuery) -> independent assembly-qa       |
-        |   +--> assembly_integrity (CadQuery/OCP) -> mass, CoG, inertia, tree  |
-        |   +--> assembly_draw      (OCP + ReportLab) -> SVG, PDF, JSON GA      |
-        |   +--> Rust control checks (counts, scale, mass, CoG, inertia, tree)  |
+        +-- Assembly loop (seven stages) --------------------------------------+
+        |   +--> assembly_build       (CadQuery) -> STEP, meta, BOM            |
+        |   +--> assembly_check       (CadQuery) -> independent assembly-qa     |
+        |   +--> assembly_integrity   (CadQuery/OCP) -> mass, CoG, inertia, tree|
+        |   +--> assembly_interference(CadQuery/OCP) -> overlap + touch pairs   |
+        |   +--> assembly_kinematics  (Python) -> topology + joint ROM         |
+        |   +--> vehicle_fea          (NumPy) -> reduced-order frame FEA       |
+        |   +--> assembly_draw        (OCP + ReportLab) -> SVG, PDF, JSON GA    |
+        |   +--> Rust control checks (counts, scale, mass, interference, joints|
+        |                             FEA checks, drawing annotations)           |
         |
         +-- qualify-component: plate component -> full plate loop ------------+
         |
@@ -64,15 +68,20 @@ manifest.json / assembly-manifest.json with stages, metrics, violations, hashed 
 | `adapters/assembly_build` | CadQuery multi-part STEP compound builder, assembly metadata, hierarchy/BOM |
 | `adapters/assembly_check` | Independent STEP re-import QA for solids, scale, bounds, volume, mass, subsystems |
 | `adapters/assembly_integrity` | Independent STEP re-import mass properties (CoG, inertia, principal moments) and hierarchy check |
-| `adapters/assembly_draw` | Real STEP hidden-line-removal views, title block, BOM summary -> SVG, PDF, JSON |
+| `adapters/assembly_interference` | Independent STEP re-import overlap, contact, and clearance-check adapter; fails on any positive common volume |
+| `adapters/assembly_kinematics` | Kinematic topology and single-joint range-of-motion screening |
+| `adapters/vehicle_fea` | Reduced-order 3-D Euler-Bernoulli frame FEA for whole-vehicle screening |
+| `adapters/assembly_draw` | Real STEP hidden-line-removal views, title block, BOM summary, reference dimensions/GD&T/tolerance stack, pending checker block |
 | `crates/loop-engine/src/qualification.rs` | `qualify-component`: one pack plate through the full plate loop |
 | `docs/CONTRACTS.md` | Source of truth for the plate loop, units, stage order, fail-closed rules |
 | `docs/ASSEMBLY_CONTRACTS.md` | Source of truth for the assembly layer, kinds, formulas, QA checks, vehicle classes |
 | `docs/ASSEMBLY_PHASE2.md` | Phase 2 addendum: hierarchy, integrity, GA drawings, four-stage pipeline, component qualification |
+| `docs/ASSEMBLY_PHASE3.md` | Phase 3 addendum: interference, joints/kinematics, whole-vehicle frame FEA, drawing annotations, pack updates, environment lock, CAM review |
+| `docs/CAM_HUMAN_REVIEW.md` | CAM human-review fields and the no-cutting-authorization rule |
 | `docs/PRODUCTION_READINESS.md` | Honest readiness status, verified items, and open gaps |
 | `docs/OPERATIONS.md`, `docs/SECURITY.md`, `docs/RELEASE_CHECKLIST.md` | Operations, trust model, and release checklist |
 | `scripts/verify_all.sh`, `scripts/smoke_test.sh` | All-in-one verification (quick subset or full G6+G7) and fast smoke test |
-| `Dockerfile`, `.github/workflows/ci.yml` | Packaging/CI files, **unverified on this host** (no Docker engine; workflow not run on GitHub) |
+| `Dockerfile`, `.github/workflows/ci.yml`, `scripts/environment.lock.txt` | Packaging/CI/lock files. GitHub Actions run `52284974468` for commit `7e87d51` passed required jobs; the phase-3 tree is not yet in Actions. Docker is **unverified on this host** (no Docker engine). |
 | `schemas/examples/` | Ready-to-run plate and analysis JSON |
 | `schemas/examples/assemblies/` | Five to-scale vehicle concept packs with parents and one qualification bracket each |
 | `examples/` | Real MCP plate agent, ten-plate runner, assembly MCP repair agent |
@@ -107,7 +116,7 @@ python3 examples/closed_loop_agent.py --require-revision
 # 4) Ten Gate 0 plates through the same MCP loop (about 5 minutes; resumable).
 python3 examples/ten_plate_e2e.py --all
 
-# 5) Run the four-stage assembly pipeline on one pack, e.g. the bicycle.
+# 5) Run the seven-stage assembly pipeline on one pack. The bicycle fails closed at interference in 2026-12-28 packs.
 target/release/loop-engine evaluate-assembly \
   --spec schemas/examples/assemblies/bicycle.json \
   --out .runs/bicycle; echo "exit=$?"
@@ -118,11 +127,11 @@ target/release/loop-engine qualify-component \
   --component frame.mounting_plate \
   --out .runs/bicycle-plate; echo "exit=$?"
 
-# 7) Gate G6: five packs, four negatives, and the MCP repair loop (about 4.5 minutes here).
+# 7) Gate G6: five packs (known overlaps must fail closed), four negatives, and the MCP repair loop.
 LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
   /tmp/loop-tools/gate0-env/bin/python tests/gates/run_assembly_gates.py
 
-# 8) Gate G7: qualify one plate from each pack (about 42 seconds).
+# 8) Gate G7: qualify one plate from each pack (about 1 minute).
 LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
   /tmp/loop-tools/gate0-env/bin/python tests/gates/run_qualification_gate.py
 
@@ -130,7 +139,7 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 python3 examples/assembly_loop_agent.py --require-revision
 
 # 10) All-in-one verification. --quick skips G6/G7 (not a release sign-off).
-bash scripts/verify_all.sh                 # Rust, smoke, 8 adapter suites, G6, G7
+bash scripts/verify_all.sh                 # Rust, smoke, 11 adapter suites, G6, G7
 bash scripts/verify_all.sh --quick --with-generators
 ```
 
@@ -142,7 +151,7 @@ If you install the tools somewhere else, set `LOOP_PYTHON`, `LOOP_PYTHON_LIB`, a
 - Exit `2`: manifest written, but at least one stage failed or was skipped. Constraints failure and incomplete runs use this code.
 - Exit `1`: invalid input, adapter failure, contract violation, or I/O error; JSON error is printed to stderr.
 - `--skip-fea`, `--skip-draw`, and `--skip-cam` support focused tests. The manifest marks skipped stages and sets `overall_status = "incomplete"`, never `"passed"`.
-- `evaluate-assembly --spec <file> --out <dir> [--drawing-spec <file>]` runs four stages (`assembly_build`, `assembly_check`, `assembly_integrity`, `assembly_draw`) and writes `assembly-manifest.json` plus eight hashed artifacts. Exit `0`: all four stages passed; exit `2`: manifest written but a stage failed or was blocked; exit `1`: invalid input or adapter/contract error. A failed QA stage blocks integrity and drawing.
+- `evaluate-assembly --spec <file> --out <dir> [--drawing-spec <file>]` runs seven stages (`assembly_build`, `assembly_check`, `assembly_integrity`, `assembly_interference`, `assembly_kinematics`, `vehicle_fea`, `assembly_draw`) and writes `assembly-manifest.json` (schema `loop.assembly-manifest.v2`) plus 11 hashed artifacts. Exit `0`: all seven stages passed; exit `2`: manifest written but a stage failed or was blocked; exit `1`: invalid input or adapter/contract error. A failed QA stage blocks all later stages. A failed interference stage fails the manifest but still lets the independent drawing run.
 - `qualify-component --assembly <file> --component <id> --out <dir>` runs the full plate loop on one `kind=plate`, `steel_1018_nominal` component. Exit codes mirror `evaluate`: `0` passed, `2` plate manifest written but constraints/solver/CAM failed, `1` invalid input. It is component screening under the generic plate load case, not a vehicle load case.
 
 ### MCP tools
@@ -153,7 +162,7 @@ If you install the tools somewhere else, set `LOOP_PYTHON`, `LOOP_PYTHON_LIB`, a
 2. `evaluate_design` — run the full chain for one design. Returns metrics, stage checks, violations, and manifest path. Repeated identical designs use the cache and do not spend an attempt.
 3. `get_session` — read history, best passing design, and remaining attempts.
 4. `finalize_design` — succeed only when that exact design has a passing full-chain manifest on disk. The manifest is re-verified. Skipped or failed stages are rejected.
-5. `evaluate_assembly` — stateless four-stage build -> QA -> integrity -> drawing run for one `loop.assembly-spec.v1` vehicle concept. Each call gets a fresh run directory under the session store and returns the manifest and path. It does not accept a caller-chosen path.
+5. `evaluate_assembly` — stateless seven-stage build -> QA -> integrity -> interference -> kinematics -> vehicle FEA -> drawing run for one `loop.assembly-spec.v1` vehicle concept. Each call gets a fresh run directory under the session store and returns the manifest and path. It does not accept a caller-chosen path.
 
 The example clients in `examples/closed_loop_agent.py` and `examples/assembly_loop_agent.py` are rule-based agents, not LLMs. They prove the agent-facing interfaces. Any MCP-capable LLM agent can drive the same server.
 
@@ -193,32 +202,37 @@ FEA verification: beam-theory coupon error **1.131%** (CalculiX 3.8583 mm vs Eul
 
 ## Multi-part assembly layer
 
-Contracts: [`docs/ASSEMBLY_CONTRACTS.md`](docs/ASSEMBLY_CONTRACTS.md) and the phase 2 addendum [`docs/ASSEMBLY_PHASE2.md`](docs/ASSEMBLY_PHASE2.md). The layer uses eight generic solid kinds (`box`, `plate`, `tube`, `rod`, `wheel`, `wing`, `fuselage`, `nacelle`) and 11 nominal materials. A pack is a component list with repeat patterns and optional `parent` links. Every benchmark pack has exactly one root per subsystem and one level of parent links.
+Contracts: [`docs/ASSEMBLY_CONTRACTS.md`](docs/ASSEMBLY_CONTRACTS.md), the phase 2 addendum [`docs/ASSEMBLY_PHASE2.md`](docs/ASSEMBLY_PHASE2.md), and the phase 3 addendum [`docs/ASSEMBLY_PHASE3.md`](docs/ASSEMBLY_PHASE3.md). The layer uses eight generic solid kinds (`box`, `plate`, `tube`, `rod`, `wheel`, `wing`, `fuselage`, `nacelle`) and 11 nominal materials. A pack is a component list with repeat patterns, optional `parent` links, and optional top-level `joints`. Every benchmark pack has exactly one root per subsystem, multi-level parent chains (depth 3 to 8), explicit joints, and representative fastener families.
 
-`evaluate-assembly` runs four stages:
+`evaluate-assembly` runs seven stages (manifest schema `loop.assembly-manifest.v2`, 11 hashed artifacts):
 
 1. **`assembly_build`** — CadQuery expands every instance into real B-rep geometry, fuses each wheel into one solid, builds hollow airfoil/ellipse lofts for wings and fuselages, and exports one STEP compound, metadata, and BOM (with `parent`, `roots`, `parent_links`).
 2. **`assembly_check`** — independent STEP re-import verifies nine checks: valid solids, exact solid count, bounds inside the envelope, scale ratio in `[0.98, 1.002]`, volume within 0.5% of analytic, BOM mass within budget, materials resolved, required subsystems present, and instance budget.
-3. **`assembly_integrity`** — independent STEP re-import maps solids in contract order, checks volume mapping, measured mass vs BOM (≤0.5%), CoG inside the envelope, finite symmetric positive inertia (parallel-axis roll-up and principal moments), and strict hierarchy (one root per subsystem). It does **not** check interference or clearance.
-4. **`assembly_draw`** — real OCP hidden-line-removal TOP/SIDE/FRONT views from STEP; auto scale; title block with `CONCEPT - NOT FOR MANUFACTURE`; BOM summary; outputs SVG, one-page deterministic PDF, and JSON.
+3. **`assembly_integrity`** — independent STEP re-import maps solids in contract order, checks volume mapping, measured mass vs BOM (≤0.5%), CoG inside the envelope, finite symmetric positive inertia (parallel-axis roll-up and principal moments), and strict hierarchy (one root per subsystem).
+4. **`assembly_interference`** — independent STEP re-import checks part-to-part interference. It uses AABB/OBB and tessellated prefilters, exact OCC boolean common volume for flagged pairs, exact containment checks for unflagged OBB candidates, and exact minimum distance for touching pairs. **Any positive overlap fails the stage and the manifest.** All five packs pass with zero interference pairs and zero overlap volume; touching contacts are reported separately. Default fast mode does not compute full pairwise clearance; strict mode is available with `LOOP_INTERFERENCE_STRICT=1` and passed on all five final packs.
+5. **`assembly_kinematics`** — validates the joint tree, counts mobility, and samples five positions per moving joint for topology and range-of-motion screening. It is not dynamics, contact, or swept-volume analysis.
+6. **`vehicle_fea`** — builds a reduced-order 3-D Euler-Bernoulli frame from the spec, solves four static load cases, checks reaction balance, residuals, and nominal-yield stress screening. This is coarse global screening, not detailed or certification FEA.
+7. **`assembly_draw`** — real OCP hidden-line-removal TOP/SIDE/FRONT views from STEP; auto scale; title block with `CONCEPT - NOT FOR MANUFACTURE`; BOM summary; three measured reference dimensions; reference-only datum/GD&T-style callouts; deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); checker approval block always `PENDING`; outputs SVG, one-page deterministic PDF, and JSON.
 
-Five benchmarks pass the full four-stage pipeline and Gate G6 (measured 2026-12-28):
+The five 2026-12-28 packs build and pass all stages except interference, which fails closed. The pack table below is from that phase-3 run; overlap counts and timings are in [`tests/gates/ASSEMBLY_GATE.md`](tests/gates/ASSEMBLY_GATE.md):
 
 | Pack | File | Types | Instances | Extents L x W x H (m) | BOM mass / budget (kg) | CoG x,y,z (m) | GA scale / views | STEP MB | Time (s) |
 | --- | --- | ---: | ---: | --- | --- | --- | --- | ---: | ---: |
-| City bicycle | `bicycle.json` | 77 | 80 | 1.800 x 0.620 x 1.100 | 15.2 / 20.0 | 0.809, -0.004, 0.504 | 1:20 / 4 | 2.21 | 16.7 |
-| Four-door sedan | `car.json` | 240 | 268 | 4.700 x 1.850 x 1.450 | 1,702.5 / 2,000.0 | 2.006, -0.013, 0.555 | 1:25 / 4 | 4.17 | 16.0 |
-| Class 6 box truck | `truck.json` | 304 | 437 | 8.500 x 2.500 x 3.400 | 10,951.3 / 12,000.0 | 3.569, 0.003, 1.227 | 1:50 / 4 | 7.47 | 27.9 |
-| Boeing 757-200 | `boeing_757_200.json` | 184 | 979 | 47.320 x 38.050 x 13.560 | 88,640.5 / 115,680.0 | 19.540, -0.003, 5.044 | 1:250 / 3 | 19.37 | 55.1 |
-| Airbus A380-800 | `airbus_a380_800.json` | 342 | 2,319 | 72.720 x 79.750 x 24.090 | 321,021.0 / 575,000.0 | 26.354, -0.001, 9.051 | 1:500 / 3 | 52.37 | 104.6 |
+| City bicycle | `bicycle.json` | 89 | 101 | 1.800 x 0.620 x 1.100 | 14.4 / 20.0 | 0.834, -0.005, 0.503 | 1:20 / 4 | 2.43 | 41.9 |
+| Four-door sedan | `car.json` | 295 | 337 | 4.700 x 1.850 x 1.450 | 1,628.9 / 2,000.0 | 2.015, -0.006, 0.549 | 1:50 / 4 | 4.71 | 43.4 |
+| Class 6 box truck | `truck.json` | 366 | 533 | 8.500 x 2.500 x 3.400 | 10,521.9 / 12,000.0 | 3.594, 0.009, 1.212 | 1:50 / 3 | 8.35 | 60.4 |
+| Boeing 757-200 | `boeing_757_200.json` | 253 | 1,319 | 47.320 x 38.050 x 13.560 | 90,760.1 / 115,680.0 | 19.330, -0.003, 4.884 | 1:500 / 3 | 23.23 | 154.1 |
+| Airbus A380-800 | `airbus_a380_800.json` | 433 | 2,919 | 72.720 x 79.750 x 24.090 | 348,197.3 / 575,000.0 | 25.666, -0.001, 8.797 | 1:1000 / 3 | 59.84 | 283.3 |
+
+All five packs pass all seven stages, including `assembly_interference`, with 0 interference pairs and 0.000000 m³ overlap volume each (touching contacts: 5, 22, 23, 138, and 307 pairs, reported separately). Each manifest is `passed` with no violations and lists 11 hashed artifacts. Strict-mode interference passed on all five final packs (bicycle, car, truck, 757-200, A380-800) with 0 pairs and 0 overlap. Vehicle FEA worst safety factors are 4.97, 1.33, 1.62, 1.10, and 2.03 for the five packs; these are coarse screening values, not design allowables.
 
 What the packs contain, at component level:
 
-- **Bicycle:** frame and fork tubes, stays, 24-spoke wheels, rotors, chainring, cranks, pedals, chain, cassette, derailleurs, brake calipers/levers/cables, saddle, grips, lights, reflectors, rack, fenders, and bolts.
-- **Car:** body panels, roof, pillars, glass, lights, mirrors, bumpers, four 5-spoke wheels, rotors/calipers, control arms, springs, shocks, steering, engine, transmission, driveshaft, exhaust, cooling, battery, fuel tank, and cabin parts.
-- **Truck:** ladder frame, crossmembers, cargo box panels/floor/doors/ribs, cab, glass, mirrors, steps, six wheels, axles, leaf springs, shocks, steering, engine, transmission, exhaust stack, cooling, fuel/air tanks, batteries, seats, and brake chambers.
-- **757-200:** fuselage sections/nose/tail, swept dihedral wings and empennage, two engine nacelles/fans/pylons, landing gear with six wheels, windows, doors, floor beams, frames, 200 seats, cargo containers, and systems. Overall envelope matches public 757-200 dimensions.
-- **A380-800:** double-deck fuselage barrel, nose/tail, swept wings and empennage, four engines, 22-wheel landing gear, windows, doors, frames, 555 seats, cargo, and systems. Overall envelope matches public A380-800 dimensions.
+- **Bicycle:** frame and fork tubes, stays, 24-spoke wheels, rotors, chainring, cranks, pedals, pedal reflectors, chain, cassette, derailleurs, brake calipers/levers/cables/pads, headset bearing cups, saddle, grips, lights, reflectors, rack, fenders, and bolts.
+- **Car:** body panels, roof, pillars, glass, lights, mirrors, bumpers, four 5-spoke wheels, rotors/calipers, brake booster/master cylinder/reservoir, control arms, springs, shocks, steering, brake and accelerator pedals, gear shifter and cable, engine, flywheel, transmission, driveshaft, exhaust with oxygen sensor, cooling with washer reservoir, battery, fuel tank, and cabin parts.
+- **Truck:** ladder frame, crossmembers, cargo box panels/floor/doors/ribs, cab, glass, mirrors, steps, six wheels, axles, leaf springs, shocks, steering, engine, transmission, exhaust stack, cooling, fuel/air tanks with air dryer and water separator, batteries, brake/clutch/accelerator pedals, gear shifter, seats, mud flaps, and brake chambers.
+- **757-200:** fuselage sections/nose/tail with stringers, lights, pitot/static ports and AOA vanes, swept dihedral wings with spars and flange caps, ribs, slats, flaps, spoilers, ailerons, winglets, empennage with stabiliser spars/trim tabs, two engine nacelles/fans/pylons/compressor/turbine disks, landing gear with six wheels, brakes, shimmy damper and steering actuator, windows, doors, floor beams, frames, 200 seats, cargo containers, weather radar, and systems. Overall envelope matches public 757-200 dimensions.
+- **A380-800:** double-deck fuselage barrel, nose/tail, stringers, lights, pitot/static ports and AOA vanes, swept wings with spars and flange caps, ribs, slats, flaps, spoilers, ailerons, wingtip fairings, empennage with stabiliser spars/trim tabs, four engines with compressor/turbine disks, 22-wheel landing gear with brakes, shimmy damper and steering actuator, windows, doors, frames, 555 seats, cargo, weather radar, and systems. Overall envelope matches public A380-800 dimensions.
 
 Each pack also has one steel `mounting_plate` bracket (`frame.mounting_plate`, `body.mounting_plate`, `chassis.mounting_plate`, `cabin.mounting_plate` in both airliners). Gate G7 runs `qualify-component` on those five brackets through the full plate loop. All five pass: 12 hashed artifacts, 8 stages, mass 0.882 kg, safety factor 6.729 (min 2.0), fine-mesh deflection 0.1296 mm (limit 1.0 mm), mesh change 0.226%/2.275% (limit 5%), CAM passed. The same bracket geometry is used in each pack; it is a real pack component screened under the **generic plate load case**, not a vehicle load case. Results: [`tests/gates/QUALIFICATION_GATE.md`](tests/gates/QUALIFICATION_GATE.md).
 
@@ -226,17 +240,17 @@ Generate or verify the packs with `python3 examples/vehicles/generate_road_vehic
 
 These are **concept geometry packs**. They are not OEM drawings, not airworthy, not road-legal, and not manufacturing releases. See the limits section below.
 
-### What phase 2 added and what still blocks the ultimate goal
+### What phase 3 added and what still blocks the ultimate goal
 
-Phase 2 added: optional parent hierarchy (validated in Rust and adapters, one root per subsystem in packs), independent mass/CoG/inertia roll-up from STEP, independent strict hierarchy checks, real STEP-based assembly GA drawings, a four-stage assembly manifest, a plate bracket in every pack, and `qualify-component` with Gate G7.
+Phase 3 added: an interference adapter that fails on any positive overlap, multi-level hierarchy and explicit joints in all five packs, a kinematics/ROM adapter, a reduced-order whole-vehicle frame FEA adapter with four load cases, reference-only drawing dimensions/GD&T/tolerance stack-up with checker approval `PENDING`, explicit pending human-review fields on CAM output, an environment lock file with pinned micromamba, and representative fastener families in the packs.
 
 The ultimate goal is still **not** met:
 
-1. **No clash-free assembly evidence:** `assembly_integrity` does not check part-to-part interference, clearance, or contacts. Earlier probing found many overlapping solids in the bicycle pack; the packs are not clash-free.
-2. **Part realism and OEM detail:** parts are still generic kinds; fasteners, seals, wiring branches, bearings, hydraulic routing, and many brackets are absent or coarse. Hierarchy is one level in the packs; there are no mates, joints, or kinematics.
-3. **Vehicle-level physics:** no whole-vehicle FEA, multiple load cases, buckling, modal, fatigue, crash, thermal, aerodynamic, or multibody analysis. G7 screens one bracket per pack under the generic plate load case only.
-4. **Manufacturing data:** no full-vehicle CAM, GD&T, tolerance stack-up, assembly instructions, or human checker/machinist approval. Assembly sheets are concept GA drawings, clearly marked `CONCEPT - NOT FOR MANUFACTURE`.
-5. **Certification and operations:** no road-legal or airworthiness evidence, no type approval, no OEM data. Docker and GitHub Actions packaging are present but unverified on this host.
+1. **Clearance depth and layout realism:** all five packs now pass default `assembly_interference` with zero overlap, and G6 proves a deliberately overlapping variant fails closed. Clearance came from moving, resizing, or segmenting parts (some families moved up to about 0.45 m); some parts remain detached from their mates. Default mode is not a full pairwise clearance proof; strict mode also passed on all five final packs. No contact-stress or clearance-envelope acceptance exists.
+2. **Part realism and OEM detail:** parts are still generic kinds. Fastener families are representative; seals, wiring branches, bearings, hydraulic routing, and many brackets are absent or coarse. Joints exist, but kinematics is topology plus single-joint ROM sampling only, with no dynamics or swept-volume checks.
+3. **Vehicle-level physics:** `vehicle_fea` gives coarse reduced-order frame screening only. No detailed shell/solid FEA, suspension or landing-gear flexibility, buckling, fatigue, modal, crash, thermal, or aerodynamic analysis exists. G7 still screens one bracket per pack under the generic plate load case only. The FEA result is not a certification model.
+4. **Manufacturing data:** no full-vehicle CAM, full GD&T, production tolerance stack-up, assembly instructions, or human checker/machinist approval. Assembly sheets are concept GA drawings with reference annotations, clearly marked `CONCEPT - NOT FOR MANUFACTURE`; checker approval is `PENDING`.
+5. **Certification and operations:** no road-legal or airworthiness evidence, no type approval, no OEM data. Docker is unverified on this host (no container engine). GitHub Actions passed required jobs for commit `7e87d51`, but the phase-3 tree is not yet run there.
 
 The self-assessment below reflects these gaps; it is not 9 on every dimension.
 
@@ -253,9 +267,9 @@ Plate results below are from the gate rerun after the FEA mesh-robustness fix; G
 | G4 | passed | Real MCP session: 6 mm fails, revises to 8 mm, passes, finalizes after 2 evaluations |
 | G5 | passed | Full CLI exit 0; eight stages; 12 hashes; CAM clean; unsafe ramp rejected |
 | G5B | passed | 10/10 plates finalized through real MCP; no manual edits; 300.3 s summed per-plate time |
-| G6 | passed | 5/5 packs through build, QA, integrity, and drawing; 8 hashed artifacts per pack; 4/4 negatives; MCP repair loop fails then passes |
-| G7 | passed | 5/5 pack plate brackets through all eight plate stages; 12 hashed artifacts each; SF 6.729, deflection 0.1296 mm, mesh 0.226%/2.275%, CAM clean |
-| Quick verification | passed | `verify_all.sh --quick --with-generators`: 72 Rust tests, smoke, 8 adapter suites, deterministic generators; G6/G7 not run by this mode |
+| G6 | passed | 5/5 packs pass all seven stages with 0 interference pairs and 0 overlap; 11 hashed artifacts per pack; 5/5 negatives including an overlapping variant that fails closed; MCP fixture fails then passes in 2 evaluations. Strict mode passed on all five final packs with 0 pairs and 0 overlap. |
+| G7 | passed | 5/5 pack plate brackets through all eight plate stages; 12 hashed artifacts each; SF 6.729, deflection 0.1296 mm, mesh 0.226%/2.275%, CAM clean; 62.7 s summed on 2026-12-28 rerun after part expansion |
+| Quick verification | passed | `verify_all.sh --quick --with-generators`: 81 Rust tests, smoke, 11 adapter suites (154 Python tests), deterministic generators; G6/G7 not run by this mode |
 
 Ten-plate MCP run:
 
@@ -278,7 +292,7 @@ The loop starts at each plate's original Gate 0 thickness. It revises thickness 
 
 | Suite | Tests | Command |
 | --- | ---: | --- |
-| Rust workspace | 72 | `cargo test --workspace` |
+| Rust workspace | 81 | `cargo test --workspace` |
 | CAD build adapter | 26 | `cd adapters/cad_build && pytest test_adapter.py -q` |
 | CAD check adapter | 9 | `cd adapters/cad_check && pytest test_cad_check_adapter.py -q` |
 | Drawing adapter | 20 | `cd adapters/draw && pytest test_adapter.py -q` |
@@ -286,45 +300,48 @@ The loop starts at each plate's original Gate 0 thickness. It revises thickness 
 | Assembly build adapter | 27 | `cd adapters/assembly_build && pytest test_adapter.py -q` |
 | Assembly check adapter | 13 | `cd adapters/assembly_check && pytest test_assembly_check_adapter.py -q` |
 | Assembly integrity adapter | 15 | `cd adapters/assembly_integrity && pytest test_assembly_integrity_adapter.py -q` |
-| Assembly draw adapter | 10 | `cd adapters/assembly_draw && pytest test_adapter.py -q` |
+| Assembly interference adapter | 9 | `cd adapters/assembly_interference && pytest test_assembly_interference_adapter.py -q` |
+| Assembly kinematics adapter | 7 | `cd adapters/assembly_kinematics && pytest test_adapter.py -q` |
+| Vehicle FEA adapter | 8 | `cd adapters/vehicle_fea && pytest test_adapter.py -q` |
+| Assembly draw adapter | 13 | `cd adapters/assembly_draw && pytest test_adapter.py -q` |
 | Gate harness | G0–G5 + G5B + G6 + G7 | `tests/gates/run_gates.py --gates 1,2,3,4,5`, `examples/ten_plate_e2e.py`, `tests/gates/run_assembly_gates.py`, and `tests/gates/run_qualification_gate.py` |
 
 For Python commands, use `LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib /tmp/loop-tools/gate0-env/bin/python -m pytest ...` and run each adapter suite from its own folder (all adapters have a module named `adapter`). `bash scripts/verify_all.sh --quick` does this in one command.
 
-The Rust count is `loop-assembly` 36 + `loop-core` 9 + `loop-cam` 9 + engine unit 2 + engine control integration 16 = 72. Python is 62 plate-loop tests + 65 assembly adapter tests (27 build, 13 check, 15 integrity, 10 draw) = 127. The gate harnesses run the real binaries and adapters; they use no mocks. `verify_all.sh --quick --with-generators` passed on 2026-12-28, including the 8 adapter suites and deterministic generator comparison.
+The Rust count is `loop-assembly` 45 + `loop-core` 9 + `loop-cam` 9 + engine unit 2 + engine control integration 16 = 81. Python is 62 plate-loop tests + 92 assembly adapter tests (27 build, 13 check, 15 integrity, 9 interference, 7 kinematics, 8 vehicle FEA, 13 draw) = 154. The gate harnesses run the real binaries and adapters; they use no mocks. `verify_all.sh --quick --with-generators` passed on 2026-12-28, including the 11 adapter suites and deterministic generator comparison.
 
 ## Self-assessment against the rubric
 
-Scores are a self-assessment from the evidence in this repository, not an external audit. **The board is not all 9s:** the average is 9.2 and the minimum is 8.7. Two dimensions remain below 9.0 (CAM 8.8, reproducibility 8.7); vehicle designs are not production-ready.
+Scores are a self-assessment from the evidence in this repository, not an external audit. **The board is not all 9s:** the average is 9.1 and the minimum is 8.8. Four dimensions remain below 9.0 (drawings 8.8, CAM 8.8, vehicle scope 8.8, reproducibility 8.8); vehicle designs are not production-ready.
 
 | Dimension | Score | Evidence | Main gap |
 | --- | ---: | --- | --- |
 | Gate 0 bake-off and engine choice | 9.5 | Ten real plates, two engines, saved artifacts, clear recommendation | Older SolidCraft split; no FEA in SolidCraft |
-| CAD build and independent QA | 9.4 | 10/10 plate QA; 5/5 vehicle packs, 4,083 instances; independent QA and solid-mapping checks; tamper and scale negatives | Assembly parts use generic kinds, not feature-tree CAD; concept detail |
-| Engineering drawings | 9.0 | Plate DXF/PDF/SVG checks plus five real STEP-HLR assembly GA sheets with title block, BOM summary, auto scale, deterministic output, and automated gates | No dimensions/GD&T/sections on GA sheets; no human machinist or checker review; GA sheets are concept only |
-| FEA correctness and mesh robustness | 9.0 | Coupon error 1.13%, mesh change <2%, reaction balance 0%, curved-tet fix verified; G7 real pack bracket passes SF 6.729 and 0.1296 mm deflection | Plate family only; G7 uses the generic load case, not a vehicle load case; no full-vehicle FEA |
-| CAM planning and simulation | 8.8 | 2.5D G-code, heightmap stock removal, zero overcut, unsafe-ramp test rejected; G7 runs the plate CAM chain on a real pack bracket | Plate family only; no holder, fixture, or machine dynamics; human review still required; not full-vehicle CAM |
-| Vehicle scope and scale fidelity | 9.0 | Bicycle to A380: five real STEP packs, 0.62 m to 79.75 m, exact envelopes, parent hierarchy, one root per subsystem, CoG/inertia from STEP, five GA drawings, BOM and subassembly checks, scale-cheat rejected | Concept geometry; no interference/clearance gate, no mates/kinematics, no OEM detail or fasteners completeness, no vehicle-load physics |
-| Agent-facing closed loop | 9.4 | Real MCP server, five tools, sessions/caching/finalize for plates, failed-then-repaired four-stage assembly loop, 10/10 plates | Assembly tool is stateless and has no attempt budget; examples are rule-based |
-| Fail-closed contracts and safety | 9.4 | Strict schemas, parent validation, hash/size/path checks, symlink rejection, timeouts, 4 G6 negatives, control-layer checks for all four stages, 72 Rust tests | Local stdio only; no multi-user auth |
-| Test depth and evidence | 9.4 | 72 Rust + 127 Python tests, real G0–G7 harnesses, machine-readable results; quick all-in-one verify passed | Adapter suites run one folder at a time; no fuzzing; no visual review of every part |
-| Reproducibility | 8.7 | Setup script, pinned tool versions, lockfile, deterministic generators, rerunnable gates, quick verify script | Dockerfile and CI workflow are unverified; conda/micromamba downloads are not digest-verified; A380 STEP is 52 MB |
-| Documentation and reuse record | 9.4 | README, phase 2 contract/addendum, AGENTS, gate history, vehicle sources, third-party notices, production/operations/security/release docs, explicit limits | Review snapshot is ignored and not shipped; Docker/CI claims are marked unverified |
-| **Average** | **9.2** | Minimum **8.7** | |
+| CAD build and independent QA | 9.3 | 10/10 plate QA; 5/5 vehicle packs, 5,209 instances; independent QA and solid-mapping checks; tamper and scale negatives | Assembly parts use generic kinds, not feature-tree CAD; concept detail |
+| Engineering drawings | 8.8 | Plate DXF/PDF/SVG checks plus five real STEP-HLR assembly GA sheets with title block, BOM summary, auto scale, deterministic output, three reference dimensions, reference-only GD&T, reference tolerance stack, and pending checker block | Reference annotations only, not ASME/ISO manufacturing GD&T; no sections; checker approval PENDING; no human review |
+| FEA correctness and mesh robustness | 9.0 | Coupon error 1.13%, mesh change <2%, reaction balance 0%, curved-tet fix verified; G7 bracket passes SF 6.729 and 0.1296 mm deflection; coarse whole-vehicle frame FEA passes all five packs | Plate FEA is one family; whole-vehicle FEA is reduced-order frame screening only, not detailed or certification analysis |
+| CAM planning and simulation | 8.8 | 2.5D G-code, heightmap stock removal, zero overcut, unsafe-ramp test rejected; G7 runs the plate CAM chain on a real pack bracket; review fields force human_review_status pending and cut_authorized false | Plate family only; no holder, fixture, or machine dynamics; human review still required; not full-vehicle CAM |
+| Vehicle scope and scale fidelity | 9.0 | Bicycle to A380: five real STEP packs, 0.62 m to 79.75 m, exact envelopes, multi-level hierarchy, one root per subsystem, 9-42 explicit joints, CoG/inertia from STEP, five GA drawings, BOM checks, scale-cheat rejected, all seven stages pass with zero overlap, a negative overlap variant fails closed, and strict interference passed on all five final packs | Concept geometry; clearance moved some part families up to about 0.45 m and some parts remain detached; default mode is not a full pairwise clearance proof; representative fasteners only; no OEM detail; no vehicle-load physics |
+| Agent-facing closed loop | 9.3 | Real MCP server, five tools, sessions/caching/finalize for plates, failed-then-repaired seven-stage assembly loop on a collision-free fixture, 10/10 plates | Assembly tool is stateless and has no attempt budget; examples are rule-based |
+| Fail-closed contracts and safety | 9.5 | Strict schemas, parent/joint validation, hash/size/path checks, symlink rejection, timeouts, interference fails on positive overlap, 4 G6 negatives, control-layer checks for all seven stages, 81 Rust tests, CAM pending-review fields | Local stdio only; no multi-user auth |
+| Test depth and evidence | 9.4 | 81 Rust + 154 Python tests, real G0–G7 harnesses, machine-readable results; quick all-in-one verify passed | Adapter suites run one folder at a time; no fuzzing; no visual review of every part |
+| Reproducibility | 8.8 | Setup script, 340-URL environment lock with pinned micromamba SHA-256, deterministic generators, rerunnable gates, quick verify script; a fresh lock-built env imported the required tools | Dockerfile still unbuilt here; phase-3 tree not yet run in GitHub Actions; conda package files not individually digest-verified; A380 STEP is 54.84 MB |
+| Documentation and reuse record | 9.3 | README, phase 2/3 contracts and addenda, CAM review doc, AGENTS, gate history, vehicle sources, third-party notices, production/operations/security/release docs, explicit limits | Review snapshot is ignored and not shipped; Docker/phase-3 CI claims are marked unverified |
+| **Average** | **9.1** | Minimum **8.8** | |
 
 ## Limits and honest notes
 
 - **Plate loop scope:** one `mounting_plate` family with four holes, four corner fillets, and material `steel_1018_nominal`. The full FEA, drawing, and CAM chain applies only to this family.
-- **Assembly scope:** five concept packs use eight generic solid kinds. They are not OEM-level detail definitions. Fasteners, seals, wiring branches, bearings, hydraulic routing, and many brackets are absent or coarse. Packs have a one-level parent forest with no mates, joints, or kinematic motion.
-- **Interference and clearance:** `assembly_integrity` checks mapped mass, CoG, inertia, and hierarchy only. It does **not** check part-to-part interference, clearance, or contacts. Earlier probing found many overlapping solids in the bicycle pack; the packs are not clash-free.
-- **Vehicle physics:** no full-vehicle FEA, crash, fatigue, buckling, modal, thermal, aerodynamic, or multibody analysis. No full-vehicle CAM plan, tolerance stack-up, or manufacturing release. G7 screens one plate bracket per pack under the generic plate load case only. Bicycle, car, and truck packs are not road-legal or type-approved. Airliner packs have no airworthiness, certification, or OEM-data value.
+- **Assembly scope:** five concept packs use eight generic solid kinds. They are not OEM-level detail definitions. Fastener families are representative; seals, wiring branches, bearings, hydraulic routing, and many brackets are absent or coarse. Packs have multi-level parent chains and explicit joints, but kinematics is screening only.
+- **Interference and clearance:** `assembly_interference` detects positive overlaps and touching pairs. All five 2026-12-28 packs pass default mode with zero overlap (touching contacts reported separately), and a deliberately overlapping variant fails closed in G6. Default fast mode does not compute full pairwise clearance and is not a fully exact proof for unflagged shallow overlaps; strict mode passed on all five final packs. No contact-stress or clearance-envelope acceptance is modelled.
+- **Vehicle physics:** `vehicle_fea` is coarse reduced-order 3-D frame screening with equivalent sections, lumped masses, rigid wheel supports, and four static cases. It is not detailed, certification, or design-allowable FEA. No crash, fatigue, buckling, modal, thermal, aerodynamic, or multibody analysis exists. No full-vehicle CAM, production tolerance stack-up, or manufacturing release exists. G7 screens one plate bracket per pack under the generic plate load case only. Bicycle, car, and truck packs are not road-legal or type-approved. Airliner packs have no airworthiness, certification, or OEM-data value.
 - **Assembly mass and inertia:** the BOM is an analytic screening roll-up; `assembly_integrity` independently measures STEP solid volumes with nominal densities and computes CoG, inertia, and principal moments using the parallel-axis theorem. Mapping assumes compound solid order matches spec order and checks each volume within 0.5%. It is not weighed data, includes no fuel, fluids, cargo, or people, counts overlapping solids, uses one material for whole wheels, and STEP carries geometry, not material assignments.
 - **Assembly planning and scale:** the five packs describe the current vehicle coverage. Other designs in those classes need new `AssemblySpec` files; there is no automatic text-to-vehicle planner. Large assemblies are checked by counts, bounds, volume, mass properties, hierarchy, and BOM arithmetic, not by visual inspection of every part.
 - **FEA:** linear elastic, small-strain, static only. The end load is spread over a narrow band, not a true point load. Peak stress includes clamp-edge concentration. No contact, plasticity, buckling, fatigue, thermal, or dynamic analysis. Not a certified design allowable.
 - **Mesh robustness:** high-order optimization fixed the tested curved-tet inversions (plate-06 at 8.0 mm, plate-09 at 17.0 mm), but it is not a proof for every shape. A solver failure still fails closed.
-- **Drawings:** automated checks only. Plate sheets have four DXF dimensions; assembly sheets are concept GA views from real STEP HLR with no dimensions, GD&T, sections, or tolerance stack-up, and every sheet carries `CONCEPT - NOT FOR MANUFACTURE`. No machinist or drawing checker has reviewed them.
+- **Drawings:** automated checks only. Plate sheets have four DXF dimensions. Assembly sheets are concept GA views from real STEP HLR with three reference-only overall dimensions, reference-only GD&T-style callouts, and an assumed-tolerance stack-up; they are not ASME/ISO manufacturing drawings and have no sections. Checker approval is `PENDING`; no machinist or drawing checker has reviewed them.
 - **CAM:** 2.5D heightmap simulation for the plate family only. G7 runs it on one bracket per pack under the generic load case. No holder, clamp, fixture, or machine-dynamics collision model. Do not cut metal without human review.
-- **Packaging and CI:** `Dockerfile` and `.github/workflows/ci.yml` exist, were syntax-checked, and are marked unverified. Docker was not installed here and GitHub Actions was not run. Base images/actions and tool download URLs are not digest-pinned.
+- **Packaging and CI:** `Dockerfile`, `.github/workflows/ci.yml`, and `scripts/environment.lock.txt` exist. The lock pins 340 package URLs and a micromamba SHA-256. GitHub Actions run `52284974468` for commit `7e87d51` passed its required jobs (optional heavy gates skipped); this phase-3 tree has not run there. Docker was not installed here, so the image remains unverified. Base images and action versions are not digest-pinned.
 - **Gate 0:** text-to-cad used its own CalculiX 2.23 pin; the loop uses CalculiX 2.24. SolidCraft has no FEA command. Gate 0 tools are not installed by `scripts/setup_toolchain.sh`.
 - **Environment:** tool binaries live under `/tmp/loop-tools/` and are not committed. Re-run `scripts/setup_toolchain.sh` on a fresh machine. Generated evidence under `.runs/` is ignored; `tests/gates/RESULTS.json`, `tests/gates/assembly_results.json`, `tests/gates/qualification_results.json`, `gate0/`, and the generated vehicle JSON packs keep the recorded results.
 - **`review/`:** older AeroForge review material is ignored by git. Reuse is recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), and the owner's reuse-permission note is in [`AGENTS.md`](AGENTS.md).

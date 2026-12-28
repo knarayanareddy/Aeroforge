@@ -2,9 +2,9 @@
 
 This module is intentionally self-contained and lives inside this adapter so
 it never imports the builder or another adapter. It is based on the
-``assembly_check`` contract copy and adds the phase-2 optional ``parent``
-field. The contracts are ``docs/ASSEMBLY_CONTRACTS.md`` and
-``docs/ASSEMBLY_PHASE2.md``.
+``assembly_check`` contract copy and adds optional ``parent`` links, phase-3
+``joints``, and kinematic tree validation. The contracts are
+``docs/ASSEMBLY_CONTRACTS.md`` and ``docs/ASSEMBLY_PHASE2.md``.
 """
 from __future__ import annotations
 
@@ -81,6 +81,11 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{1,95}$")
 ASSEMBLY_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,79}$")
 PART_RE = re.compile(r"^[A-Z0-9][A-Z0-9_-]{1,63}$")
 SUBSYSTEM_RE = re.compile(r"^[a-z][a-z0-9_]{1,31}$")
+JOINT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{1,63}$")
+JOINT_TYPES = ("fixed", "revolute", "prismatic", "spherical", "cylindrical")
+JOINT_DOF = {"fixed": 0, "revolute": 1, "prismatic": 1, "cylindrical": 2, "spherical": 3}
+MAX_JOINTS = 10000
+TWO_PI = 2.0 * math.pi
 
 
 class SpecError(ValueError):
@@ -295,6 +300,7 @@ def validate_spec(raw: Any) -> dict[str, Any]:
         raw, "assembly_spec",
         {"schema", "assembly_id", "vehicle_class", "designation", "description",
          "envelope_m", "mass_budget_kg", "components"},
+        {"joints"},
     )
     if spec["schema"] != SPEC_SCHEMA:
         _fail(f"assembly_spec.schema must be {SPEC_SCHEMA!r}")
@@ -414,6 +420,13 @@ def validate_spec(raw: Any) -> dict[str, Any]:
             seen.add(current["id"])
             current = by_id[current["parent"]]
 
+    raw_joints = spec.get("joints", [])
+    if not isinstance(raw_joints, list):
+        _fail("assembly_spec.joints must be an array")
+    if len(raw_joints) > MAX_JOINTS:
+        _fail(f"assembly_spec.joints must contain at most {MAX_JOINTS} joints")
+    joints = _validate_joints(raw_joints, components, by_id)
+
     return {
         "schema": SPEC_SCHEMA,
         "assembly_id": assembly_id,
@@ -423,7 +436,142 @@ def validate_spec(raw: Any) -> dict[str, Any]:
         "envelope_m": env,
         "mass_budget_kg": mass_budget,
         "components": components,
+        "joints": joints,
     }
+
+
+def _validate_joints(raw_joints: list[Any], components: list[dict[str, Any]],
+                     by_id: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate explicit joints and the resolved instance tree."""
+    joints: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    seen_children: dict[tuple[str, int], str] = {}
+    overrides: dict[tuple[str, int], tuple[str | None, int | None]] = {}
+    for index, raw_joint in enumerate(raw_joints):
+        label = f"joints[{index}]"
+        raw = _keys(
+            raw_joint, label,
+            {"id", "type", "component_id"},
+            {"component_index", "parent_id", "parent_index", "axis", "lower_limit", "upper_limit"},
+        )
+        jid = raw["id"]
+        if not isinstance(jid, str) or not JOINT_ID_RE.fullmatch(jid):
+            _fail(f"{label}.id must match [a-z0-9][a-z0-9_.-] and have length 2 to 64")
+        if jid in seen_ids:
+            _fail(f"{label}.id is duplicated: {jid}")
+        seen_ids.add(jid)
+        label = f"joints[{index}] '{jid}'"
+        joint_type = raw["type"]
+        if joint_type not in JOINT_TYPES:
+            _fail(f"{label}.type must be one of {list(JOINT_TYPES)}, got {joint_type!r}")
+        moving = joint_type != "fixed"
+
+        axis_raw = raw.get("axis")
+        axis: list[float] | None = None
+        if axis_raw is not None:
+            axis = _vec3(axis_raw, f"{label}.axis")
+            if sum(v * v for v in axis) <= EPS * EPS:
+                _fail(f"{label}.axis must be a non-zero finite 3-vector")
+        lower_raw, upper_raw = raw.get("lower_limit"), raw.get("upper_limit")
+        lower = upper = None
+        if joint_type in ("revolute", "prismatic", "cylindrical"):
+            if axis is None:
+                _fail(f"{label}.axis is required for {joint_type} joints")
+            if lower_raw is None or upper_raw is None:
+                _fail(f"{label}: lower_limit and upper_limit are required for {joint_type} joints")
+            lower = _num(lower_raw, f"{label}.lower_limit")
+            upper = _num(upper_raw, f"{label}.upper_limit")
+            if not lower < upper:
+                _fail(f"{label}: lower_limit {lower:g} must be less than upper_limit {upper:g}")
+            if joint_type == "prismatic":
+                if abs(lower) > 100.0 or abs(upper) > 100.0 or upper - lower > 100.0:
+                    _fail(f"{label}: prismatic limits must be within [-100, 100] m and range at most 100 m")
+            elif abs(lower) > TWO_PI or abs(upper) > TWO_PI or upper - lower > TWO_PI + EPS:
+                _fail(f"{label}: {joint_type} limits must be within [-2*pi, 2*pi] and range at most 2*pi")
+        else:
+            if lower_raw is not None or upper_raw is not None:
+                _fail(f"{label}: limits are not allowed for {joint_type} joints")
+
+        child_id = raw["component_id"]
+        if not isinstance(child_id, str) or child_id not in by_id:
+            _fail(f"{label}.component_id {child_id!r} does not match any component id")
+        child = by_id[child_id]
+        child_index = _integer(raw.get("component_index", 0), f"{label}.component_index", minimum=0, maximum=200)
+        if child_index >= child["pattern"]["count"]:
+            _fail(f"{label}: component_index {child_index} is out of range for component {child_id!r} with pattern count {child['pattern']['count']}")
+        child_key = (child_id, child_index)
+        if child_key in seen_children:
+            _fail(f"{label}: child instance {child_id}#{child_index} already has explicit joint {seen_children[child_key]!r}")
+        seen_children[child_key] = jid
+
+        parent_raw = raw.get("parent_id")
+        parent_index_raw = raw.get("parent_index")
+        if parent_raw is not None:
+            if not isinstance(parent_raw, str) or not parent_raw.strip():
+                _fail(f"{label}.parent_id must be a non-empty string or null")
+            if parent_raw not in by_id:
+                _fail(f"{label}.parent_id {parent_raw!r} does not match any component id")
+            parent = by_id[parent_raw]
+            if parent["subsystem"] != child["subsystem"]:
+                _fail(f"{label}: parent component {parent_raw!r} is in a different subsystem")
+            parent_index = _integer(parent_index_raw if parent_index_raw is not None else 0, f"{label}.parent_index", minimum=0, maximum=200)
+            if parent_index >= parent["pattern"]["count"]:
+                _fail(f"{label}: parent_index {parent_index} is out of range for parent component {parent_raw!r} with pattern count {parent['pattern']['count']}")
+            parent_id: str | None = parent_raw
+            if (parent_id, parent_index) == child_key:
+                _fail(f"{label}: joint must not parent instance {child_id}#{child_index} to itself")
+        else:
+            if parent_index_raw is not None:
+                _fail(f"{label}: parent_index requires parent_id")
+            if child["parent"] is None:
+                if moving:
+                    _fail(f"{label}: moving joint on root component {child_id!r} requires parent_id")
+                parent_id, parent_index = None, None
+            else:
+                parent_id = child["parent"]
+                parent_index = child_index % by_id[parent_id]["pattern"]["count"]
+                if (parent_id, parent_index) == child_key:
+                    _fail(f"{label}: joint must not parent instance {child_id}#{child_index} to itself")
+        overrides[child_key] = (parent_id, parent_index)
+        joints.append({
+            "id": jid, "type": joint_type, "component_id": child_id,
+            "component_index": child_index, "parent_id": parent_id,
+            "parent_index": parent_index, "axis": axis,
+            "lower_limit": lower, "upper_limit": upper,
+        })
+
+    # Resolved instance tree: implicit hierarchy links are fixed; explicit
+    # joints override the link for that child instance. Roots link to ground.
+    parent_map: dict[tuple[str, int], tuple[str, int] | None] = {}
+    for comp in components:
+        for instance_index in range(comp["pattern"]["count"]):
+            node = (comp["id"], instance_index)
+            if node in overrides:
+                parent_id, parent_index = overrides[node]
+                if parent_id is None:
+                    parent_map[node] = None
+                else:
+                    if parent_index is None:
+                        parent_index = instance_index % by_id[parent_id]["pattern"]["count"]
+                    parent_map[node] = (parent_id, parent_index)
+            elif comp["parent"] is not None:
+                parent_id = comp["parent"]
+                parent_map[node] = (parent_id, instance_index % by_id[parent_id]["pattern"]["count"])
+            else:
+                parent_map[node] = None
+    for start in list(parent_map):
+        seen: set[tuple[str, int]] = set()
+        chain: list[str] = []
+        current: tuple[str, int] | None = start
+        while current is not None:
+            if current in seen:
+                cycle_start = chain.index(f"{current[0]}#{current[1]}") if f"{current[0]}#{current[1]}" in chain else 0
+                cycle = chain[cycle_start:] + [f"{current[0]}#{current[1]}"]
+                _fail(f"joints: kinematic parent cycle detected ({' -> '.join(cycle)})")
+            seen.add(current)
+            chain.append(f"{current[0]}#{current[1]}")
+            current = parent_map.get(current)
+    return joints
 
 
 def _vec_distance(start: list[float], end: list[float]) -> float:
@@ -505,9 +653,30 @@ def line_items(spec: dict[str, Any]) -> list[dict[str, Any]]:
             "unit_mass_kg": unit_mass,
             "total_volume_m3": unit_volume * quantity,
             "total_mass_kg": unit_mass * quantity,
+            "parent": comp["parent"],
         })
     items.sort(key=lambda item: item["id"])
     return items
+
+
+def hierarchy_stats(spec: dict[str, Any]) -> dict[str, int]:
+    """Return root count, parent-link count, and forest depth. Assumes a validated spec."""
+    components = spec["components"]
+    by_id = {component["id"]: component for component in components}
+    roots = sum(1 for component in components if component["parent"] is None)
+    max_depth = 0
+    for component in components:
+        depth = 0
+        current = component
+        while current["parent"] is not None:
+            depth += 1
+            current = by_id[current["parent"]]
+        max_depth = max(max_depth, depth)
+    return {
+        "roots": roots,
+        "parent_links": len(components) - roots,
+        "max_depth": max_depth,
+    }
 
 
 def expected_totals(spec: dict[str, Any]) -> dict[str, Any]:
@@ -524,10 +693,14 @@ def expected_totals(spec: dict[str, Any]) -> dict[str, Any]:
     instance_count = sum(item["quantity"] for item in items)
     rules = CLASS_RULES[spec["vehicle_class"]]
     present_subsystems = sorted(by_subsystem)
+    hierarchy = hierarchy_stats(spec)
     return {
         "line_items": items,
         "instance_count": instance_count,
         "component_types": len(items),
+        "roots": hierarchy["roots"],
+        "parent_links": hierarchy["parent_links"],
+        "max_depth": hierarchy["max_depth"],
         "volume_m3": math.fsum(item["total_volume_m3"] for item in items),
         "mass_kg": math.fsum(item["total_mass_kg"] for item in items),
         "by_material": dict(sorted(by_material.items())),

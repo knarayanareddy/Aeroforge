@@ -30,11 +30,19 @@ INPUT_KEYS = {"assembly_spec", "drawing_spec"}
 MAX_STEP_BYTES = 96_000_000
 MAX_ARTIFACT_BYTES = 5_000_000
 SHEETS: dict[str, tuple[float, float]] = {"A3": (420.0, 297.0), "A4": (297.0, 210.0)}
-FOOTER_H: dict[str, float] = {"A3": 54.0, "A4": 46.0}
+FOOTER_H: dict[str, float] = {"A3": 72.0, "A4": 60.0}
+NOTES_H: dict[str, float] = {"A3": 22.0, "A4": 19.0}
 BORDER = 10.0
-VIEW_GAP = 6.0
-LABEL_SPACE = 4.0
+COL_GAP = 34.0
+ROW_GAP = 10.0
+DIM_TOP_MARGIN = 9.0
+LABEL_SPACE = 4.5
 ISO_SPAN_LIMIT_MM = 12_000.0
+
+# Concept-only position tolerance per hierarchy link (metres).
+POSITION_TOLERANCE_M = 0.0005
+ENVELOPE_STACK_LIMIT_FRACTION = 0.005
+DATUM_LABELS = ("A", "B", "C")
 
 DRAWING_LIMITS = {
     "title": 80,
@@ -384,22 +392,24 @@ def _try_layout(
         row_top = max(top_h, side_h)
         row_bottom = front_h
         names = ("top", "side", "front")
-    total_w = col1 + VIEW_GAP + col2
-    content_h = row_top + VIEW_GAP + row_bottom + LABEL_SPACE
+    total_w = col1 + COL_GAP + col2
+    content_h = row_top + ROW_GAP + row_bottom + LABEL_SPACE + DIM_TOP_MARGIN
     if total_w > rw + 1e-6 or content_h > rh + 1e-6:
         return None
     ox = rx0 + (rw - total_w) / 2.0
     oy = ry0 + (rh - content_h) / 2.0
     bottom_y = oy + LABEL_SPACE
-    top_y = bottom_y + row_bottom + VIEW_GAP
+    top_y = bottom_y + row_bottom + ROW_GAP
+    col2_x = ox + col1 + COL_GAP
     cell: dict[str, tuple[float, float]] = {
         "top": (ox + (col1 - top_w) / 2.0, top_y + (row_top - top_h) / 2.0),
-        "side": (ox + col1 + VIEW_GAP + (col2 - side_w) / 2.0, top_y + (row_top - side_h) / 2.0),
-        "front": (ox + col1 + VIEW_GAP + (col2 - front_w) / 2.0, bottom_y + (row_bottom - front_h) / 2.0),
+        "side": (col2_x + (col2 - side_w) / 2.0, top_y + (row_top - side_h) / 2.0),
+        "front": (col2_x + (col2 - front_w) / 2.0, bottom_y + (row_bottom - front_h) / 2.0),
     }
     if four:
+        cell["front"] = (ox + (col1 - front_w) / 2.0, bottom_y + (row_bottom - front_h) / 2.0)
         cell["isometric"] = (
-            ox + col1 + VIEW_GAP + (col2 - iso_w) / 2.0,
+            col2_x + (col2 - iso_w) / 2.0,
             bottom_y + (row_bottom - iso_h) / 2.0,
         )
     placed: dict[str, dict[str, Any]] = {}
@@ -477,17 +487,157 @@ def _fit_text_record(
     return height
 
 
+def _tolerance_stack(spec: dict[str, Any]) -> dict[str, Any]:
+    """Deterministic concept tolerance stack from spec positions and hierarchy."""
+    components = spec["components"]
+    by_id = {component["id"]: component for component in components}
+    depths: dict[str, int] = {}
+    for component in components:
+        depth = 0
+        current = component
+        while current["parent"] is not None:
+            depth += 1
+            current = by_id[current["parent"]]
+        depths[component["id"]] = depth
+
+    envelope = spec["envelope_m"]
+    axis_defs = (("length", 0, "x"), ("width", 1, "y"), ("height", 2, "z"))
+    axes: dict[str, Any] = {}
+    all_passed = True
+
+    def contributor(record: tuple[float, str, int, int]) -> dict[str, Any]:
+        coord, cid, index, depth = record
+        return {
+            "component_id": cid,
+            "index": index,
+            "depth": depth,
+            "position_m": round(coord, 9),
+            "tolerance_m": round(POSITION_TOLERANCE_M * (depth + 1), 9),
+        }
+
+    for name, axis_index, axis_label in axis_defs:
+        values: list[tuple[float, str, int, int]] = []
+        for component in components:
+            position = component["position_m"]
+            offset = component["pattern"]["offset_m"]
+            count = int(component["pattern"]["count"])
+            depth = depths[component["id"]]
+            for instance_index in range(count):
+                coord = float(position[axis_index]) + instance_index * float(offset[axis_index])
+                values.append((coord, component["id"], instance_index, depth))
+        min_coord = min(value[0] for value in values)
+        max_coord = max(value[0] for value in values)
+        min_contributors = sorted(v for v in values if abs(v[0] - min_coord) <= 1e-12)
+        max_contributors = sorted(v for v in values if abs(v[0] - max_coord) <= 1e-12)
+        min_tolerance = max(POSITION_TOLERANCE_M * (v[3] + 1) for v in min_contributors)
+        max_tolerance = max(POSITION_TOLERANCE_M * (v[3] + 1) for v in max_contributors)
+        worst_case = min_tolerance + max_tolerance
+        rss = math.hypot(min_tolerance, max_tolerance)
+        limit = ENVELOPE_STACK_LIMIT_FRACTION * float(envelope[name])
+        passed = bool(worst_case <= limit + 1e-12)
+        all_passed = all_passed and passed
+        axes[name] = {
+            "axis": axis_label,
+            "envelope_m": round(float(envelope[name]), 9),
+            "min_position_m": round(min_coord, 9),
+            "max_position_m": round(max_coord, 9),
+            "min_contributor_count": len(min_contributors),
+            "max_contributor_count": len(max_contributors),
+            "min_contributors": [contributor(v) for v in min_contributors[:8]],
+            "max_contributors": [contributor(v) for v in max_contributors[:8]],
+            "contributors_truncated": len(min_contributors) > 8 or len(max_contributors) > 8,
+            "min_contributor_max_depth": max(v[3] for v in min_contributors),
+            "max_contributor_max_depth": max(v[3] for v in max_contributors),
+            "worst_case_m": round(worst_case, 9),
+            "rss_m": round(rss, 9),
+            "limit_m": round(limit, 9),
+            "passed": passed,
+        }
+
+    return {
+        "reference_only": True,
+        "method": (
+            "Expand component patterns in spec order and take the min/max instance position on each axis. "
+            "Each contributor has an assumed position tolerance of 0.5 mm per hierarchy link (depth + 1). "
+            "Worst case is the sum of the two extreme-face tolerance magnitudes; RSS is their root-sum-square."
+        ),
+        "assumptions": {
+            "position_tolerance_per_hierarchy_link_m": POSITION_TOLERANCE_M,
+            "position_tolerance_per_hierarchy_link_mm": POSITION_TOLERANCE_M * 1000.0,
+            "limit_fraction_of_envelope": ENVELOPE_STACK_LIMIT_FRACTION,
+            "limit_mm_per_m_of_envelope": ENVELOPE_STACK_LIMIT_FRACTION * 1000.0,
+            "axis_map": {"length": "x", "width": "y", "height": "z"},
+            "concept_only": True,
+        },
+        "axes": axes,
+        "passed": bool(all_passed),
+        "note": (
+            "REFERENCE ONLY - assumed concept tolerances, not measured production capability, "
+            "not a tolerance analysis for manufacture, and not a GD&T standard compliance claim."
+        ),
+    }
+
+
+def _gdt(extents: dict[str, float], tolerance_stack: dict[str, Any]) -> dict[str, Any]:
+    worst_mm = round(max(float(axis["worst_case_m"]) for axis in tolerance_stack["axes"].values()) * 1000.0, 2)
+    rss_mm = round(max(float(axis["rss_m"]) for axis in tolerance_stack["axes"].values()) * 1000.0, 2)
+    return {
+        "reference_only": True,
+        "standard_compliance": "none - concept reference callouts only; not ASME Y14.5 or ISO 1101 certified",
+        "datums": [
+            {"label": "A", "axis": "x", "description": "X-normal reference plane at x = 0", "reference_plane_m": 0.0},
+            {"label": "B", "axis": "y", "description": "Y-normal centre reference plane at y = 0", "reference_plane_m": 0.0},
+            {"label": "C", "axis": "z", "description": "Z-normal ground reference plane at z = 0", "reference_plane_m": 0.0},
+        ],
+        "frames": [
+            {
+                "feature": "overall envelope profile",
+                "control": "profile of a surface (reference)",
+                "tolerance_mm": worst_mm,
+                "datums": ["A", "B", "C"],
+                "text": f"[PROFILE | {worst_mm:.2f} mm | A | B | C] REFERENCE ONLY",
+                "reference_only": True,
+            },
+            {
+                "feature": "datum C reference plane flatness",
+                "control": "flatness (reference)",
+                "tolerance_mm": rss_mm,
+                "datums": [],
+                "text": f"[FLATNESS | {rss_mm:.2f} mm | C] REFERENCE ONLY",
+                "reference_only": True,
+            },
+        ],
+        "note": "REFERENCE ONLY - not ASME Y14.5 or ISO 1101 compliant; not for manufacture.",
+    }
+
+
+def _review_record() -> dict[str, Any]:
+    return {
+        "checker_approval": "pending",
+        "required": True,
+        "fields": ["name", "date", "signature"],
+        "note": (
+            "No human checker has approved this sheet. Approval stays pending until a separate "
+            "human sign-off workflow records reviewer identity, date, scope, and artifact hash."
+        ),
+    }
+
+
 def _build_sheet(
     layout: dict[str, Any],
     spec: dict[str, Any],
     totals: dict[str, Any],
     cfg: dict[str, str],
+    annotations: dict[str, Any],
 ) -> dict[str, Any]:
     W, H = layout["sheet_w"], layout["sheet_h"]
     border = layout["border"]
     footer_h = layout["footer_h"]
-    footer_top = border + footer_h
-    title_x, title_y, title_w, title_h = border, border, (W - 2.0 * border) * 0.55, footer_h
+    notes_h = NOTES_H[layout["sheet_size"]]
+    title_block_h = footer_h - notes_h
+    title_top = border + title_block_h
+    notes_top = border + footer_h
+    title_x, title_y, title_w, title_h = border, border, (W - 2.0 * border) * 0.55, title_block_h
     split_x = title_x + title_w * 0.58
     bom_x = title_x + title_w + 3.0
     bom_x1 = W - border
@@ -499,10 +649,10 @@ def _build_sheet(
 
     # Title block: seven rows.
     row_fracs = (0.18, 0.13, 0.13, 0.13, 0.13, 0.13, 0.17)
-    ys = [footer_top]
+    ys = [title_top]
     for frac in row_fracs:
-        ys.append(ys[-1] - footer_h * frac)
-    lines.append({"points": [(title_x, title_y), (title_x + title_w, title_y), (title_x + title_w, footer_top), (title_x, footer_top)], "layer": "TITLE", "closed": True})
+        ys.append(ys[-1] - title_h * frac)
+    lines.append({"points": [(title_x, title_y), (title_x + title_w, title_y), (title_x + title_w, title_top), (title_x, title_top)], "layer": "TITLE", "closed": True})
     for yy in ys[1:-1]:
         lines.append({"points": [(title_x, yy), (title_x + title_w, yy)], "layer": "TITLE", "closed": False})
     for index in (1, 2, 3, 5):
@@ -537,8 +687,8 @@ def _build_sheet(
     # BOM summary table: three columns, one row per subsystem plus header and total.
     subs = sorted(totals["by_subsystem"].items())
     n_rows = 1 + len(subs) + 1
-    bom_row_h = footer_h / (n_rows + 0.35)
-    table_top = footer_top - 0.175 * bom_row_h
+    bom_row_h = title_h / (n_rows + 0.35)
+    table_top = title_top - 0.175 * bom_row_h
     x_subs = bom_x
     x_qty = bom_x + 0.58 * bom_w
     x_mass = bom_x + 0.76 * bom_w
@@ -576,7 +726,146 @@ def _build_sheet(
         _fit_text_record(texts, label, xmin, ymin - 3.1, max(xmax - xmin, 32.0), 2.7, bold=True)
         placed_views.append(view)
 
-    return {"lines": lines, "views": placed_views, "texts": texts}
+    # Overall reference dimensions from measured STEP extents, drawn outside views.
+    extents = annotations["extents"]
+    top = layout["views"]["top"]["bounds"]
+    side = layout["views"]["side"]["bounds"]
+    tx0, ty0, tx1, ty1 = top
+    sx0, sy0, sx1, sy1 = side
+
+    def add_arrow(x: float, y: float, dx: float, dy: float) -> None:
+        length = 2.0
+        half = 0.7
+        if abs(dx) >= abs(dy):
+            sign = 1.0 if dx >= 0 else -1.0
+            for spread in (-half, half):
+                lines.append({"points": [(x, y), (x + sign * length, y + spread)], "layer": "DIM", "closed": False})
+        else:
+            sign = 1.0 if dy >= 0 else -1.0
+            for spread in (-half, half):
+                lines.append({"points": [(x, y), (x + spread, y + sign * length)], "layer": "DIM", "closed": False})
+
+    length_mm = float(extents["length"]) * 1000.0
+    width_mm = float(extents["width"]) * 1000.0
+    height_mm = float(extents["height"]) * 1000.0
+    length_text = f"L = {length_mm:.1f} mm (REF)"
+    width_text = f"W = {width_mm:.1f} mm (REF)"
+    height_text = f"H = {height_mm:.1f} mm (REF)"
+
+    # Overall length: above the TOP view.
+    dim_y = ty1 + 5.0
+    lines.append({"points": [(tx0, ty1 + 0.8), (tx0, dim_y + 1.3)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(tx1, ty1 + 0.8), (tx1, dim_y + 1.3)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(tx0, dim_y), (tx1, dim_y)], "layer": "DIM", "closed": False})
+    add_arrow(tx0, dim_y, 1.0, 0.0)
+    add_arrow(tx1, dim_y, -1.0, 0.0)
+    _fit_text_record(texts, length_text, (tx0 + tx1) / 2.0, dim_y + 1.6, max(tx1 - tx0, 36.0), 2.4, anchor="middle")
+
+    # Overall width: right of the TOP view, using the inter-column gap.
+    dim_x = tx1 + 5.0
+    lines.append({"points": [(tx1 + 0.8, ty0), (dim_x + 1.3, ty0)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(tx1 + 0.8, ty1), (dim_x + 1.3, ty1)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(dim_x, ty0), (dim_x, ty1)], "layer": "DIM", "closed": False})
+    add_arrow(dim_x, ty0, 0.0, 1.0)
+    add_arrow(dim_x, ty1, 0.0, -1.0)
+    _fit_text_record(texts, width_text, dim_x + 1.6, ty1 - 3.0, max((sx0 - dim_x) - 2.2, 12.0), 2.4)
+
+    # Overall height: left of the SIDE view, using the inter-column gap.
+    hdim_x = sx0 - 5.0
+    lines.append({"points": [(sx0 - 0.8, sy0), (hdim_x - 1.3, sy0)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(sx0 - 0.8, sy1), (hdim_x - 1.3, sy1)], "layer": "DIM", "closed": False})
+    lines.append({"points": [(hdim_x, sy0), (hdim_x, sy1)], "layer": "DIM", "closed": False})
+    add_arrow(hdim_x, sy0, 0.0, 1.0)
+    add_arrow(hdim_x, sy1, 0.0, -1.0)
+    _fit_text_record(texts, height_text, hdim_x - 1.6, sy0 + 3.0, max((hdim_x - tx1) - 2.2, 12.0), 2.4, anchor="end")
+
+    dimensions = [
+        {
+            "name": "overall_length", "value_m": round(float(extents["length"]), 6),
+            "value_mm": round(length_mm, 3), "view": "top", "placement": "above_top_view",
+            "text": length_text, "unit": "mm", "reference_only": True,
+        },
+        {
+            "name": "overall_width", "value_m": round(float(extents["width"]), 6),
+            "value_mm": round(width_mm, 3), "view": "top", "placement": "right_of_top_view",
+            "text": width_text, "unit": "mm", "reference_only": True,
+        },
+        {
+            "name": "overall_height", "value_m": round(float(extents["height"]), 6),
+            "value_mm": round(height_mm, 3), "view": "side", "placement": "left_of_side_view",
+            "text": height_text, "unit": "mm", "reference_only": True,
+        },
+    ]
+
+    # Notes strip: reference datum/GD&T, tolerance stack-up, and checker approval.
+    notes_y0, notes_y1 = title_top, notes_top
+    lines.append({"points": [(border, notes_y0), (border, notes_y1), (W - border, notes_y1), (W - border, notes_y0)], "layer": "NOTES", "closed": False})
+    notes_w = W - 2.0 * border
+    c1_w = notes_w * 0.38
+    c2_w = notes_w * 0.32
+    c3_w = notes_w - c1_w - c2_w
+    c1_x, c2_x, c3_x = border, border + c1_w, border + c1_w + c2_w
+    for xx in (c2_x, c3_x):
+        lines.append({"points": [(xx, notes_y0), (xx, notes_y1)], "layer": "NOTES", "closed": False})
+    npad = 2.2
+    gdt = annotations["gdt"]
+    stack = annotations["tolerance_stack"]
+    review = annotations["review"]
+    review_label = str(review["checker_approval"]).upper()
+    top_line = notes_y1 - notes_h * 0.19
+    mid_line = notes_y1 - notes_h * 0.40
+    low_line = notes_y1 - notes_h * 0.62
+    fine_line = notes_y1 - notes_h * 0.83
+
+    def note_text(text: str, x: float, y: float, max_w: float, base_h: float, *, anchor: str = "start", bold: bool = False, color: str = "#000000") -> None:
+        _fit_text_record(texts, text, x, y, max_w, base_h, anchor=anchor, bold=bold, color=color)
+
+    # Column 1: datum reference frame and feature control frames.
+    note_text("DATUM FRAME / GD&T (REFERENCE ONLY)", c1_x + npad, top_line, c1_w - 2.0 * npad, 2.3, bold=True)
+    datums = gdt["datums"]
+    note_text(
+        "DATUMS: " + "  ".join(f"{d['label']}={d['axis'].upper()}-normal" for d in datums),
+        c1_x + npad, mid_line, c1_w - 2.0 * npad, 2.1,
+    )
+    fcf_text = gdt["frames"][0]["text"]
+    fcf_h = notes_h * 0.22
+    fcf_y0 = notes_y1 - notes_h * 0.68
+    lines.append({"points": [(c1_x + npad, fcf_y0), (c1_x + npad, fcf_y0 + fcf_h), (c1_x + c1_w - npad, fcf_y0 + fcf_h), (c1_x + c1_w - npad, fcf_y0)], "layer": "NOTES", "closed": False})
+    note_text(fcf_text, c1_x + npad + 1.0, fcf_y0 + fcf_h * 0.31, c1_w - 2.0 * npad - 2.0, 2.0, bold=True)
+    note_text(gdt["frames"][1]["text"], c1_x + npad, fine_line, c1_w - 2.0 * npad, 2.0)
+    note_text("NOT ASME Y14.5 / ISO 1101 COMPLIANT", c1_x + npad, fine_line - notes_h * 0.13, c1_w - 2.0 * npad, 1.8, color="#8b0000")
+
+    # Column 2: tolerance stack-up table (worst-case and RSS by axis).
+    stack_top = notes_y1 - notes_h * 0.15
+    stack_header = notes_y1 - notes_h * 0.33
+    stack_note = notes_y1 - notes_h * 0.93
+    note_text("TOLERANCE STACK-UP (REFERENCE ONLY)", c2_x + npad, stack_top, c2_w - 2.0 * npad, 2.3, bold=True)
+    col_axis = c2_x + npad
+    col_wc = c2_x + c2_w * 0.28
+    col_rss = c2_x + c2_w * 0.52
+    col_lim = c2_x + c2_w * 0.76
+    note_text("AXIS", col_axis, stack_header, c2_w * 0.25, 2.0, bold=True)
+    note_text("WC mm", col_wc, stack_header, c2_w * 0.23, 2.0, bold=True)
+    note_text("RSS mm", col_rss, stack_header, c2_w * 0.23, 2.0, bold=True)
+    note_text("LIMIT mm", col_lim, stack_header, c2_w - (col_lim - c2_x) - npad, 2.0, bold=True)
+    axes_order = ("length", "width", "height")
+    for row, axis_name in enumerate(axes_order):
+        axis = stack["axes"][axis_name]
+        yy = notes_y1 - notes_h * (0.47 + 0.15 * row)
+        note_text(axis_name.upper(), col_axis, yy, c2_w * 0.25, 2.0)
+        note_text(f"{float(axis['worst_case_m']) * 1000.0:.2f}", col_wc, yy, c2_w * 0.23, 2.0)
+        note_text(f"{float(axis['rss_m']) * 1000.0:.2f}", col_rss, yy, c2_w * 0.23, 2.0)
+        note_text(f"{float(axis['limit_m']) * 1000.0:.2f}", col_lim, yy, c2_w - (col_lim - c2_x) - npad, 2.0)
+    note_text("ASSUMED +/-0.5 mm/LINK; LIMIT 0.5% ENVELOPE", c2_x + npad, stack_note, c2_w - 2.0 * npad, 1.75)
+
+    # Column 3: checker approval block, always pending.
+    note_text(f"CHECKER APPROVAL: {review_label}", c3_x + npad, top_line, c3_w - 2.0 * npad, 2.4, bold=True, color="#8b0000")
+    note_text("NAME: ______________________", c3_x + npad, mid_line, c3_w - 2.0 * npad, 2.1)
+    note_text("DATE: ______________________", c3_x + npad, low_line, c3_w - 2.0 * npad, 2.1)
+    note_text("SIGNATURE: _________________", c3_x + npad, fine_line, c3_w - 2.0 * npad, 2.1)
+    note_text("HUMAN SIGN-OFF REQUIRED - NOT FOR MANUFACTURE", c3_x + npad, fine_line - notes_h * 0.14, c3_w - 2.0 * npad, 1.75, bold=True, color="#8b0000")
+
+    return {"lines": lines, "views": placed_views, "texts": texts, "dimensions": dimensions}
 
 
 # ---------------------------------------------------------------------------
@@ -592,6 +881,8 @@ def _render_svg(sheet: dict[str, Any], layout: dict[str, Any], path: Path) -> No
         "OUTLINE": 'stroke="#000000" stroke-width="0.22" fill="none" stroke-linejoin="round" stroke-linecap="round"',
         "BORDER": 'stroke="#000000" stroke-width="0.50" fill="none" stroke-linejoin="round"',
         "TITLE": 'stroke="#000000" stroke-width="0.22" fill="none" stroke-linejoin="round"',
+        "NOTES": 'stroke="#000000" stroke-width="0.22" fill="none" stroke-linejoin="round"',
+        "DIM": 'stroke="#000000" stroke-width="0.15" fill="none" stroke-linejoin="round" stroke-linecap="round"',
     }
     parts: list[str] = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -639,7 +930,10 @@ def _render_pdf(sheet: dict[str, Any], layout: dict[str, Any], cfg: dict[str, st
     c.setCreator("loop-engine assembly_draw")
     c.setFillColorRGB(1, 1, 1)
     c.rect(0, 0, W * mm, H * mm, stroke=0, fill=1)
-    styles = {"OUTLINE": ((0, 0, 0), 0.22), "BORDER": ((0, 0, 0), 0.50), "TITLE": ((0, 0, 0), 0.22)}
+    styles = {
+        "OUTLINE": ((0, 0, 0), 0.22), "BORDER": ((0, 0, 0), 0.50), "TITLE": ((0, 0, 0), 0.22),
+        "NOTES": ((0, 0, 0), 0.22), "DIM": ((0, 0, 0), 0.15),
+    }
 
     def polyline(points: list[tuple[float, float]], layer: str, closed: bool) -> None:
         if len(points) < 2:
@@ -688,7 +982,13 @@ def _render_pdf(sheet: dict[str, Any], layout: dict[str, Any], cfg: dict[str, st
     c.save()
 
 
-def _validate_outputs(out_dir: Path, cfg: dict[str, str], spec: dict[str, Any], scale_label: str) -> dict[str, Any]:
+def _validate_outputs(
+    out_dir: Path,
+    cfg: dict[str, str],
+    spec: dict[str, Any],
+    scale_label: str,
+    dimensions: list[dict[str, Any]],
+) -> dict[str, Any]:
     from pypdf import PdfReader
 
     svg_path = out_dir / "assembly_drawing.svg"
@@ -706,7 +1006,14 @@ def _validate_outputs(out_dir: Path, cfg: dict[str, str], spec: dict[str, Any], 
     if not root.tag.endswith("svg") or paths < 3:
         raise AdapterError("output_invalid", f"assembly_drawing.svg has only {paths} path element(s)")
     svg_texts = "\n".join((element.text or "") for element in root.iter() if element.tag.endswith("text")).upper()
-    for needle in (cfg["title"], cfg["drawing_number"], scale_label, WARNING_TEXT, spec["assembly_id"], spec["vehicle_class"]):
+    dimension_texts = [str(item["text"]) for item in dimensions]
+    required_texts = [
+        cfg["title"], cfg["drawing_number"], scale_label, WARNING_TEXT,
+        spec["assembly_id"], spec["vehicle_class"], "REFERENCE ONLY",
+        "CHECKER APPROVAL: PENDING", "TOLERANCE STACK-UP", "DATUM FRAME",
+        "NOT ASME Y14.5 / ISO 1101 COMPLIANT", *dimension_texts,
+    ]
+    for needle in required_texts:
         if needle.upper() not in svg_texts:
             raise AdapterError("output_invalid", f"assembly_drawing.svg is missing text: {needle!r}")
 
@@ -722,7 +1029,7 @@ def _validate_outputs(out_dir: Path, cfg: dict[str, str], spec: dict[str, Any], 
     if pages != 1:
         raise AdapterError("output_invalid", f"assembly_drawing.pdf has {pages} pages, expected 1")
     upper = text.upper()
-    for needle in (cfg["title"], cfg["drawing_number"], scale_label, WARNING_TEXT, spec["vehicle_class"]):
+    for needle in required_texts:
         if needle.upper() not in upper:
             raise AdapterError("output_invalid", f"assembly_drawing.pdf is missing extractable text: {needle!r}")
     return {"pdf_pages": pages, "svg_paths": paths, "pdf_text_chars": len(text)}
@@ -776,14 +1083,21 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
         span_mm = max(float(box.xlen), float(box.ylen), float(box.zlen), 1e-6)
         raw_views = _project_views(shape, include_iso=span_mm <= ISO_SPAN_LIMIT_MM)
         layout = _layout_views(raw_views, cfg["sheet_size"])
-        sheet = _build_sheet(layout, spec, totals, cfg)
+        tolerance_stack = _tolerance_stack(spec)
+        annotations = {
+            "extents": extents,
+            "gdt": _gdt(extents, tolerance_stack),
+            "tolerance_stack": tolerance_stack,
+            "review": _review_record(),
+        }
+        sheet = _build_sheet(layout, spec, totals, cfg, annotations)
 
         svg_path = out_dir / "assembly_drawing.svg"
         pdf_path = out_dir / "assembly_drawing.pdf"
         drawing_json_path = out_dir / "assembly_drawing.json"
         _render_svg(sheet, layout, svg_path)
         _render_pdf(sheet, layout, cfg, pdf_path)
-        checks = _validate_outputs(out_dir, cfg, spec, layout["scale_label"])
+        checks = _validate_outputs(out_dir, cfg, spec, layout["scale_label"], sheet["dimensions"])
 
         files = {
             "svg": _artifact(svg_path, out_dir, "image/svg+xml"),
@@ -815,6 +1129,10 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
             "scale_factor": layout["scale"],
             "units": {"model": "m", "sheet": "mm", "step": "mm"},
             "extents_m": extents,
+            "dimensions": sheet["dimensions"],
+            "gdt": annotations["gdt"],
+            "tolerance_stack": annotations["tolerance_stack"],
+            "review": annotations["review"],
             "views": [
                 {
                     "name": view["name"],
@@ -841,13 +1159,18 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
                 "svg_paths": checks["svg_paths"],
                 "pdf_pages": checks["pdf_pages"],
                 "pdf_text_readable": True,
+                "dimensions_annotated": len(sheet["dimensions"]) == 3,
+                "tolerance_stack_computed": bool(annotations["tolerance_stack"]["axes"]),
+                "checker_approval_pending": annotations["review"]["checker_approval"] == "pending",
             },
             "warning": WARNING_LONG,
             "limits": [
                 "Concept general-arrangement drawing from simplified vehicle geometry; not an OEM drawing or manufacturing release.",
-                "Visible-edge hidden-line-removal views only; no dimensions, GD&T, tolerance stack-up, section views, welding symbols, or assembly process instructions.",
+                "Overall L/W/H and tolerance values are REFERENCE ONLY. GD&T-style datum and feature control frames are concept callouts, not ASME Y14.5 or ISO 1101 compliant.",
+                "Tolerance stack-up uses assumed concept position tolerances (0.5 mm per hierarchy link) and a 0.5% envelope limit; it is not measured production capability or a certified tolerance analysis.",
+                "Visible-edge hidden-line-removal views only; no section views, welding symbols, assembly process instructions, or full GD&T definition.",
+                "Checker approval is PENDING and requires separate human sign-off; no human checker or stress authority has approved this sheet.",
                 "BOM summary and net mass come from the validated AssemblySpec component list and nominal material densities, not from weighed parts.",
-                "No human checker or stress authority has approved this sheet.",
             ],
         }
         _write_json(drawing_json_path, drawing_doc)
@@ -873,6 +1196,9 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
                 "visible_paths": sum(len(view["outline"]) for view in sheet["views"]),
                 "instance_count": int(totals["instance_count"]),
                 "mass_kg": round(float(totals["mass_kg"]), 6),
+                "dimensions": len(sheet["dimensions"]),
+                "tolerance_stack_passed": annotations["tolerance_stack"]["passed"],
+                "checker_approval": annotations["review"]["checker_approval"],
                 "warning": WARNING_LONG,
             },
             "artifacts": artifacts,
