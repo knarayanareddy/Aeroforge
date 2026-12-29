@@ -33,11 +33,12 @@ publish unless the owner asks.
       implemented fields, stages, artifacts, and exit codes.
 - [ ] `README.md`, gates, and release notes state what was verified and what was
       not; no claim of OEM data, certification, airworthiness, road legality,
-      zero interference, or manufacturing release.
+      full pairwise clearance, or manufacturing release.
 - [ ] Limits remain visible: all five packs pass interference in default mode
-      (zero pairs/zero volume in default and strict modes on all five final packs;
-      no full pairwise clearance in default mode; deliberate-overlap negative
-      still fails closed);
+      (zero pairs/zero volume; no full pairwise clearance in default mode;
+      deliberate-overlap negative still fails closed); strict mode passed on all
+      five final packs (zero pairs/zero volume, `full_exact_scan=true`);
+      evidence is in `tests/gates/STRICT_INTERFERENCE.md`;
       kinematics is topology/ROM only; whole-vehicle FEA is coarse frame
       screening only; no full-vehicle CAM; representative fasteners only; concept
       GA drawings with reference annotations; no human checker approval and no

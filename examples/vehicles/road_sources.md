@@ -27,8 +27,9 @@ includes no cargo or occupants and is not a legal weight rating.
   washers, and one steel mounting plate bracket (`frame.mounting_plate`) for
   qualification.
 - Car: body panels, bumpers, roof, glass, lights, mirrors, hinges, latches, door
-  hardware, four wheels with 5-spoke rims, rotors, calipers and hoses, brake
-  booster, master cylinder and fluid reservoir, brake and accelerator pedals,
+  hardware, four wheels with 5-spoke rims, rotors, calipers, hoses and wheel
+  speed sensors, brake booster, master cylinder and fluid reservoir, brake and
+  accelerator pedals,
   gear shifter and cable, control arms, springs, shocks, subframes, anti-roll
   bars, steering, engine block and internals, flywheel, transmission gears,
   driveshaft, differential, exhaust with oxygen sensor, cooling with washer
@@ -50,8 +51,8 @@ includes no cargo or occupants and is not a legal weight rating.
 | Pack | Component types | Instances | Extents L x W x H (m) | BOM mass (kg) | Budget (kg) | Roots / parent links / max depth | Joints | Qualification plate |
 | --- | ---: | ---: | --- | ---: | ---: | --- | --- | --- |
 | Bicycle | 89 | 101 | 1.80 x 0.62 x 1.10 | 14.395 | 20 | 5 / 84 / 8 | 9 revolute | `frame.mounting_plate` (`BIKE-PLT-001`) |
-| Car | 295 | 337 | 4.70 x 1.85 x 1.45 | 1,628.893 | 2,000 | 11 / 284 / 5 | 13 revolute, 4 prismatic | `body.mounting_plate` (`CAR-PLT-001`) |
-| Truck | 366 | 533 | 8.50 x 2.50 x 3.40 | 10,521.864 | 12,000 | 14 / 352 / 6 | 13 revolute, 4 prismatic | `chassis.mounting_plate` (`TRK-PLT-001`) |
+| Car | 299 | 341 | 4.70 x 1.85 x 1.45 | 1,626.642 | 2,000 | 11 / 288 / 5 | 13 revolute, 4 prismatic | `body.mounting_plate` (`CAR-PLT-001`) |
+| Truck | 366 | 533 | 8.50 x 2.50 x 3.40 | 10,515.422 | 12,000 | 14 / 352 / 6 | 13 revolute, 4 prismatic | `chassis.mounting_plate` (`TRK-PLT-001`) |
 
 ## Hierarchy, joints, and qualification bracket
 
@@ -59,7 +60,10 @@ includes no cargo or occupants and is not a legal weight rating.
   subsystem root is the designated component in the generator (for wheels, the
   axle beam) and all other components form a multi-level tree inside that
   subsystem. Parent links stay inside one subsystem and are acyclic. Maximum
-  depth is 8 (bicycle), 5 (car), and 6 (truck).
+  depth is 8 (bicycle), 5 (car), and 6 (truck). New parts use functional
+  parents: bicycle pedal reflectors attach to their pedals, the car brake
+  booster/master cylinder/reservoir sit in `body` under the floor pan, and the
+  truck air dryer sits in `chassis` under the left frame rail.
 - Each pack has a top-level `joints` array of explicit kinematic joints. The
   current sets cover wheel spin (all wheels, revolute about the axle), bicycle
   fork steering, cranks, pedals, cassette, jockey wheel and kickstand, car
@@ -90,13 +94,24 @@ includes no cargo or occupants and is not a legal weight rating.
 - Typical-part coverage was extended on 2026-12-28. The added parts are small
   closed solids placed at functional locations, and all three packs pass the
   default `assembly_interference` check with zero interference pairs and zero
-  overlap volume (touching contacts: 5 bicycle, 22 car, 23 truck).
-- Some earlier clearance shifts still leave parts detached from their mating
-  parts: car steering wheel ring/spokes/column, car rear anti-roll bar, truck
-  exhaust connector, truck oil dipstick, truck left battery cable, and truck
-  rear outer calipers. The car bellhousing was rebuilt as a short on-axis tube
-  with a flywheel inside and no shift. These remaining layouts are concept-level
-  and need connection fixes before engineering use.
+  overlap volume (default touching contacts: 5 bicycle, 25 car, 23 truck).
+  Strict mode passed on all five final packs with zero pairs and zero overlap
+  (`tests/gates/STRICT_INTERFERENCE.md`).
+- The 2026-12-28 follow-up fixed the earlier detached parts: the car steering
+  column, rim and three spokes form one connected wheel assembly; the car rear
+  anti-roll bar sits at the rear axle with its links; the truck exhaust
+  connector joins the muffler outlet to the stack; the truck oil dipstick sits
+  beside the engine block; the truck left battery cable starts at the battery
+  and routes above the frame rail; and the truck rear inner and outer calipers
+  sit next to their rotors (the outer calipers are thinner to fit between the
+  dual wheels and the leaf spring). The car bellhousing is also an on-axis tube
+  with the flywheel inside. The layouts remain concept-level, and the air-brake
+  chambers and slack adjusters stay inboard on the axle to clear the frame.
+- The generator self-check now includes attachment regression checks (AABB gap
+  limits of 0.01 m for pedals, brake pads, headset cups, steering ring/column
+  and spokes, rear links, calipers/rotors, brake booster/master cylinder,
+  dipstick/block, and wheel-speed sensors; 0.02 m for the battery cable; 0.06 m
+  for the exhaust connector to the stack).
 - A `wheel` has one `material_id`; these packs use `rubber_tire` for the whole
   wheel, so the BOM mass approximates a tyre-plus-wheel assembly rather than
   separating rim alloy from rubber.

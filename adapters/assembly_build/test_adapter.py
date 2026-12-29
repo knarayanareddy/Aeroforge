@@ -311,3 +311,24 @@ def test_rotated_box_uses_rz_ry_rx_order_and_translation(tmp_path: Path) -> None
     assert bbox.ylen == pytest.approx(2000.0, abs=1e-6)
     assert bbox.zlen == pytest.approx(200.0, abs=1e-6)
     assert (bbox.xmin + bbox.xmax) / 2.0 == pytest.approx(1000.0, abs=1e-6)
+
+
+def test_positive_wing_sweep_moves_tip_aft_of_root() -> None:
+    """A positive sweep angle must sweep the wing aft, not forward."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_adapter_sweep_test", ADAPTER)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    base = {
+        "root_chord_m": 0.30, "tip_chord_m": 0.12, "semi_span_m": 0.20,
+        "thickness_ratio": 0.12, "dihedral_deg": 0.0, "side": 1, "skin_thickness_m": 0.003,
+    }
+    aft = mod._build_wing_mm({**base, "sweep_deg": 15.0}).BoundingBox()
+    fwd = mod._build_wing_mm({**base, "sweep_deg": -15.0}).BoundingBox()
+    # Root leading edge is at x = 0. A positive sweep keeps the tip aft of it;
+    # a negative sweep moves the tip forward of the root leading edge.
+    assert aft.xmin >= -1e-6
+    assert fwd.xmin < -1.0
+    assert (aft.xmin + aft.xmax) / 2.0 > (fwd.xmin + fwd.xmax) / 2.0

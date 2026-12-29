@@ -143,7 +143,7 @@ GATE_TIMEOUT="${LOOP_GATE_TIMEOUT:-1200}"
 [ -f "$G6" ] || fail "missing G6 harness: $G6"
 [ -f "$G7" ] || fail "missing G7 harness: $G7 (do not skip heavy gates in full mode)"
 
-step "Gate G6: seven-stage pack pipeline (known overlaps must fail closed) + negatives + MCP repair loop"
+step "Gate G6: seven-stage pack pipeline (default interference passes; overlap negative fails closed) + negatives + MCP repair loop"
 echo "timeout: ${GATE_TIMEOUT}s"
 timeout "$GATE_TIMEOUT" "$PYTHON" "$G6"
 

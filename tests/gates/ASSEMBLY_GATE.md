@@ -1,6 +1,6 @@
 # Assembly gate results (G6)
 
-Generated: 2026-12-28T20:19:42Z  
+Generated: 2026-12-28T23:17:02Z  
 Overall: **PASS** (5/5 packs, 5/5 negatives, MCP loop = passed).
 
 ## Commands
@@ -15,11 +15,11 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 
 | Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Joints/mobility | Interference pairs / overlap m^3 | Drawing | STEP MB | Time (s) |
 | --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | ---: | ---: |
-| `bicycle` | accepted (all seven stages passed) | 89 / 101 | 1.800 x 0.620 x 1.100 | 14.4 / 20.0 | 0.012% | 0.006% | 0.834, -0.005, 0.503 | 5/84/8 | 9/9 | 0 / 0.000000 | 1:20, 4 views, 2442 paths, checker=pending | 2.43 | 41.948 |
-| `car` | accepted (all seven stages passed) | 295 / 337 | 4.700 x 1.850 x 1.450 | 1628.9 / 2000.0 | 0.001% | 0.001% | 2.015, -0.006, 0.549 | 11/284/5 | 17/17 | 0 / 0.000000 | 1:50, 4 views, 2629 paths, checker=pending | 4.71 | 43.443 |
-| `truck` | accepted (all seven stages passed) | 366 / 533 | 8.500 x 2.500 x 3.400 | 10521.9 / 12000.0 | 0.000% | 0.000% | 3.594, 0.009, 1.212 | 14/352/6 | 17/17 | 0 / 0.000000 | 1:50, 3 views, 1857 paths, checker=pending | 8.35 | 60.35 |
-| `boeing_757_200` | accepted (all seven stages passed) | 253 / 1319 | 47.320 x 38.050 x 13.560 | 90760.1 / 115680.0 | 0.000% | 0.000% | 19.330, -0.003, 4.884 | 8/245/6 | 22/22 | 0 / 0.000000 | 1:500, 3 views, 3144 paths, checker=pending | 23.23 | 154.095 |
-| `airbus_a380_800` | accepted (all seven stages passed) | 433 / 2919 | 72.720 x 79.750 x 24.090 | 348197.3 / 575000.0 | 0.000% | 0.000% | 25.666, -0.001, 8.797 | 8/425/8 | 42/42 | 0 / 0.000000 | 1:1000, 3 views, 5751 paths, checker=pending | 59.84 | 283.28 |
+| `bicycle` | accepted (all seven stages passed) | 89 / 101 | 1.800 x 0.620 x 1.100 | 14.4 / 20.0 | 0.012% | 0.006% | 0.834, -0.005, 0.503 | 5/84/8 | 9/9 | 0 / 0.000000 | 1:20, 4 views, 2442 paths, checker=pending | 2.43 | 22.765 |
+| `car` | accepted (all seven stages passed) | 299 / 341 | 4.700 x 1.850 x 1.450 | 1626.6 / 2000.0 | 0.001% | 0.001% | 2.015, -0.005, 0.549 | 11/288/5 | 17/17 | 0 / 0.000000 | 1:50, 4 views, 2597 paths, checker=pending | 4.74 | 31.34 |
+| `truck` | accepted (all seven stages passed) | 366 / 533 | 8.500 x 2.500 x 3.400 | 10515.4 / 12000.0 | 0.000% | 0.000% | 3.593, 0.009, 1.213 | 14/352/6 | 17/17 | 0 / 0.000000 | 1:50, 3 views, 1827 paths, checker=pending | 8.35 | 27.975 |
+| `boeing_757_200` | accepted (all seven stages passed) | 267 / 1333 | 47.320 x 38.050 x 13.560 | 94971.3 / 115680.0 | 0.000% | 0.000% | 21.132, -0.003, 4.809 | 8/259/6 | 31/31 | 0 / 0.000000 | 1:500, 3 views, 3649 paths, checker=pending | 23.53 | 85.58 |
+| `airbus_a380_800` | accepted (all seven stages passed) | 453 / 2938 | 72.720 x 79.750 x 24.090 | 377339.0 / 575000.0 | 0.000% | 0.000% | 33.594, -0.001, 8.666 | 8/445/8 | 51/51 | 0 / 0.000000 | 1:1000, 3 views, 6640 paths, checker=pending | 60.31 | 183.69 |
 
 ## Negative tests
 
@@ -41,7 +41,7 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 
 ## Criteria
 
-- **G6.1**: Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate does not claim full pairwise clearance (default interference mode) or human approval.
+- **G6.1**: Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate asserts default interference mode (full_exact_scan=false) and does not claim full pairwise clearance or human approval; strict-mode evidence is recorded separately by tests/gates/run_strict_interference.py.
 - **G6.2**: Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.
 - **G6.3**: A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/interference/kinematics/vehicle_fea/draw and leaves their records null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch; a deliberately overlapping bicycle variant fails closed at assembly_interference with positive pairs and overlap volume, and the manifest is failed with an interference violation.
 - **G6.4**: Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact. Spec hierarchy depth is at least three.
@@ -53,7 +53,7 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 ## Limits and honest notes
 
 - The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.
-- All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and was run on the bicycle pack only, not on the large packs.
+- All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 asserts default fast mode (full_exact_scan=false) and proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and is recorded separately by tests/gates/run_strict_interference.py (see STRICT_INTERFERENCE.md).
 - assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; assembly_interference separately reports exact-common-volume overlaps for flagged pairs and touching contacts, while default fast mode does not compute full pairwise clearance or prove every shallow unflagged overlap.
 - assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views. It adds reference-only overall dimensions, reference-only datum/GD&T-style callouts, and a deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); these are not ASME/ISO-compliant manufacturing annotations. Checker approval is always PENDING and no human checker reviewed the sheets.
 - assembly_kinematics is topology and single-joint range-of-motion screening only (fixed, revolute, prismatic, spherical, cylindrical); no dynamics, contact, swept-volume, or occupant clearance proof is claimed. Hierarchy depth is multi-level in the packs.

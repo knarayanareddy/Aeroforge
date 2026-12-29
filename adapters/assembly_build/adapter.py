@@ -250,7 +250,7 @@ def _build_wing_mm(p: dict[str, Any]) -> Any:
     def loft(chord_decrement: float, segments: int) -> Any:
         wires = []
         for s, c in ((0.0, cr), (span, ct)):
-            x_le = -math.tan(sweep) * s + chord_decrement / 2.0
+            x_le = math.tan(sweep) * s + chord_decrement / 2.0
             y = side * s
             z_le = math.tan(dihedral) * s
             wires.append(_airfoil_wire(c - chord_decrement, tr, x_le, y, z_le, segments))

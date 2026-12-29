@@ -62,7 +62,7 @@ checks, or the independent checker; never from an LLM.
 - Docker base tags and GitHub Actions references are pinned by tag/major version,
   not by digest. Pin digests and verify checksums before regulated or
   high-assurance use. GitHub Actions run `52284974468` passed required jobs for
-  commit `7e87d51`; the phase-3 tree is not yet run there. The Docker image is
+  commit `7e87d51`; the current phase-3 tree is not yet run there. The Docker image is
   still unbuilt on this host.
 - Report suspected vulnerabilities privately to the repository owner (for
   example through the repository's private security advisory channel). Do not

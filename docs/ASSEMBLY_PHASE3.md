@@ -142,12 +142,13 @@ machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
 
 ## Known limits after phase 3
 
-- The five benchmark packs are clash-free under default and strict
-  `assembly_interference`: zero interference pairs and zero overlap volume.
-  Touching contacts are reported separately. Strict mode
-  (`LOOP_INTERFERENCE_STRICT=1`) passed on all five final packs. Clearance came
-  from moving, resizing, or segmenting parts; some concept families moved by
-  up to about 0.45 m. Default mode is not a full pairwise clearance proof.
+- The five benchmark packs pass default and strict `assembly_interference`
+  with zero interference pairs and zero overlap volume. Touching contacts are
+  reported separately. Strict mode (`LOOP_INTERFERENCE_STRICT=1`) passed on all
+  five final packs with `full_exact_scan=true`; see
+  `tests/gates/STRICT_INTERFERENCE.md`. Clearance came from moving, resizing, or
+  segmenting parts; some concept families moved by up to about 0.45 m. Default
+  mode is not a full pairwise clearance proof.
 - No full-vehicle CAM plan or post-processor exists. CAM remains 2.5D plate
   planning with simulation checks.
 - No OEM-level detail, complete fastener schedule, certification, road
@@ -155,4 +156,4 @@ machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
 - No human checker or machinist approval exists. The automation cannot give
   that approval.
 - Docker remains unverified on this host. GitHub Actions is verified only for
-  the earlier commit, not for this uncommitted phase-3 tree.
+  the earlier commit, not for the current committed phase-3 tree.

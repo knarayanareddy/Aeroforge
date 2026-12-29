@@ -3025,7 +3025,7 @@
       "subsystem": "frame"
     },
     {
-      "id": "cockpit.pedal_reflector_right",
+      "id": "drivetrain.pedal_reflector_right",
       "kind": "box",
       "material_id": "glass_laminated",
       "name": "Right pedal reflector",
@@ -3036,7 +3036,7 @@
           0.012
         ]
       },
-      "parent": "cockpit.handlebar",
+      "parent": "drivetrain.pedal_right",
       "part_number": "BIKE-0081",
       "pattern": {
         "count": 1,
@@ -3056,10 +3056,10 @@
         0.0,
         0.0
       ],
-      "subsystem": "cockpit"
+      "subsystem": "drivetrain"
     },
     {
-      "id": "cockpit.pedal_reflector_left",
+      "id": "drivetrain.pedal_reflector_left",
       "kind": "box",
       "material_id": "glass_laminated",
       "name": "Left pedal reflector",
@@ -3070,7 +3070,7 @@
           0.012
         ]
       },
-      "parent": "cockpit.handlebar",
+      "parent": "drivetrain.pedal_left",
       "part_number": "BIKE-0082",
       "pattern": {
         "count": 1,
@@ -3090,7 +3090,7 @@
         0.0,
         0.0
       ],
-      "subsystem": "cockpit"
+      "subsystem": "drivetrain"
     },
     {
       "id": "brakes.caliper_bolt_front",

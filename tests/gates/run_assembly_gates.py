@@ -3,8 +3,11 @@
 
 Runs the five scale vehicle packs through the real CLI, checks artifact hashes,
 independent QA, mass properties and hierarchy, assembly drawing, BOM
-arithmetic, scale, mass and subsystem coverage, runs four negative tests, and
-drives the real MCP assembly loop. No mocks are used. Component qualification
+arithmetic, scale, mass and subsystem coverage, runs five negative tests
+(including a deliberately overlapping variant that must fail closed), and
+drives the real MCP assembly loop. G6 asserts default interference mode;
+strict-mode evidence is produced separately by
+`tests/gates/run_strict_interference.py`. No mocks are used. Component qualification
 on a plate from each pack is the separate G7 gate
 (`tests/gates/run_qualification_gate.py`).
 
@@ -76,7 +79,7 @@ VEHICLE_FEA_CHECKS = {
 }
 LIMITS = [
     "The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.",
-    "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and was run on the bicycle pack only, not on the large packs.",
+    "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 asserts default fast mode (full_exact_scan=false) and proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and is recorded separately by tests/gates/run_strict_interference.py (see STRICT_INTERFERENCE.md).",
     "assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; assembly_interference separately reports exact-common-volume overlaps for flagged pairs and touching contacts, while default fast mode does not compute full pairwise clearance or prove every shallow unflagged overlap.",
     "assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views. It adds reference-only overall dimensions, reference-only datum/GD&T-style callouts, and a deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); these are not ASME/ISO-compliant manufacturing annotations. Checker approval is always PENDING and no human checker reviewed the sheets.",
     "assembly_kinematics is topology and single-joint range-of-motion screening only (fixed, revolute, prismatic, spherical, cylindrical); no dynamics, contact, swept-volume, or occupant clearance proof is claimed. Hierarchy depth is multi-level in the packs.",
@@ -90,6 +93,9 @@ LIMITS = [
 
 def base_env() -> dict[str, str]:
     env = dict(os.environ)
+    # G6 asserts default fast interference mode. Never inherit strict mode from
+    # the caller's shell; strict mode has its own committed harness.
+    env.pop("LOOP_INTERFERENCE_STRICT", None)
     old_lib = env.get("LD_LIBRARY_PATH", "")
     env["LD_LIBRARY_PATH"] = f"{PYTHON_LIB}:{old_lib}" if old_lib else PYTHON_LIB
     env["LOOP_ADAPTER_ROOT"] = str(ROOT / "adapters")
@@ -533,8 +539,21 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
                 errors.append(f"manifest metrics.total_overlap_volume_m3 must be zero, got {metrics_now.get('total_overlap_volume_m3')!r}")
             if not isinstance(intf_summary.get("full_exact_scan"), bool):
                 errors.append("interference summary.full_exact_scan must be boolean")
+            elif intf_summary.get("full_exact_scan") is not False:
+                errors.append("G6 requires default interference mode (full_exact_scan=false); run tests/gates/run_strict_interference.py for strict mode")
             if metrics_now.get("interference_full_exact_scan") != intf_summary.get("full_exact_scan"):
                 errors.append("manifest metrics.interference_full_exact_scan differs from interference summary")
+            intf_touching_list = interference.get("touching_pairs") if isinstance(interference.get("touching_pairs"), list) else []
+            intf_touching_truncated = interference.get("touching_truncated")
+            intf_pairs_truncated = interference.get("pairs_truncated")
+            if not isinstance(intf_touching_truncated, bool):
+                errors.append("interference touching_truncated must be boolean")
+            elif isinstance(intf_touching, int) and not intf_touching_truncated and len(intf_touching_list) != intf_touching:
+                errors.append(f"interference touching_pairs list length {len(intf_touching_list)} != summary {intf_touching}")
+            elif isinstance(intf_touching, int) and intf_touching_truncated and len(intf_touching_list) > intf_touching:
+                errors.append(f"interference touching_pairs list length {len(intf_touching_list)} > summary {intf_touching}")
+            if intf_pairs_truncated is not False:
+                errors.append(f"interference pairs_truncated must be false, got {intf_pairs_truncated!r}")
             intf_stage = stage_by_name(manifest, "assembly_interference")
             intf_stage_checks = intf_stage.get("checks") if isinstance(intf_stage.get("checks"), list) else []
             stage_checks_by_name = {c.get("name"): c for c in intf_stage_checks if isinstance(c, dict)}
@@ -543,6 +562,7 @@ def validate_pack(name: str, spec: dict[str, Any], run_dir: Path, run: dict[str,
                 if not isinstance(check, dict) or check.get("passed") is not True:
                     errors.append(f"assembly_interference stage has no passed {check_name} check")
             record["interference"] = {
+                "mode": "default",
                 "interference_pairs": 0,
                 "total_overlap_volume_m3": intf_overlap,
                 "touching_pairs": intf_touching,
@@ -1477,7 +1497,7 @@ def main() -> int:
             "mcp_loop_ok": mcp_ok,
         },
         "criteria": {
-            "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate does not claim full pairwise clearance (default interference mode) or human approval.",
+            "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate asserts default interference mode (full_exact_scan=false) and does not claim full pairwise clearance or human approval; strict-mode evidence is recorded separately by tests/gates/run_strict_interference.py.",
             "G6.2": "Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.",
             "G6.3": "A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/interference/kinematics/vehicle_fea/draw and leaves their records null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch; a deliberately overlapping bicycle variant fails closed at assembly_interference with positive pairs and overlap volume, and the manifest is failed with an interference violation.",
             "G6.4": "Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact. Spec hierarchy depth is at least three.",

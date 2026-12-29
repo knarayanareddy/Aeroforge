@@ -1,6 +1,6 @@
 {
   "criteria": {
-    "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate does not claim full pairwise clearance (default interference mode) or human approval.",
+    "G6.1": "Five to-scale vehicle packs (bicycle, car, truck, Boeing 757-200, Airbus A380-800) build through the real CLI. All seven stages pass, including assembly_interference with zero interference pairs and zero overlap volume; every manifest is passed with no violations; all 11 artifacts exist and every hash verifies. This gate asserts default interference mode (full_exact_scan=false) and does not claim full pairwise clearance or human approval; strict-mode evidence is recorded separately by tests/gates/run_strict_interference.py.",
     "G6.2": "Independent STEP re-import QA passes all 9 checks; extents match envelope within [0.98, 1.002]; total volume within 0.5%; BOM mass within budget; BOM/meta hierarchy (parent, roots, parent_links, max_depth) and subsystem arithmetic agree with the spec and manifest.",
     "G6.3": "A valid spec with a too-short envelope fails QA (exit 2), blocks integrity/interference/kinematics/vehicle_fea/draw and leaves their records null; missing-subsystem and duplicate-id specs fail closed (exit 1, no manifest); independent check rejects a STEP/spec mismatch; a deliberately overlapping bicycle variant fails closed at assembly_interference with positive pairs and overlap volume, and the manifest is failed with an interference violation.",
     "G6.4": "Independent assembly_integrity maps every solid in order, checks five integrity checks (all true), measured/BOM mass within 0.5%, CoG inside envelope, finite symmetric positive inertia, exactly one root per subsystem and exact hierarchy counts; manifest metrics agree with the artifact. Spec hierarchy depth is at least three.",
@@ -9,10 +9,10 @@
     "G6.7": "vehicle_fea passes model_valid, solved_all_cases, reaction_balance, finite_results, and stress_screen; summary masses agree with BOM within 0.5%; manifest metrics match worst load-case safety factor and maximum displacement. This is coarse frame screening, not certification FEA.",
     "G6.8": "A real MCP client sends the collision-free fixture with a too-short envelope, receives a failed manifest, repairs the envelope, and receives a passing seven-stage manifest in two real evaluations."
   },
-  "generated_at": "2026-12-28T20:19:42Z",
+  "generated_at": "2026-12-28T23:17:02Z",
   "limits": [
     "The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.",
-    "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and was run on the bicycle pack only, not on the large packs.",
+    "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 asserts default fast mode (full_exact_scan=false) and proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and is recorded separately by tests/gates/run_strict_interference.py (see STRICT_INTERFERENCE.md).",
     "assembly_integrity checks mapped solid mass, centre of mass, inertia, and hierarchy only; assembly_interference separately reports exact-common-volume overlaps for flagged pairs and touching contacts, while default fast mode does not compute full pairwise clearance or prove every shallow unflagged overlap.",
     "assembly_draw produces concept general-arrangement sheets from real STEP hidden-line views. It adds reference-only overall dimensions, reference-only datum/GD&T-style callouts, and a deterministic reference tolerance stack-up (assumed 0.5 mm per hierarchy link); these are not ASME/ISO-compliant manufacturing annotations. Checker approval is always PENDING and no human checker reviewed the sheets.",
     "assembly_kinematics is topology and single-joint range-of-motion screening only (fixed, revolute, prismatic, spherical, cylindrical); no dynamics, contact, swept-volume, or occupant clearance proof is claimed. Hierarchy depth is multi-level in the packs.",
@@ -32,10 +32,10 @@
       "failed",
       "passed"
     ],
-    "elapsed_s": 31.516,
+    "elapsed_s": 25.222,
     "error": null,
     "errors": [],
-    "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g6/sessions/assemblies/df1c145b-106c-464e-8ee2-5bf68d66746a/assembly-manifest.json",
+    "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g6/sessions/assemblies/16cc3a0b-426d-4809-ba5e-f432b4c401c7/assembly-manifest.json",
     "fixture": ".runs/gates/g6/fixture_collision_free_car.json",
     "name": "E_mcp_assembly_loop",
     "ok": true,
@@ -45,7 +45,7 @@
   "negative_tests": [
     {
       "assembly_check_status": "failed",
-      "elapsed_s": 12.057,
+      "elapsed_s": 8.79,
       "errors": [],
       "exit_code": 2,
       "failed_checks": [
@@ -61,7 +61,7 @@
       "stderr_log": ".runs/gates/g6/logs/negative_a.stderr.log"
     },
     {
-      "elapsed_s": 0.004,
+      "elapsed_s": 0.006,
       "error_code": "invalid_input",
       "errors": [],
       "exit_code": 1,
@@ -71,7 +71,7 @@
       "stderr_log": ".runs/gates/g6/logs/B_missing_subsystem.stderr.log"
     },
     {
-      "elapsed_s": 0.006,
+      "elapsed_s": 0.005,
       "error_code": "invalid_input",
       "errors": [],
       "exit_code": 1,
@@ -84,7 +84,7 @@
       "adapter_error_code": "assembly_qa_failed",
       "adapter_status": "failed",
       "checked_against_spec": "car.json (mismatched)",
-      "elapsed_s": 4.328,
+      "elapsed_s": 3.714,
       "errors": [],
       "failed_checks": [
         "scale_match",
@@ -99,7 +99,7 @@
       "source_pack": "bicycle"
     },
     {
-      "elapsed_s": 28.085,
+      "elapsed_s": 18.722,
       "errors": [],
       "exit_code": 2,
       "failed_checks": [
@@ -164,7 +164,7 @@
         ],
         "visible_paths": 2442
       },
-      "elapsed_s": 41.948,
+      "elapsed_s": 22.765,
       "envelope_m": {
         "height": 1.1,
         "length": 1.8,
@@ -195,6 +195,7 @@
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
+        "mode": "default",
         "total_overlap_volume_m3": 0.0,
         "touching_pairs": 5
       },
@@ -506,13 +507,13 @@
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 1628.892914238,
+      "bom_mass_kg": 1626.642472858,
       "center_of_mass_m": [
-        2.014636006947,
-        -0.005706930953,
-        0.549249314173
+        2.015035255729,
+        -0.005229901891,
+        0.549023206845
       ],
-      "component_types": 295,
+      "component_types": 299,
       "drawing": {
         "checker_approval": "pending",
         "dimensions": {
@@ -529,9 +530,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 2629
+        "visible_paths": 2597
       },
-      "elapsed_s": 43.443,
+      "elapsed_s": 31.34,
       "envelope_m": {
         "height": 1.45,
         "length": 4.7,
@@ -546,7 +547,7 @@
       },
       "hierarchy": {
         "max_depth": 5,
-        "parent_links": 284,
+        "parent_links": 288,
         "roots": [
           "body.front_bumper",
           "brakes.front_left_rotor",
@@ -561,22 +562,23 @@
           "wheels.front_axle"
         ]
       },
-      "instance_count": 337,
-      "integrity_mass_kg": 1628.905410922415,
-      "integrity_mass_relative_error": 7.67e-06,
+      "instance_count": 341,
+      "integrity_mass_kg": 1626.654969541786,
+      "integrity_mass_relative_error": 7.68e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
+        "mode": "default",
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 22
+        "touching_pairs": 25
       },
       "job": ".runs/gates/g6/car",
       "kinematics": {
         "expected": {
           "explicit_joints": 17,
-          "instance_count": 337,
-          "joint_links": 337,
+          "instance_count": 341,
+          "joint_links": 341,
           "max_depth": 5,
           "mobility": 17,
           "moving_joints": 17
@@ -1061,13 +1063,13 @@
         ]
       },
       "mass_budget_kg": 2000.0,
-      "mass_kg": 1628.892914238397,
+      "mass_kg": 1626.642472857768,
       "ok": true,
       "pack": "car",
       "principal_moments_kg_m2": [
-        464.463200606122,
-        2407.259895449688,
-        2631.976936054423
+        464.020810821136,
+        2409.939263838585,
+        2634.414502443979
       ],
       "scale_ratio": {
         "height": 1.0000000000689655,
@@ -1083,7 +1085,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 4713807,
+      "step_bytes": 4737812,
       "subsystems": [
         "body",
         "brakes",
@@ -1100,20 +1102,20 @@
       "vehicle_fea": {
         "beam_count": 48,
         "load_case_count": 4,
-        "max_displacement_m": 0.058732452395,
-        "min_yield_safety_factor": 1.327501521476,
+        "max_displacement_m": 0.05870985361,
+        "min_yield_safety_factor": 1.32946530468,
         "node_count": 49
       },
-      "volume_m3": 0.872592790366006,
-      "volume_relative_error": 1.302e-05
+      "volume_m3": 0.872135344124364,
+      "volume_relative_error": 1.303e-05
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 10521.864261108,
+      "bom_mass_kg": 10515.422383082,
       "center_of_mass_m": [
-        3.594333868068,
-        0.008996720168,
-        1.212052123198
+        3.592693631224,
+        0.008981002119,
+        1.213049084014
       ],
       "component_types": 366,
       "drawing": {
@@ -1131,9 +1133,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 1857
+        "visible_paths": 1827
       },
-      "elapsed_s": 60.35,
+      "elapsed_s": 27.975,
       "envelope_m": {
         "height": 3.4,
         "length": 8.5,
@@ -1167,12 +1169,13 @@
         ]
       },
       "instance_count": 533,
-      "integrity_mass_kg": 10521.880661811505,
+      "integrity_mass_kg": 10515.438783784919,
       "integrity_mass_relative_error": 1.56e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
+        "mode": "default",
         "total_overlap_volume_m3": 0.0,
         "touching_pairs": 23
       },
@@ -1666,13 +1669,13 @@
         ]
       },
       "mass_budget_kg": 12000.0,
-      "mass_kg": 10521.864261108405,
+      "mass_kg": 10515.422383081823,
       "ok": true,
       "pack": "truck",
       "principal_moments_kg_m2": [
-        13091.184977712848,
-        76112.47841857048,
-        79378.60131952669
+        13089.150850409886,
+        76072.61653619015,
+        79318.08463815175
       ],
       "scale_ratio": {
         "height": 1.0000000000294118,
@@ -1688,7 +1691,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 8349631,
+      "step_bytes": 8348835,
       "subsystems": [
         "brakes",
         "cab",
@@ -1706,24 +1709,24 @@
         "wheels"
       ],
       "vehicle_fea": {
-        "beam_count": 27,
+        "beam_count": 29,
         "load_case_count": 4,
-        "max_displacement_m": 0.061550742937,
-        "min_yield_safety_factor": 1.619797398206,
-        "node_count": 28
+        "max_displacement_m": 0.08893353015,
+        "min_yield_safety_factor": 1.68390304063,
+        "node_count": 30
       },
-      "volume_m3": 3.697492221957885,
+      "volume_m3": 3.695203556980894,
       "volume_relative_error": 4.03e-06
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 90760.136144238,
+      "bom_mass_kg": 94971.30049649,
       "center_of_mass_m": [
-        19.329637712281,
-        -0.003207205936,
-        4.884172579531
+        21.132212903496,
+        -0.003079837073,
+        4.808852588124
       ],
-      "component_types": 253,
+      "component_types": 267,
       "drawing": {
         "checker_approval": "pending",
         "dimensions": {
@@ -1739,9 +1742,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 3144
+        "visible_paths": 3649
       },
-      "elapsed_s": 154.095,
+      "elapsed_s": 85.58,
       "envelope_m": {
         "height": 13.56,
         "length": 47.32,
@@ -1750,13 +1753,13 @@
       "errors": [],
       "exit_code": 0,
       "extents_m": {
-        "height": 13.5600000002,
+        "height": 13.5600000001,
         "length": 47.3200000002,
         "width": 38.0500000002
       },
       "hierarchy": {
         "max_depth": 6,
-        "parent_links": 245,
+        "parent_links": 259,
         "roots": [
           "cabin.seat.premium.cushion.c0",
           "empennage.hstab.l",
@@ -1768,25 +1771,26 @@
           "wing.l"
         ]
       },
-      "instance_count": 1319,
-      "integrity_mass_kg": 90760.40856805333,
-      "integrity_mass_relative_error": 3e-06,
+      "instance_count": 1333,
+      "integrity_mass_kg": 94971.5732093571,
+      "integrity_mass_relative_error": 2.87e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
+        "mode": "default",
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 138
+        "touching_pairs": 140
       },
       "job": ".runs/gates/g6/boeing_757_200",
       "kinematics": {
         "expected": {
-          "explicit_joints": 22,
-          "instance_count": 1319,
-          "joint_links": 1319,
+          "explicit_joints": 31,
+          "instance_count": 1333,
+          "joint_links": 1333,
           "max_depth": 6,
-          "mobility": 22,
-          "moving_joints": 22
+          "mobility": 31,
+          "moving_joints": 31
         },
         "joints": [
           {
@@ -1860,7 +1864,7 @@
               -0.4,
               0.4
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.160922157944,
             "parent_id": "empennage.hstab.l",
             "parent_index": 0,
             "sample_count": 5,
@@ -1888,7 +1892,7 @@
               -0.4,
               0.4
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.160922157944,
             "parent_id": "empennage.hstab.r",
             "parent_index": 0,
             "sample_count": 5,
@@ -1898,6 +1902,62 @@
               0.0,
               0.2,
               0.4
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "empennage.elevator_trim_tab.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.elevator_trim_tab.l",
+            "limits": [
+              -0.35,
+              0.35
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.elevator.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.35,
+              -0.175,
+              0.0,
+              0.175,
+              0.35
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "empennage.elevator_trim_tab.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.elevator_trim_tab.r",
+            "limits": [
+              -0.35,
+              0.35
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.elevator.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.35,
+              -0.175,
+              0.0,
+              0.175,
+              0.35
             ],
             "type": "revolute"
           },
@@ -2028,7 +2088,7 @@
               0.0,
               0.7
             ],
-            "max_displacement_m": 5.084009389259,
+            "max_displacement_m": 2.015222595969,
             "parent_id": "wing.l",
             "parent_index": 0,
             "sample_count": 5,
@@ -2056,7 +2116,7 @@
               0.0,
               0.7
             ],
-            "max_displacement_m": 5.084009389259,
+            "max_displacement_m": 2.015222595969,
             "parent_id": "wing.r",
             "parent_index": 0,
             "sample_count": 5,
@@ -2168,7 +2228,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2196,7 +2256,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2224,7 +2284,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2252,7 +2312,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2280,7 +2340,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2308,7 +2368,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2336,7 +2396,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2364,7 +2424,7 @@
               0.0,
               1.6
             ],
-            "max_displacement_m": 9.453316279566,
+            "max_displacement_m": 9.456947539148,
             "parent_id": "fuselage.cabin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2392,7 +2452,7 @@
               -0.5,
               0.5
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.180604890256,
             "parent_id": "empennage.fin",
             "parent_index": 0,
             "sample_count": 5,
@@ -2404,20 +2464,216 @@
               0.5
             ],
             "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "component_id": "empennage.rudder_trim_tab",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.rudder_trim_tab",
+            "limits": [
+              -0.3,
+              0.3
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.rudder",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.3,
+              -0.15,
+              0.0,
+              0.15,
+              0.3
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_inboard.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_inboard.l",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_inboard.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_inboard.r",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_outboard.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_outboard.l",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_outboard.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_outboard.r",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.spoiler.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.spoiler.l",
+            "limits": [
+              0.0,
+              0.7
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.175,
+              0.35,
+              0.525,
+              0.7
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.spoiler.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.spoiler.r",
+            "limits": [
+              0.0,
+              0.7
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.175,
+              0.35,
+              0.525,
+              0.7
+            ],
+            "type": "revolute"
           }
         ]
       },
       "mass_budget_kg": 115680.0,
-      "mass_kg": 90760.1361442382,
+      "mass_kg": 94971.30049649005,
       "ok": true,
       "pack": "boeing_757_200",
       "principal_moments_kg_m2": [
-        2612109.124762062,
-        11599867.34644385,
-        13721969.273549462
+        2709180.8530196594,
+        10768252.246563762,
+        12991371.2068458
       ],
       "scale_ratio": {
-        "height": 1.0000000000147493,
+        "height": 1.0000000000073745,
         "length": 1.0000000000042264,
         "width": 1.0000000000052562
       },
@@ -2430,7 +2686,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 23233974,
+      "step_bytes": 23526022,
       "subsystems": [
         "cabin",
         "empennage",
@@ -2442,24 +2698,24 @@
         "wing"
       ],
       "vehicle_fea": {
-        "beam_count": 74,
+        "beam_count": 32,
         "load_case_count": 4,
-        "max_displacement_m": 2.154996673523,
-        "min_yield_safety_factor": 1.095782709974,
-        "node_count": 75
+        "max_displacement_m": 0.255499637875,
+        "min_yield_safety_factor": 9.204743674579,
+        "node_count": 33
       },
-      "volume_m3": 58.407433900964385,
-      "volume_relative_error": 2.98e-06
+      "volume_m3": 59.8829064835242,
+      "volume_relative_error": 2.91e-06
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 348197.265251096,
+      "bom_mass_kg": 377339.005582868,
       "center_of_mass_m": [
-        25.665536252269,
-        -0.000742868908,
-        8.796994176507
+        33.593677150101,
+        -0.000686453555,
+        8.665954352062
       ],
-      "component_types": 433,
+      "component_types": 453,
       "drawing": {
         "checker_approval": "pending",
         "dimensions": {
@@ -2475,9 +2731,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 5751
+        "visible_paths": 6640
       },
-      "elapsed_s": 283.28,
+      "elapsed_s": 183.69,
       "envelope_m": {
         "height": 24.09,
         "length": 72.72,
@@ -2486,13 +2742,13 @@
       "errors": [],
       "exit_code": 0,
       "extents_m": {
-        "height": 24.0900000002,
+        "height": 24.0900000001,
         "length": 72.7200000002,
         "width": 79.7500000002
       },
       "hierarchy": {
         "max_depth": 8,
-        "parent_links": 425,
+        "parent_links": 445,
         "roots": [
           "cabin.seat.first.cushion.c0",
           "empennage.hstab.l",
@@ -2504,25 +2760,26 @@
           "wing.l"
         ]
       },
-      "instance_count": 2919,
-      "integrity_mass_kg": 348198.0564392952,
-      "integrity_mass_relative_error": 2.27e-06,
+      "instance_count": 2938,
+      "integrity_mass_kg": 377339.79741849913,
+      "integrity_mass_relative_error": 2.1e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
+        "mode": "default",
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 307
+        "touching_pairs": 311
       },
       "job": ".runs/gates/g6/airbus_a380_800",
       "kinematics": {
         "expected": {
-          "explicit_joints": 42,
-          "instance_count": 2919,
-          "joint_links": 2919,
+          "explicit_joints": 51,
+          "instance_count": 2938,
+          "joint_links": 2938,
           "max_depth": 8,
-          "mobility": 42,
-          "moving_joints": 42
+          "mobility": 51,
+          "moving_joints": 51
         },
         "joints": [
           {
@@ -2764,7 +3021,7 @@
               -0.4,
               0.4
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.170855624484,
             "parent_id": "empennage.hstab.l",
             "parent_index": 0,
             "sample_count": 5,
@@ -2792,7 +3049,7 @@
               -0.4,
               0.4
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.170855624484,
             "parent_id": "empennage.hstab.r",
             "parent_index": 0,
             "sample_count": 5,
@@ -2802,6 +3059,62 @@
               0.0,
               0.2,
               0.4
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "empennage.elevator_trim_tab.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.elevator_trim_tab.l",
+            "limits": [
+              -0.35,
+              0.35
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.elevator.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.35,
+              -0.175,
+              0.0,
+              0.175,
+              0.35
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "empennage.elevator_trim_tab.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.elevator_trim_tab.r",
+            "limits": [
+              -0.35,
+              0.35
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.elevator.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.35,
+              -0.175,
+              0.0,
+              0.175,
+              0.35
             ],
             "type": "revolute"
           },
@@ -2988,7 +3301,7 @@
               0.0,
               0.7
             ],
-            "max_displacement_m": 5.830704169093,
+            "max_displacement_m": 7.182695951613,
             "parent_id": "wing.l",
             "parent_index": 0,
             "sample_count": 5,
@@ -3016,7 +3329,7 @@
               0.0,
               0.7
             ],
-            "max_displacement_m": 5.830704169093,
+            "max_displacement_m": 7.182695951613,
             "parent_id": "wing.r",
             "parent_index": 0,
             "sample_count": 5,
@@ -3044,7 +3357,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3072,7 +3385,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3100,7 +3413,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3128,7 +3441,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3156,7 +3469,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3184,7 +3497,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3212,7 +3525,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3240,7 +3553,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3268,7 +3581,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3296,7 +3609,7 @@
               0.0,
               1.5
             ],
-            "max_displacement_m": 15.793628907677,
+            "max_displacement_m": 15.818473687714,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3352,7 +3665,7 @@
               -0.5,
               0.5
             ],
-            "max_displacement_m": 0.0,
+            "max_displacement_m": 0.205345286181,
             "parent_id": "empennage.fin",
             "parent_index": 0,
             "sample_count": 5,
@@ -3371,6 +3684,202 @@
               0.0,
               1.0
             ],
+            "component_id": "empennage.rudder_trim_tab",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.rudder_trim_tab",
+            "limits": [
+              -0.3,
+              0.3
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "empennage.rudder",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              -0.3,
+              -0.15,
+              0.0,
+              0.15,
+              0.3
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_inboard.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_inboard.l",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_inboard.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_inboard.r",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_outboard.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_outboard.l",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.slat_outboard.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.slat_outboard.r",
+            "limits": [
+              0.0,
+              0.45
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.1125,
+              0.225,
+              0.3375,
+              0.45
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.spoiler.l",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.spoiler.l",
+            "limits": [
+              0.0,
+              0.7
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.l",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.175,
+              0.35,
+              0.525,
+              0.7
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "component_id": "wing.spoiler.r",
+            "component_index": 0,
+            "dof": 1,
+            "finite": true,
+            "id": "j.spoiler.r",
+            "limits": [
+              0.0,
+              0.7
+            ],
+            "max_displacement_m": 0.0,
+            "parent_id": "wing.r",
+            "parent_index": 0,
+            "sample_count": 5,
+            "sample_values": [
+              0.0,
+              0.175,
+              0.35,
+              0.525,
+              0.7
+            ],
+            "type": "revolute"
+          },
+          {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
             "component_id": "fuselage.upper_deck_door.l",
             "component_index": 0,
             "dof": 1,
@@ -3380,7 +3889,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3408,7 +3917,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3436,7 +3945,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3464,7 +3973,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3492,7 +4001,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3520,7 +4029,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3548,7 +4057,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3576,7 +4085,7 @@
               0.0,
               1.4
             ],
-            "max_displacement_m": 16.01823669918,
+            "max_displacement_m": 15.898707996982,
             "parent_id": "fuselage.cabin_forward",
             "parent_index": 0,
             "sample_count": 5,
@@ -3704,16 +4213,16 @@
         ]
       },
       "mass_budget_kg": 575000.0,
-      "mass_kg": 348197.2652510956,
+      "mass_kg": 377339.00558286806,
       "ok": true,
       "pack": "airbus_a380_800",
       "principal_moments_kg_m2": [
-        60192572.341404565,
-        81692907.75877559,
-        136047109.31021434
+        67868821.8046598,
+        78635518.40894453,
+        140668236.82124564
       ],
       "scale_ratio": {
-        "height": 1.0000000000083022,
+        "height": 1.0000000000041511,
         "length": 1.0000000000027502,
         "width": 1.0000000000025078
       },
@@ -3726,7 +4235,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 59839826,
+      "step_bytes": 60314235,
       "subsystems": [
         "cabin",
         "empennage",
@@ -3738,14 +4247,14 @@
         "wing"
       ],
       "vehicle_fea": {
-        "beam_count": 109,
+        "beam_count": 50,
         "load_case_count": 4,
-        "max_displacement_m": 3.662144690053,
-        "min_yield_safety_factor": 2.027092554018,
-        "node_count": 110
+        "max_displacement_m": 1.630663889331,
+        "min_yield_safety_factor": 3.726500236375,
+        "node_count": 51
       },
-      "volume_m3": 216.3940098853526,
-      "volume_relative_error": 1.32e-06
+      "volume_m3": 226.8068487452792,
+      "volume_relative_error": 1.26e-06
     }
   ],
   "schema": "loop.assembly-gate-results.v2"

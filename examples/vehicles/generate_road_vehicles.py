@@ -491,6 +491,37 @@ def assembly_bounds(spec):
     return lo, hi, low_owner, high_owner
 
 
+def component_aabb(c, index=0):
+    """Return the axis-aligned bounds of one component instance."""
+    kind, p = c["kind"], c["parameters"]
+    shift = vec_mul(c["pattern"]["offset_m"], index)
+    if kind in ("tube", "rod"):
+        s = vec_add(p["start_m"], shift)
+        e = vec_add(p["end_m"], shift)
+        d = vec_add(e, vec_mul(s, -1.0))
+        L = norm(d)
+        u = [q / L for q in d]
+        mid = [(s[a] + e[a]) / 2.0 for a in range(3)]
+        r = p["outer_diameter_m"] / 2.0 if kind == "tube" else p["diameter_m"] / 2.0
+        half = [abs(u[a]) * L / 2.0 + r * math.sqrt(max(0.0, 1.0 - u[a] * u[a])) for a in range(3)]
+        return [mid[a] - half[a] for a in range(3)], [mid[a] + half[a] for a in range(3)]
+    corners = local_corners(kind, p)
+    pos_i = vec_add(c["position_m"], shift)
+    pts = [vec_add(rotate(v, c["rotation_deg"]), pos_i) for v in corners]
+    return [min(q[a] for q in pts) for a in range(3)], [max(q[a] for q in pts) for a in range(3)]
+
+
+def aabb_gap(a, b):
+    """Euclidean gap between two axis-aligned boxes; zero when they overlap or touch."""
+    a_lo, a_hi = a
+    b_lo, b_hi = b
+    total = 0.0
+    for axis in range(3):
+        gap = max(0.0, a_lo[axis] - b_hi[axis], b_lo[axis] - a_hi[axis])
+        total += gap * gap
+    return math.sqrt(total)
+
+
 def validate_joints(spec, comps, errors):
     """Validate optional joints against the Rust JointSpec contract and tree."""
     joints = spec.get("joints", [])
@@ -622,6 +653,42 @@ def validate_joints(spec, comps, errors):
             if key not in reported:
                 reported.add(key)
                 errors.append("joints: kinematic parent cycle detected (" + " -> ".join(f"{c}#{i}" for c, i in cycle) + ")")
+
+
+ATTACHMENT_CHECKS = {
+    "bicycle": [
+        ("drivetrain.pedal_reflector_right", "drivetrain.pedal_right", 0.01),
+        ("drivetrain.pedal_reflector_left", "drivetrain.pedal_left", 0.01),
+        ("brakes.brake_pad_front", "brakes.caliper_front", 0.01),
+        ("brakes.brake_pad_rear", "brakes.caliper_rear", 0.01),
+        ("frame.headset_upper", "frame.head_tube", 0.01),
+        ("frame.headset_lower", "frame.head_tube", 0.01),
+    ],
+    "car": [
+        ("steering.wheel_ring", "steering.column", 0.01),
+        ("steering.wheel_spoke_0", "steering.wheel_ring", 0.01),
+        ("steering.wheel_spoke_1", "steering.wheel_ring", 0.01),
+        ("steering.wheel_spoke_2", "steering.wheel_ring", 0.01),
+        ("suspension.rear_anti_roll_bar", "suspension.rear_link_left", 0.01),
+        ("suspension.rear_anti_roll_bar", "suspension.rear_link_right", 0.01),
+        ("brakes.rear_left_caliper", "brakes.rear_left_rotor", 0.01),
+        ("brakes.rear_right_caliper", "brakes.rear_right_rotor", 0.01),
+        ("brakes.front_left_wheel_speed_sensor", "brakes.front_left_rotor", 0.01),
+        ("brakes.rear_right_wheel_speed_sensor", "brakes.rear_right_rotor", 0.01),
+        ("body.brake_booster", "body.brake_master_cylinder", 0.01),
+        ("body.brake_fluid_reservoir", "body.brake_master_cylinder", 0.01),
+    ],
+    "truck": [
+        ("exhaust.connector", "exhaust.muffler", 0.01),
+        ("exhaust.connector", "exhaust.stack", 0.06),
+        ("powertrain.dipstick", "powertrain.engine_block", 0.01),
+        ("electrical.battery_cable_left", "electrical.battery_left", 0.02),
+        ("brakes.rear_outer_left_caliper", "brakes.rear_outer_left_rotor", 0.01),
+        ("brakes.rear_outer_right_caliper", "brakes.rear_outer_right_rotor", 0.01),
+        ("brakes.rear_inner_left_caliper", "brakes.rear_inner_left_rotor", 0.01),
+        ("brakes.rear_inner_right_caliper", "brakes.rear_inner_right_rotor", 0.01),
+    ],
+}
 
 
 def check_spec(spec):
@@ -769,6 +836,13 @@ def check_spec(spec):
     for a in range(3):
         if abs(ext[a] - targets[a]) / targets[a] > 0.005:
             errors.append(f"extent {names[a]}={ext[a]:.6f} differs from envelope {targets[a]} by more than 0.5%")
+    for child_id, parent_id, tolerance in ATTACHMENT_CHECKS.get(cls, []):
+        if child_id not in ids or parent_id not in ids:
+            errors.append(f"attachment check missing component: {child_id} or {parent_id}")
+            continue
+        gap = aabb_gap(component_aabb(ids[child_id]), component_aabb(ids[parent_id]))
+        if gap > tolerance + 1e-12:
+            errors.append(f"attachment check {child_id} to {parent_id}: gap {gap:.4f} m exceeds {tolerance:.4f} m")
     summary = {
         "component_types": len(comps), "instances": instances, "volume_m3": volume, "mass_kg": mass,
         "bounds_m": {"x": [lo[0], hi[0]], "y": [lo[1], hi[1]], "z": [lo[2], hi[2]]},
@@ -871,8 +945,8 @@ BICYCLE_PARENTS = {
     "brakes.brake_pad_rear": "brakes.caliper_rear",
     "frame.headset_upper": "frame.head_tube",
     "frame.headset_lower": "frame.head_tube",
-    "cockpit.pedal_reflector_right": "cockpit.handlebar",
-    "cockpit.pedal_reflector_left": "cockpit.handlebar",
+    "drivetrain.pedal_reflector_right": "drivetrain.pedal_right",
+    "drivetrain.pedal_reflector_left": "drivetrain.pedal_left",
 }
 BICYCLE_JOINTS = [
     revolute("wheel_rear_spin", "wheels.rear_wheel", "wheels.rear_axle", [0, 1, 0], -3.14, 3.14),
@@ -1019,8 +1093,8 @@ def build_bicycle():
     b.box("brakes.brake_pad_rear", "Rear brake pad", "brakes", ST, (0.040, 0.001, 0.040), (0.452, -0.0035, 0.34))
     b.box("frame.headset_upper", "Headset upper bearing cup", "frame", ST, (0.025, 0.016, 0.030), (1.302, 0.032, 0.905), count=2, offset=(0, -0.064, 0))
     b.box("frame.headset_lower", "Headset lower bearing cup", "frame", ST, (0.025, 0.016, 0.030), (1.336, 0.032, 0.800), count=2, offset=(0, -0.064, 0))
-    b.box("cockpit.pedal_reflector_right", "Right pedal reflector", "cockpit", GL, (0.040, 0.008, 0.012), (0.80, 0.174, 0.45))
-    b.box("cockpit.pedal_reflector_left", "Left pedal reflector", "cockpit", GL, (0.040, 0.008, 0.012), (0.64, -0.185, 0.15))
+    b.box("drivetrain.pedal_reflector_right", "Right pedal reflector", "drivetrain", GL, (0.040, 0.008, 0.012), (0.80, 0.174, 0.45))
+    b.box("drivetrain.pedal_reflector_left", "Left pedal reflector", "drivetrain", GL, (0.040, 0.008, 0.012), (0.64, -0.185, 0.15))
     # Representative fastener families (bolts and washers, not a complete set).
     b.rod("brakes.caliper_bolt_front", "Front caliper mounting bolt", "brakes", ST,
           (1.606, 0.018, 0.355), (1.612, 0.018, 0.355), 0.006, count=2, offset=(0, 0, -0.03))
@@ -1131,9 +1205,9 @@ def car_hierarchy():
         "steering.wheel_spoke_0": "steering.wheel_ring",
         "steering.wheel_spoke_1": "steering.wheel_ring",
         "steering.wheel_spoke_2": "steering.wheel_ring",
-        "brakes.brake_booster": "brakes.front_left_rotor",
-        "brakes.master_cylinder": "brakes.brake_booster",
-        "brakes.master_cylinder_reservoir": "brakes.master_cylinder",
+        "body.brake_booster": "body.floor_pan",
+        "body.brake_master_cylinder": "body.brake_booster",
+        "body.brake_fluid_reservoir": "body.brake_master_cylinder",
         "cabin.brake_pedal": "cabin.dashboard",
         "cabin.brake_pedal_pad": "cabin.brake_pedal",
         "cabin.accelerator_pedal": "cabin.dashboard",
@@ -1267,6 +1341,7 @@ def car_hierarchy():
             p[f"brakes.{tag}_rotor"] = "brakes.front_left_rotor"
         p[f"brakes.{tag}_caliper"] = f"brakes.{tag}_rotor"
         p[f"brakes.{tag}_hose"] = f"brakes.{tag}_rotor"
+        p[f"brakes.{tag}_wheel_speed_sensor"] = f"brakes.{tag}_rotor"
         p[f"brakes.caliper_bolt_{tag}"] = f"brakes.{tag}_caliper"
         axle = CAR_AXLES[tag]
         p[f"wheels.{tag}_wheel"] = axle
@@ -1430,13 +1505,8 @@ CAR_CLEARANCE_SHIFTS = {'body.a_pillar_left': [0.0, -0.065978871, 0.0],
  'powertrain.piston': [0.044, 0.234, 0.0],
  'powertrain.spark_plug': [-0.0875, 0.026, 0.06475],
  'powertrain.transmission_mount': [0.0, 0.0, -0.0165],
- 'steering.column': [0.0, -0.180071218, -0.214455259],
  'steering.tie_rod_left': [0.028681877, 0.0, -0.062768487],
  'steering.tie_rod_right': [0.028681877, 0.0, -0.062768487],
- 'steering.wheel_ring': [0.318341714, 0.0, 0.01475],
- 'steering.wheel_spoke_0': [0.080658286, -0.3075, 0.0],
- 'steering.wheel_spoke_1': [0.067158286, 0.0, -0.201503138],
- 'steering.wheel_spoke_2': [0.080658286, 0.0, -0.201503138],
  'suspension.front_anti_roll_bar': [-0.1155, 0.0, 0.0255],
  'suspension.front_left_bump_stop': [-0.120362039, 0.006305824, 0.0],
  'suspension.front_left_lower_arm': [0.0415, -0.013219362, -0.146401134],
@@ -1448,13 +1518,11 @@ CAR_CLEARANCE_SHIFTS = {'body.a_pillar_left': [0.0, -0.065978871, 0.0],
  'suspension.front_right_lower_arm': [0.0415, 0.013219362, -0.146401134],
  'suspension.front_right_shock': [0.1013491, 0.0, 0.0],
  'suspension.front_right_upper_arm': [0.0, -0.15445869, 0.0],
- 'suspension.rear_anti_roll_bar': [-0.42, 0.0, 0.045],
+ 'suspension.rear_anti_roll_bar': [0.0, 0.0, 0.047],
  'suspension.rear_left_bump_stop': [0.066390874, 0.1375, 0.0],
  'suspension.rear_left_lower_arm': [-0.032717858, -0.004782476, -0.077654626],
  'suspension.rear_left_shock': [-0.091432812, 0.0, 0.0],
  'suspension.rear_left_upper_arm': [0.061353023, 0.0, 0.0],
- 'suspension.rear_link_left': [0.070014588, 0.0105, 0.022257408],
- 'suspension.rear_link_right': [0.070014588, -0.0105, 0.022257408],
  'suspension.rear_right_bump_stop': [0.0, -0.042805824, 0.0],
  'suspension.rear_right_lower_arm': [-0.032717858, 0.004782476, -0.077654626],
  'suspension.rear_right_shock': [-0.091432812, 0.0, 0.0],
@@ -1556,20 +1624,21 @@ def build_car():
     b.tube("suspension.rear_subframe_rail_right", "Rear subframe rail, right", "suspension", ST, (3.40, 0.42, 0.31), (4.00, 0.42, 0.31), 0.070, 0.008)
     b.tube("suspension.rear_subframe_cross", "Rear subframe crossmember", "suspension", ST, (3.72, -0.38, 0.31), (3.72, 0.38, 0.31), 0.070, 0.012)
     b.tube("suspension.front_anti_roll_bar", "Front anti-roll bar", "suspension", ST, (0.80, -0.68, 0.32), (0.80, 0.68, 0.32), 0.028, 0.003)
-    b.tube("suspension.rear_anti_roll_bar", "Rear anti-roll bar", "suspension", ST, (3.92, -0.68, 0.32), (3.92, 0.68, 0.32), 0.026, 0.003)
+    b.tube("suspension.rear_anti_roll_bar", "Rear anti-roll bar", "suspension", ST, (3.92, -0.656, 0.32), (3.92, 0.656, 0.32), 0.026, 0.003)
     for side, s in (("left", -1.0), ("right", 1.0)):
         b.rod(f"suspension.front_link_{side}", f"Front sway bar link, {side}", "suspension", ST, (0.80, s * 0.66, 0.32), (0.95, s * 0.66, 0.42), 0.018)
-        b.rod(f"suspension.rear_link_{side}", f"Rear sway bar link, {side}", "suspension", ST, (3.92, s * 0.66, 0.32), (3.75, s * 0.66, 0.42), 0.018)
+        b.rod(f"suspension.rear_link_{side}", f"Rear sway bar link, {side}", "suspension", ST, (3.92, s * 0.646, 0.341), (3.76, s * 0.646, 0.4423), 0.018)
     # Steering.
     b.box("steering.rack", "Steering rack", "steering", AL, (0.03, 1.30, 0.06), (1.28, 0, 0.37))
     for side, s in (("left", -1.0), ("right", 1.0)):
         b.rod(f"steering.tie_rod_{side}", f"Tie rod, {side}", "steering", ST, (1.28, s * 0.60, 0.36), (0.95, s * 0.68, 0.34), 0.018)
-    b.tube("steering.column", "Steering column", "steering", ST, (1.70, 0.05, 0.82), (1.74, -0.38, 1.02), 0.040, 0.004)
-    b.tube("steering.wheel_ring", "Steering wheel rim", "steering", AL, (1.74, -0.38, 1.02), (1.77, -0.38, 1.02), 0.34, 0.03)
+    b.tube("steering.column", "Steering column", "steering", ST, (1.701, -0.38, 1.085), (1.779, -0.38, 1.085), 0.030, 0.004)
+    b.tube("steering.wheel_ring", "Steering wheel rim", "steering", AL, (1.781, -0.38, 1.085), (1.809, -0.38, 1.085), 0.27, 0.03)
     for i, ang in enumerate((90, 210, 330)):
         a = math.radians(ang)
         b.rod(f"steering.wheel_spoke_{i}", f"Steering wheel spoke {i}", "steering", AL,
-              (1.755, -0.38, 1.02), (1.755, -0.38 + 0.155 * math.cos(a), 1.02 + 0.155 * math.sin(a)), 0.012)
+              (1.775, -0.38 + 0.0225 * math.cos(a), 1.085 + 0.0225 * math.sin(a)),
+              (1.775, -0.38 + 0.127 * math.cos(a), 1.085 + 0.127 * math.sin(a)), 0.012)
     # Powertrain: engine internals, transmission, and drive axles.
     b.box("powertrain.engine_block", "Engine block", "powertrain", AL, (0.46, 0.40, 0.33), (1.02, 0, 0.56))
     b.box("powertrain.cylinder_head", "Cylinder head", "powertrain", AL, (0.44, 0.34, 0.10), (1.02, 0, 0.78))
@@ -1688,9 +1757,13 @@ def build_car():
     b.tube("fuel.supply_line", "Fuel supply line", "fuel", ST, (3.20, -0.40, 0.21), (1.10, -0.20, 0.32), 0.012, 0.002)
     b.tube("fuel.return_line", "Fuel return line", "fuel", ST, (3.20, 0.40, 0.21), (1.10, 0.20, 0.32), 0.012, 0.002)
     # Additional typical components: brake hydraulics and pedals, shifter, sensors, washer.
-    b.tube("brakes.brake_booster", "Brake booster", "brakes", ST, (1.26, -0.48, 0.75), (1.35, -0.48, 0.75), 0.16, 0.010)
-    b.rod("brakes.master_cylinder", "Brake master cylinder", "brakes", AL, (1.355, -0.48, 0.75), (1.43, -0.48, 0.75), 0.07)
-    b.box("brakes.master_cylinder_reservoir", "Brake fluid reservoir", "brakes", AL, (0.05, 0.10, 0.06), (1.38, -0.48, 0.82))
+    b.tube("body.brake_booster", "Brake booster", "body", ST, (1.26, -0.48, 0.75), (1.35, -0.48, 0.75), 0.16, 0.010)
+    b.rod("body.brake_master_cylinder", "Brake master cylinder", "body", AL, (1.355, -0.48, 0.75), (1.43, -0.48, 0.75), 0.07)
+    b.box("body.brake_fluid_reservoir", "Brake fluid reservoir", "body", AL, (0.05, 0.10, 0.06), (1.38, -0.48, 0.82))
+    for tag, x, s in (("front_left", 0.95, -1.0), ("front_right", 0.95, 1.0),
+                      ("rear_left", 3.75, -1.0), ("rear_right", 3.75, 1.0)):
+        b.rod(f"brakes.{tag}_wheel_speed_sensor", f"Wheel speed sensor, {tag.replace('_', ' ')}", "brakes", ST,
+              (x - 0.155, s * 0.685, 0.45), (x - 0.155, s * 0.675, 0.45), 0.015)
     b.rod("cabin.brake_pedal", "Brake pedal", "cabin", ST, (1.44, -0.18, 0.30), (1.47, -0.18, 0.63), 0.018)
     b.box("cabin.brake_pedal_pad", "Brake pedal pad", "cabin", RB, (0.020, 0.09, 0.11), (1.462, -0.18, 0.70))
     b.rod("cabin.accelerator_pedal", "Accelerator pedal arm", "cabin", ST, (1.47, -0.68, 0.32), (1.445, -0.68, 0.38), 0.015)
@@ -2002,7 +2075,7 @@ def truck_hierarchy():
     p["fuel.cap"] = "fuel.filler_neck"
     p["fuel.filler_neck"] = "fuel.tank"
     p["fuel.water_separator"] = "fuel.tank"
-    p["brakes.air_dryer"] = "brakes.front_left_rotor"
+    p["chassis.air_dryer"] = "chassis.rail_left"
     p["cabin.brake_pedal"] = "cabin.dashboard"
     p["cabin.brake_pedal_pad"] = "cabin.brake_pedal"
     p["cabin.clutch_pedal"] = "cabin.dashboard"
@@ -2041,21 +2114,17 @@ TRUCK_JOINTS = (
 
 TRUCK_CLEARANCE_SHIFTS = {'brakes.front_left_axle_hose': [0.056112237, 0.021112237, -0.059427204],
  'brakes.front_left_chamber': [0.0, -0.0115, 0.0],
- 'brakes.front_right_axle_hose': [0.056112237, -0.021112237, -0.026927204],
- 'brakes.front_right_chamber': [0.0, 0.0115, 0.0],
- 'brakes.rear_inner_left_caliper': [0.0115, 0.0815, 0.0],
  'brakes.rear_inner_left_chamber': [0.0, 0.1515, 0.0],
  'brakes.rear_inner_left_slack_adjuster': [0.0, 0.0365, 0.018913151],
- 'brakes.rear_inner_right_caliper': [0.0115, -0.0815, 0.0],
  'brakes.rear_inner_right_chamber': [0.0, -0.1515, 0.0],
  'brakes.rear_inner_right_slack_adjuster': [0.0, -0.0365, 0.018913151],
- 'brakes.rear_left_axle_hose': [0.016112237, 0.186112237, 0.0],
- 'brakes.rear_outer_left_caliper': [0.0, 0.2465, 0.1815],
  'brakes.rear_outer_left_chamber': [0.0, -0.0115, 0.0465],
  'brakes.rear_outer_left_slack_adjuster': [0.0, 0.078, 0.018913151],
- 'brakes.rear_outer_right_caliper': [0.0, -0.2465, 0.1815],
  'brakes.rear_outer_right_chamber': [0.0, 0.0115, 0.0465],
  'brakes.rear_outer_right_slack_adjuster': [0.0, -0.078, 0.018913151],
+ 'brakes.front_right_axle_hose': [0.056112237, -0.021112237, -0.026927204],
+ 'brakes.front_right_chamber': [0.0, 0.0115, 0.0],
+ 'brakes.rear_left_axle_hose': [0.016112237, 0.186112237, 0.0],
  'brakes.rear_right_axle_hose': [0.016112237, -0.186112237, 0.0],
  'cab.a_pillar_left': [-0.260058512, -0.054, 0.007013266],
  'cab.a_pillar_right': [-0.260058512, 0.054, 0.007013266],
@@ -2112,8 +2181,6 @@ TRUCK_CLEARANCE_SHIFTS = {'brakes.front_left_axle_hose': [0.056112237, 0.0211122
  'chassis.mudflap_inner_right': [0.0, 0.0, -0.0655],
  'chassis.side_guard_bracket_left': [-0.0915, 0.0, 0.0],
  'chassis.side_guard_bracket_right': [0.0, -0.009, 0.0],
- 'electrical.battery_cable_left': [0.22986398, -0.115865808, -0.231496671],
- 'exhaust.connector': [0.0, 0.0, -0.34622853],
  'exhaust.downpipe': [0.0, 0.0, -0.155651942],
  'exhaust.hanger': [0.0, 0.0, 0.1115],
  'exhaust.stack_shield': [0.1765, 0.0, 0.0],
@@ -2133,7 +2200,6 @@ TRUCK_CLEARANCE_SHIFTS = {'brakes.front_left_axle_hose': [0.056112237, 0.0211122
  'powertrain.camshaft': [-0.0285, 0.016, 0.224],
  'powertrain.center_bearing': [-0.001768289, 0.0, -0.126491074],
  'powertrain.connecting_rod': [0.0165, 0.0, -0.081846154],
- 'powertrain.dipstick': [0.3315, -0.011491857, 0.0],
  'powertrain.injector': [-0.001950309, -0.003825646, 0.0715],
  'powertrain.power_steering_pump': [-0.0215, -0.0115, 0.0615],
  'powertrain.starter': [0.0, -0.2315, 0.0],
@@ -2222,9 +2288,21 @@ def build_truck():
         s = 1.0 if yw > 0 else -1.0
         name = tag.replace("_", " ")
         b.wheel(f"wheels.{tag}_wheel", f"Wheel, {name}", "wheels", RB, wp, (x, yw, 0.475))
+        if tag == "rear_inner_left" or tag == "rear_inner_right":
+            rotor_inner, rotor_outer = 0.085, 0.115
+            caliper_y = s * (abs(yw) - 0.155)
+            caliper_depth = 0.07
+        elif tag.startswith("rear_outer"):
+            rotor_inner, rotor_outer = 0.105, 0.135
+            caliper_y = s * (abs(yw) - 0.16)
+            caliper_depth = 0.04
+        else:
+            rotor_inner, rotor_outer = 0.16, 0.19
+            caliper_y = s * (abs(yw) - 0.235)
+            caliper_depth = 0.08
         b.rod(f"brakes.{tag}_rotor", f"Brake rotor, {name}", "brakes", ST,
-              (x, s * (abs(yw) - 0.16), 0.475), (x, s * (abs(yw) - 0.19), 0.475), 0.34)
-        b.box(f"brakes.{tag}_caliper", f"Brake caliper, {name}", "brakes", AL, (0.14, 0.08, 0.16), (x + 0.14, s * (abs(yw) - 0.235), 0.595))
+              (x, s * (abs(yw) - rotor_inner), 0.475), (x, s * (abs(yw) - rotor_outer), 0.475), 0.34)
+        b.box(f"brakes.{tag}_caliper", f"Brake caliper, {name}", "brakes", AL, (0.14, caliper_depth, 0.16), (x + 0.14, caliper_y, 0.595))
         b.rod(f"brakes.{tag}_chamber", f"Brake chamber, {name}", "brakes", ST, (x - 0.28, s * 0.52, 0.70), (x - 0.14, s * 0.52, 0.70), 0.10)
     b.tube("wheels.front_axle", "Front axle beam", "wheels", ST, (1.35, -0.90, 0.475), (1.35, 0.90, 0.475), 0.12, 0.02)
     b.tube("wheels.rear_axle", "Rear axle housing", "wheels", ST, (6.30, 0.17, 0.475), (6.30, 0.61, 0.475), 0.16, 0.02, count=2, offset=(0, -0.78, 0))
@@ -2362,7 +2440,7 @@ def build_truck():
     b.rod("powertrain.power_steering_pump", "Power steering pump", "powertrain", AL, (0.55, 0.45, 0.82), (0.66, 0.45, 0.82), 0.12)
     b.box("powertrain.timing_cover", "Timing gear cover", "powertrain", AL, (0.02, 0.12, 0.12), (0.54, 0.34, 0.56))
     b.tube("powertrain.accessory_belt", "Accessory drive belt", "powertrain", RB, (0.52, 0.34, 0.84), (0.52, 0.34, 0.48), 0.03, 0.005)
-    b.tube("powertrain.dipstick", "Oil dipstick tube", "powertrain", ST, (0.95, 0.29, 0.45), (0.95, 0.31, 0.80), 0.010, 0.001)
+    b.tube("powertrain.dipstick", "Oil dipstick tube", "powertrain", ST, (1.20, -0.282, 0.47), (1.20, -0.300, 0.82), 0.010, 0.001)
     b.rod("powertrain.piston", "Piston", "powertrain", AL, (0.58, 0.36, 0.62), (0.58, 0.36, 0.80), 0.085, count=6, offset=(0.13, 0, 0))
     b.rod("powertrain.connecting_rod", "Connecting rod", "powertrain", ST, (0.58, 0.56, 0.63), (0.58, 0.68, 0.58), 0.030, count=6, offset=(0.13, 0, 0))
     b.rod("powertrain.crankshaft", "Crankshaft", "powertrain", ST, (0.50, 0.46, 0.56), (1.24, 0.46, 0.56), 0.080)
@@ -2385,7 +2463,7 @@ def build_truck():
     # Exhaust.
     b.tube("exhaust.downpipe", "Exhaust downpipe", "exhaust", ST, (1.50, -0.34, 0.80), (1.90, -0.42, 0.45), 0.09, 0.004)
     b.tube("exhaust.muffler", "Exhaust muffler", "exhaust", ST, (2.00, -0.50, 0.52), (2.80, -0.50, 0.52), 0.28, 0.005)
-    b.tube("exhaust.connector", "Exhaust connector pipe", "exhaust", ST, (2.82, -0.50, 0.52), (2.83, 0.95, 0.68), 0.09, 0.004)
+    b.tube("exhaust.connector", "Exhaust connector pipe", "exhaust", ST, (2.86, -0.50, 0.60), (2.83, 0.84, 1.08), 0.09, 0.004)
     b.tube("exhaust.stack", "Vertical exhaust stack", "exhaust", ST, (2.83, 0.95, 0.75), (2.83, 0.95, 2.95), 0.11, 0.004)
     b.tube("exhaust.stack_shield", "Exhaust stack heat shield", "exhaust", AL, (2.83, 0.95, 1.30), (2.83, 0.95, 2.50), 0.19, 0.002)
     b.rod("exhaust.hanger", "Exhaust hanger", "exhaust", ST, (2.10, -0.50, 0.55), (2.10, -0.50, 0.60), 0.015, count=3, offset=(0.25, 0, 0))
@@ -2422,7 +2500,7 @@ def build_truck():
     b.box("electrical.battery_right", "Battery box, right", "electrical", LI, (0.38, 0.26, 0.28), (3.25, 0.98, 0.60))
     b.box("electrical.battery_tray_left", "Battery tray, left", "electrical", ST, (0.42, 0.30, 0.02), (3.25, -0.70, 0.44))
     b.box("electrical.battery_tray_right", "Battery tray, right", "electrical", ST, (0.42, 0.30, 0.02), (3.25, 0.98, 0.44))
-    b.tube("electrical.battery_cable_left", "Battery cable, left", "electrical", CU, (3.06, -0.92, 0.56), (1.60, -0.40, 0.60), 0.020, 0.003)
+    b.tube("electrical.battery_cable_left", "Battery cable, left", "electrical", CU, (3.06, -0.652, 0.76), (1.60, -0.45, 0.93), 0.020, 0.003)
     b.tube("electrical.battery_cable_right", "Battery cable, right", "electrical", CU, (3.06, 0.92, 0.90), (1.60, 0.395, 0.92), 0.020, 0.003)
     for tag, x, s in (("front_left", 1.35, -1.0), ("front_right", 1.35, 1.0), ("rear_left", 6.30, -1.0), ("rear_right", 6.30, 1.0)):
         b.tube(f"brakes.{tag}_axle_hose", f"Axle brake hose, {tag.replace('_', ' ')}", "brakes", RB, (x, s * 0.60, 0.60), (x - 0.15, s * 0.45, 0.70), 0.012, 0.002)
@@ -2467,7 +2545,7 @@ def build_truck():
     b.box("lighting.plate_rear", "Rear license plate", "lighting", AL, (0.015, 0.50, 0.15), (8.478, 0, 1.50))
     b.box("lighting.plate_lamp", "License plate lamp", "lighting", GL, (0.04, 0.20, 0.04), (8.45, 0, 1.64))
     # Additional typical components: air dryer, separator, pedals, shifter, front mudflaps, cut-off.
-    b.rod("brakes.air_dryer", "Air dryer", "brakes", ST, (2.50, -0.22, 0.30), (2.50, -0.22, 0.58), 0.08)
+    b.rod("chassis.air_dryer", "Air dryer", "chassis", ST, (2.50, -0.22, 0.30), (2.50, -0.22, 0.58), 0.08)
     b.rod("fuel.water_separator", "Fuel water separator", "fuel", AL, (2.90, -0.95, 0.40), (2.90, -0.95, 0.58), 0.06)
     b.rod("cabin.brake_pedal", "Brake pedal arm", "cabin", ST, (1.45, 0.32, 1.32), (1.42, 0.32, 1.17), 0.022)
     b.box("cabin.brake_pedal_pad", "Brake pedal pad", "cabin", RB, (0.025, 0.10, 0.14), (1.41, 0.32, 1.09))

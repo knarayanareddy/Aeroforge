@@ -53,11 +53,15 @@ FRAGILE_BOX_MATERIALS = {"glass_laminated", "seat_foam", "rubber_tire"}
 NON_STRUCTURAL_BOX_IDS = (
     "bumper", "grille", "mirror", "handle", "hinge", "latch", "wiper", "light",
     "window", "headlight", "taillight", "filler", "gearbox", "flap", "aileron",
-    "elevator", "rudder", "door", "seat", "cushion", "fender",
+    "elevator", "rudder", "door", "seat", "cushion", "fender", "fairing",
+    "slat", "spoiler", "trim_tab", "radar", "brake", "caliper", "pylon",
+    "reverser", "exhaust", "spinner", "fan_blade",
 )
 NON_STRUCTURAL_LINE_IDS = (
     "bolt", "screw", "stud", "nut", "washer", "rivet", "clip", "spar",
     "spring", "shock", "anti_roll", "sway", "arm", "link", "bump_stop", "tie_rod",
+    "fairing", "stringer", "hydraulic", "fuel_line", "wiring", "harness",
+    "cable", "hose", "pipe", "line",
 )
 BOX_MIN_CROSS_DIM_M = 0.08
 MERGE_TOL_M = 0.05
@@ -296,7 +300,7 @@ def _wing_endpoints(comp: dict[str, Any], index: int) -> tuple[tuple[float, ...]
     side = float(p["side"])
     root = (float(pos[0]) + off[0], float(pos[1]) + off[1], float(pos[2]) + off[2])
     tip = (
-        root[0] - math.tan(sweep) * span,
+        root[0] + math.tan(sweep) * span,
         root[1] + side * span,
         root[2] + math.tan(dihedral) * span,
     )
@@ -538,6 +542,14 @@ def _build_model(spec: dict[str, Any]) -> dict[str, Any]:
     for comp in spec["components"]:
         kind = comp["kind"]
         if kind not in ("wing", "fuselage", "nacelle"):
+            continue
+        # Only the airframe shell is a primary fuselage beam. Other fuselage-kind
+        # parts such as engine spinners are engine accessories, not fuselage.
+        if kind == "fuselage" and comp["subsystem"] != "fuselage":
+            continue
+        if kind == "wing" and comp["subsystem"] != "wing":
+            continue
+        if kind == "nacelle" and comp["subsystem"] != "propulsion":
             continue
         for idx in range(int(comp["pattern"]["count"])):
             ckey = (comp["id"], idx)
@@ -1285,7 +1297,7 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
         "stress_metric": "maximum combined axial + biaxial bending normal stress and torsional shear, compared as von Mises; transverse shear ignored",
         "method": "Reduced-order 3-D Euler-Bernoulli frame model built from selected pack beams and lumped component masses; dense direct static solve.",
         "node_selection": {
-            "mandatory": "all wing, fuselage and nacelle members (wing split into 4 segments, fuselage into 2); one support node per wheel instance",
+            "mandatory": "all airframe wing, fuselage and propulsion nacelle shell members in their own subsystems (wing split into 4 segments, fuselage into 2); engine accessories are non-primary; one support node per wheel instance",
             "line_members": f"top {LINE_BEAM_LIMITS[spec['vehicle_class']]} tube/rod instances in structural subsystems by length*sqrt(area), length >= {MIN_LINE_LENGTH_M} m; excludes fastener-like ids, suspension/steering links, and thin spars/landing-gear struts (primary beams already represent the wing/fuselage box and gear supports are rigid)",
             "box_members": f"top {MAX_BOX_BEAMS} unit-mass ductile box types in structural subsystems, first instance each; excludes glass/foam/rubber, trim/fastener-like ids, and thin panels with a cross-section dimension below {BOX_MIN_CROSS_DIM_M} m",
             "wheel_and_mass_routing": "wheel support nodes and unbounded component masses attach to strong nearby nodes by distance / area^0.25; selected member mass is split over its beam nodes",

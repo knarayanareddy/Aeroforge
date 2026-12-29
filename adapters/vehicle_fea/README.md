@@ -103,8 +103,11 @@ atomically.
 
 The reduction is deterministic and documented in `summary.node_selection`:
 
-1. **Mandatory primary members:** all `wing`, `fuselage` and `nacelle`
-   instances (wings split into 4 segments, fuselage into 2, nacelle into 1).
+1. **Mandatory primary members:** all airframe `wing`, `fuselage` and `nacelle`
+   instances in the wing, fuselage and propulsion subsystems respectively
+   (wings split into 4 segments, fuselage into 2, nacelle into 1). Engine
+   accessories such as spinners, pylons, reversers, fairings and exhausts are
+   not primary beams; their mass is lumped and connected to the frame.
    `wing` uses a thin-walled equivalent box section from chord, thickness
    ratio and shell area derived from the analytic wing volume. `fuselage` and
    `nacelle` use thin-walled equivalent elliptical tube sections from mean

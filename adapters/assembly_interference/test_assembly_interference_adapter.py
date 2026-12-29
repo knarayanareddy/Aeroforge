@@ -88,21 +88,51 @@ def fixture_spec(*, overlap: bool = True) -> dict:
     }
 
 
-def build_fixture_step(raw_spec: dict, out_dir: Path) -> None:
-    """Build the fixture STEP in spec/pattern order without importing the builder."""
+def build_fixture_step(raw_spec: dict, out_dir: Path, *, rod_rotation_deg: float = 0.0) -> None:
+    """Build the fixture STEP in spec/pattern order without importing the builder.
+
+    ``rod_rotation_deg`` rotates cylindrical rods about their own axis. The solid
+    shape is unchanged; only the tessellation seam moves. It is used by the
+    shallow-overlap strict-mode test so the default mesh prefilter has a
+    facet-facing gap and cannot see the small true overlap.
+    """
     import cadquery as cq
 
     spec = validate_spec(copy.deepcopy(raw_spec))
     shapes = []
     for comp in spec["components"]:
-        sx, sy, sz = (value * 1000.0 for value in comp["parameters"]["size_m"])
         count = int(comp["pattern"]["count"])
         offset = comp["pattern"]["offset_m"]
+        kind = comp["kind"]
         for index in range(count):
             x = (comp["position_m"][0] + offset[0] * index) * 1000.0
             y = (comp["position_m"][1] + offset[1] * index) * 1000.0
             z = (comp["position_m"][2] + offset[2] * index) * 1000.0
-            solid = cq.Solid.makeBox(sx, sy, sz, cq.Vector(x - sx / 2.0, y - sy / 2.0, z - sz / 2.0))
+            if kind == "box":
+                sx, sy, sz = (value * 1000.0 for value in comp["parameters"]["size_m"])
+                solid = cq.Solid.makeBox(sx, sy, sz, cq.Vector(x - sx / 2.0, y - sy / 2.0, z - sz / 2.0))
+            elif kind == "rod":
+                params = comp["parameters"]
+                radius = params["diameter_m"] * 500.0
+                start = cq.Vector(
+                    (params["start_m"][0] + offset[0] * index) * 1000.0,
+                    (params["start_m"][1] + offset[1] * index) * 1000.0,
+                    (params["start_m"][2] + offset[2] * index) * 1000.0,
+                )
+                end = cq.Vector(
+                    (params["end_m"][0] + offset[0] * index) * 1000.0,
+                    (params["end_m"][1] + offset[1] * index) * 1000.0,
+                    (params["end_m"][2] + offset[2] * index) * 1000.0,
+                )
+                direction = end - start
+                length = direction.Length
+                middle = (start + end) / 2.0
+                axial = cq.Vector(direction.x / length, direction.y / length, direction.z / length)
+                solid = cq.Solid.makeCylinder(radius, length, middle, axial)
+                if rod_rotation_deg:
+                    solid = solid.rotate(middle, middle + axial, rod_rotation_deg)
+            else:
+                raise AssertionError(f"fixture builder does not support kind {kind!r}")
             assert solid.isValid()
             shapes.append(solid)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -347,6 +377,67 @@ def test_malformed_request_exits_two(tmp_path: Path) -> None:
     assert result["status"] == "failed"
     assert result["error"]["code"] == "malformed_request"
     assert not (out_dir / ARTIFACT).exists()
+
+
+def curved_shallow_fixture_spec() -> dict:
+    """Fixture with two parallel 40 mm rods overlapping by 0.1 mm.
+
+    The true overlap volume is about 7.5e-9 m^3, above the 1e-9 m^3 interference
+    threshold. The rod tessellation seams are rotated so the default
+    mesh prefilter and first-vertex containment cannot see the overlap; strict
+    mode must find it with exact OCC distance.
+    """
+    spec = fixture_spec(overlap=True)
+    components = {item["id"]: item for item in spec["components"]}
+    for component_id, x in (("frame.overlap_a", 0.30), ("frame.overlap_b", 0.3399)):
+        comp = components[component_id]
+        comp["kind"] = "rod"
+        comp["position_m"] = [0.0, 0.0, 0.0]
+        comp["parameters"] = {
+            "start_m": [x, 0.0, 0.30],
+            "end_m": [x, 0.0, 0.34],
+            "diameter_m": 0.04,
+        }
+    return spec
+
+
+def test_strict_mode_catches_shallow_curved_overlap_missed_by_default(tmp_path: Path) -> None:
+    spec = curved_shallow_fixture_spec()
+
+    default_dir = tmp_path / "default"
+    default_dir.mkdir()
+    build_fixture_step(spec, default_dir, rod_rotation_deg=12.0)
+    request = write_request(tmp_path / "request.json", spec)
+    proc = run_adapter(request, default_dir)
+    assert proc.returncode == 0, proc.stderr
+    default_record = read_json(default_dir / ARTIFACT)
+    assert default_record["passed"] is True
+    assert default_record["summary"]["full_exact_scan"] is False
+    assert default_record["summary"]["interference_pairs"] == 0
+    assert default_record["summary"]["total_overlap_volume_m3"] == 0.0
+    assert default_record["pairs"] == []
+
+    strict_dir = tmp_path / "strict"
+    strict_dir.mkdir()
+    build_fixture_step(spec, strict_dir, rod_rotation_deg=12.0)
+    proc = run_adapter(request, strict_dir, env_extra={"LOOP_INTERFERENCE_STRICT": "1"})
+    assert proc.returncode == 0, proc.stderr
+    strict_record = read_json(strict_dir / ARTIFACT)
+    assert strict_record["passed"] is False
+    assert strict_record["summary"]["full_exact_scan"] is True
+    assert strict_record["checks"] == {
+        "mapped_solids": True,
+        "no_interference": False,
+        "prefilter_complete": True,
+    }
+    assert strict_record["summary"]["interference_pairs"] == 1
+    assert len(strict_record["pairs"]) == 1
+    pair = strict_record["pairs"][0]
+    assert (pair["component_a"], pair["component_b"]) == ("frame.overlap_a", "frame.overlap_b")
+    assert 1e-9 < pair["overlap_volume_m3"] < 1e-8
+    assert strict_record["summary"]["total_overlap_volume_m3"] > 1e-9
+    assert strict_record["summary"]["distance_checked_pairs"] > default_record["summary"]["distance_checked_pairs"]
+    assert strict_record["errors"] == []
 
 
 def test_strict_mode_rejects_wrong_spec_mapping(tmp_path: Path) -> None:

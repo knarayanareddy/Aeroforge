@@ -157,19 +157,18 @@ Measured 2026-12-28 from the saved Gate G6 `assembly.step` files on this VM
 (2 CPUs), default fast mode, two `fork` workers where used. All five packs
 pass `no_interference` with zero interference pairs and zero overlap volume.
 Touching contacts are reported separately and do not fail. Pack rows report
-counts from completed artifacts, not from partial runs. The bicycle pack also
-and all four larger packs also passed strict mode (`LOOP_INTERFERENCE_STRICT=1`),
-each with 0 pairs and 0 overlap volume. Interference-stage timings were not
+counts from completed artifacts, not from partial runs. All five packs also passed strict mode (`LOOP_INTERFERENCE_STRICT=1`), each with 0
+pairs and 0 overlap volume (touching contacts 5, 24, 23, 138, and 309). Interference-stage timings were not
 re-timed separately;
 full seven-stage pack times are in `tests/gates/ASSEMBLY_GATE.md`.
 
 | Pack | Solids | AABB cand. | OBB cand. | Mesh flagged | Exact boolean | Interference pairs | Touching pairs | Total overlap (m^3) | Max overlap fraction |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | bicycle | 101 | 61 | 24 | 5 | 5 | 0 | 5 | 0.0 | 0.0 |
-| car | 337 | 43 | 29 | 22 | 22 | 0 | 22 | 0.0 | 0.0 |
-| truck | 533 | 56 | 45 | 22 | 23 | 0 | 23 | 0.0 | 0.0 |
-| Boeing 757-200 | 1319 | 2262 | 1360 | 138 | 138 | 0 | 138 | 0.0 | 0.0 |
-| Airbus A380-800 | 2919 | 4797 | 3130 | 308 | 308 | 0 | 307 | 0.0 | 0.0 |
+| car | 341 | 59 | 36 | 25 | 25 | 0 | 25 | 0.0 | 0.0 |
+| truck | 533 | 83 | 54 | 22 | 23 | 0 | 23 | 0.0 | 0.0 |
+| Boeing 757-200 | 1333 | 2176 | 1399 | 140 | 140 | 0 | 140 | 0.0 | 0.0 |
+| Airbus A380-800 | 2938 | 4854 | 3160 | 312 | 312 | 0 | 311 | 0.0 | 0.0 |
 
 All remaining close pairs are zero-volume contacts (distance 0 or within
 1e-6 m). They are retained as contacts between mating parts and are listed in
@@ -196,13 +195,16 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
   /tmp/loop-tools/gate0-env/bin/python -m pytest test_assembly_interference_adapter.py -q
 ```
 
-9 tests pass (about 48 s). The local CadQuery fixture is a valid 30-instance
+10 tests pass (about 35 s). The local CadQuery fixture is a valid 30-instance
 bicycle-sized box pack with one overlapping pair (exact common volume
 3.2e-5 m^3, 50% of each box), one face-touching pair, one separated pair, and a
 19-instance filler pattern. Tests cover exact overlap/fraction detection,
 touching-only pass, deterministic artifact bytes, strict mode, missing STEP,
 corrupt STEP, wrong spec/STEP mapping, invalid spec (exit 0, no artifact), and
-malformed request (exit 2). No test imports `assembly_build`.
+malformed request (exit 2). A curved-rod fixture also proves that strict mode
+reports a 0.1 mm true overlap (about 7.5e-9 m^3) that the default mesh prefilter
+and first-vertex containment miss; strict mode reports `full_exact_scan: true`
+and the positive overlap. No test imports `assembly_build`.
 
 ## Failure semantics
 

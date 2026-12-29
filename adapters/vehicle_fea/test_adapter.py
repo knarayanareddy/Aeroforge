@@ -299,3 +299,43 @@ def test_airliner_wing_lift_case_exists_for_757_pack() -> None:
     lifting = next(c for c in record["load_cases"] if c["name"] == "wing_lift_1g")
     assert "chord" in lifting["description"] and "torsion" in lifting["description"]
     assert lifting["max_stress_pa"] > 0
+
+
+def test_wing_sweep_positive_moves_tip_aft_in_frame_model() -> None:
+    comp = {
+        "id": "wing.r", "kind": "wing", "subsystem": "wing",
+        "position_m": [2.0, 1.0, 0.5],
+        "pattern": {"count": 1, "offset_m": [0.0, 0.0, 0.0]},
+        "parameters": {
+            "root_chord_m": 2.0, "tip_chord_m": 0.6, "semi_span_m": 4.0,
+            "thickness_ratio": 0.12, "sweep_deg": 25.0, "dihedral_deg": 5.0,
+            "side": 1, "skin_thickness_m": 0.012,
+        },
+    }
+    root, tip = adapter._wing_endpoints(comp, 0)
+    assert tip[0] > root[0]
+    assert tip[0] - root[0] == pytest.approx(math.tan(math.radians(25.0)) * 4.0)
+    comp["parameters"]["sweep_deg"] = -25.0
+    root, tip = adapter._wing_endpoints(comp, 0)
+    assert tip[0] < root[0]
+
+
+def test_primary_beams_exclude_propulsion_spinner_and_accessories() -> None:
+    spec = fixture_spec()
+    for comp in spec["components"]:
+        if comp["id"] == "wheels.wheel":
+            comp["parent"] = None
+    # Add a propulsion spinner (fuselage kind) beside the fixture nacelle.
+    spec["components"].append({
+        "id": "cockpit.spinner", "name": "Test spinner", "part_number": "FIX-CKP-002",
+        "subsystem": "cockpit", "kind": "fuselage", "material_id": "carbon_fiber_epoxy",
+        "parameters": {"length_m": 0.05, "start_width_m": 0.08, "start_height_m": 0.08,
+                       "end_width_m": 0.04, "end_height_m": 0.04, "wall_thickness_m": 0.002},
+        "position_m": [0.58, 0.05, 0.7],
+    })
+    for comp in spec["components"]:
+        comp.setdefault("pattern", {"count": 1, "offset_m": [0.0, 0.0, 0.0]})
+    model = adapter._build_model(spec)
+    labels = {b.get("label") for b in model["beams"]}
+    assert "cockpit.spinner" not in labels
+    assert "frame.tube" in labels

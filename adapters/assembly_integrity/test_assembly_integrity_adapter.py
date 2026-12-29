@@ -161,7 +161,7 @@ def _build_wing_mm(p: dict):
     def loft(chord_decrement: float, segments: int):
         wires = []
         for s, c in ((0.0, cr), (span, ct)):
-            x_le = -math.tan(sweep) * s + chord_decrement / 2.0
+            x_le = math.tan(sweep) * s + chord_decrement / 2.0
             wires.append(_airfoil_wire(c - chord_decrement, tr, x_le, side * s, math.tan(dihedral) * s, segments))
         return cq.Solid.makeLoft(wires, ruled=True)
 

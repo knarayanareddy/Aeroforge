@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-12-29T00:11:03Z",
+  "limits": [
+    "Strict mode runs exact OCC minimum distance on every unflagged OBB candidate; summary.full_exact_scan must be true.",
+    "Touching contacts are reported separately and do not fail the check.",
+    "This is a concept-pack interference check, not a full pairwise clearance, contact-stress, certification, airworthiness, or road-legality sign-off."
+  ],
+  "mode": "strict",
+  "overall": {
+    "packs_passed": 5,
+    "packs_total": 5,
+    "passed": true
+  },
+  "pack_order": [
+    "bicycle",
+    "car",
+    "truck",
+    "boeing_757_200",
+    "airbus_a380_800"
+  ],
+  "packs": [
+    {
+      "elapsed_s": 37.24,
+      "errors": [],
+      "ok": true,
+      "overlap_pairs": [],
+      "overlap_pairs_truncated": false,
+      "pack": "bicycle",
+      "pairs_list_count": 0,
+      "summary": {
+        "aabb_candidate_pairs": 61,
+        "clearance_checked_pairs": 19,
+        "distance_checked_pairs": 24,
+        "exact_boolean_pairs": 5,
+        "full_exact_scan": true,
+        "interference_pairs": 0,
+        "max_overlap_fraction": 0.0,
+        "mesh_flagged_pairs": 5,
+        "minimum_clearance_m": 0.001,
+        "obb_candidate_pairs": 24,
+        "solid_count": 101,
+        "total_overlap_volume_m3": 0.0,
+        "touching_pairs": 5
+      },
+      "touching_list_count": 5
+    },
+    {
+      "elapsed_s": 11.577,
+      "errors": [],
+      "ok": true,
+      "overlap_pairs": [],
+      "overlap_pairs_truncated": false,
+      "pack": "car",
+      "pairs_list_count": 0,
+      "summary": {
+        "aabb_candidate_pairs": 59,
+        "clearance_checked_pairs": 7,
+        "distance_checked_pairs": 36,
+        "exact_boolean_pairs": 29,
+        "full_exact_scan": true,
+        "interference_pairs": 0,
+        "max_overlap_fraction": 0.0,
+        "mesh_flagged_pairs": 25,
+        "minimum_clearance_m": 0.002200141858,
+        "obb_candidate_pairs": 36,
+        "solid_count": 341,
+        "total_overlap_volume_m3": 0.0,
+        "touching_pairs": 29
+      },
+      "touching_list_count": 29
+    },
+    {
+      "elapsed_s": 38.041,
+      "errors": [],
+      "ok": true,
+      "overlap_pairs": [],
+      "overlap_pairs_truncated": false,
+      "pack": "truck",
+      "pairs_list_count": 0,
+      "summary": {
+        "aabb_candidate_pairs": 83,
+        "clearance_checked_pairs": 31,
+        "distance_checked_pairs": 54,
+        "exact_boolean_pairs": 23,
+        "full_exact_scan": true,
+        "interference_pairs": 0,
+        "max_overlap_fraction": 0.0,
+        "mesh_flagged_pairs": 22,
+        "minimum_clearance_m": 0.000512483795,
+        "obb_candidate_pairs": 54,
+        "solid_count": 533,
+        "total_overlap_volume_m3": 0.0,
+        "touching_pairs": 23
+      },
+      "touching_list_count": 23
+    },
+    {
+      "elapsed_s": 417.843,
+      "errors": [],
+      "ok": true,
+      "overlap_pairs": [],
+      "overlap_pairs_truncated": false,
+      "pack": "boeing_757_200",
+      "pairs_list_count": 0,
+      "summary": {
+        "aabb_candidate_pairs": 2176,
+        "clearance_checked_pairs": 1259,
+        "distance_checked_pairs": 1399,
+        "exact_boolean_pairs": 140,
+        "full_exact_scan": true,
+        "interference_pairs": 0,
+        "max_overlap_fraction": 0.0,
+        "mesh_flagged_pairs": 140,
+        "minimum_clearance_m": 0.003615295366,
+        "obb_candidate_pairs": 1399,
+        "solid_count": 1333,
+        "total_overlap_volume_m3": 0.0,
+        "touching_pairs": 140
+      },
+      "touching_list_count": 140
+    },
+    {
+      "elapsed_s": 945.232,
+      "errors": [],
+      "ok": true,
+      "overlap_pairs": [],
+      "overlap_pairs_truncated": false,
+      "pack": "airbus_a380_800",
+      "pairs_list_count": 0,
+      "summary": {
+        "aabb_candidate_pairs": 4854,
+        "clearance_checked_pairs": 2847,
+        "distance_checked_pairs": 3160,
+        "exact_boolean_pairs": 314,
+        "full_exact_scan": true,
+        "interference_pairs": 0,
+        "max_overlap_fraction": 0.0,
+        "mesh_flagged_pairs": 312,
+        "minimum_clearance_m": 0.000750076699,
+        "obb_candidate_pairs": 3160,
+        "solid_count": 2938,
+        "total_overlap_volume_m3": 0.0,
+        "touching_pairs": 313
+      },
+      "touching_list_count": 313
+    }
+  ],
+  "packs_requested": [
+    "bicycle",
+    "car",
+    "truck",
+    "boeing_757_200",
+    "airbus_a380_800"
+  ],
+  "partial": false,
+  "schema": "loop.strict-interference-gate.v1"
+}

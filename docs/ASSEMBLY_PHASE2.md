@@ -210,7 +210,7 @@ principal moments, hierarchy roots/parent links, and drawing artifact set.
 
 - G6 becomes the full-pipeline gate: all five packs must pass all four stages,
   all artifacts/hashes, QA checks, integrity checks, drawing checks, scale, mass,
-  BOM/hierarchy, four negatives, and the MCP repair loop.
+  BOM/hierarchy, negatives, and the MCP repair loop (this phase-2 note predates the fifth overlap negative added in phase 3).
 - G7 (qualification gate): for each pack, pick its `plate` component and run
   `qualify-component`; require exit 0, eight plate stages passed, 12 hashed
   artifacts, FEA safety factor and deflection limits passed, Mesh convergence,

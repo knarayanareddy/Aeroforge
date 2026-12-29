@@ -40,7 +40,7 @@ fast subset. Saved gate outputs live under `tests/gates/`.
   `scripts/verify_all.sh`) inside the image before use.
 - **GitHub Actions:** run `52284974468` for commit `7e87d51` completed with all
   required jobs successful; the optional heavy-gate job was skipped. This
-  phase-3 worktree is uncommitted and has not run in Actions.
+  current phase-3 tree is committed and merged to `main` locally, but has not run in Actions.
 - **Running as a service:** the MCP server is local stdio and has no
   authentication, multi-user isolation, or network hardening.
 
@@ -48,9 +48,9 @@ fast subset. Saved gate outputs live under `tests/gates/`.
 
 | Gap | Current state |
 | --- | --- |
-| Part-to-part interference and clearance | `assembly_interference` detects overlaps and fails closed on any positive common volume. All five packs pass in default mode with zero interference pairs and zero overlap volume, and G6 negative E proves a deliberately overlapping variant still fails closed. Touching contacts are reported separately. Default mode does not compute full pairwise clearance; strict mode is available and passed on all five final packs with zero pairs and zero overlap. |
+| Part-to-part interference and clearance | `assembly_interference` detects overlaps and fails closed on any positive common volume. All five packs pass in default mode with zero interference pairs and zero overlap volume, and G6 negative E proves a deliberately overlapping variant still fails closed. Touching contacts are reported separately. Default mode does not compute full pairwise clearance; strict mode is available and passed on all five final packs with zero pairs and zero overlap (`full_exact_scan=true`, recorded in `tests/gates/STRICT_INTERFERENCE.md`). |
 | Contacts and clearance acceptance | Touching pairs are reported separately. There is no contact-stress or clearance-envelope acceptance model. |
-| Mates, joints, kinematics | Multi-level hierarchy (depth 3-8) and explicit revolute/prismatic/fixed/spherical/cylindrical joints exist. Kinematics is topology plus single-joint range-of-motion sampling only: no dynamics, collision, swept volume, or occupant-clearance proof. |
+| Mates, joints, kinematics | Multi-level hierarchy (depth 5-8) and explicit revolute/prismatic/fixed/spherical/cylindrical joints exist. Kinematics is topology plus single-joint range-of-motion sampling only: no dynamics, collision, swept volume, or occupant-clearance proof. |
 | Full-vehicle FEA | Coarse reduced-order frame screening only. It has equivalent beam sections, lumped masses, rigid wheel supports, and four static cases. No detailed shell/solid FEA, suspension or landing-gear flexibility, buckling, fatigue, modal, crash, thermal, or aerodynamic analysis. Not a certification model. |
 | Full-vehicle CAM | None. CAM is 2.5D heightmap planning for the plate family only; no holder/fixture/machine-dynamics model. CAM artifacts carry `review.human_review_status: "pending"` and `review.cut_authorized: false`; the engine never authorizes cutting metal. Human machinist review is required before any cut. |
 | Drawings | Plate drawings have automated checks only. Assembly sheets are concept GA views from STEP HLR with measured reference dimensions, reference-only GD&T-style callouts, and an assumed-tolerance stack-up. They are not manufacturing drawings. Checker approval is always `PENDING`; no human checker reviewed them. |
