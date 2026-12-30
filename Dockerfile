@@ -50,6 +50,7 @@ COPY --from=build /src/adapters /app/adapters
 COPY --from=build /src/schemas /app/schemas
 COPY --from=build /src/examples /app/examples
 COPY --from=build /src/tests /app/tests
+COPY --from=build /src/gate0 /app/gate0
 COPY --from=build /src/scripts /app/scripts
 COPY --from=build /src/docs /app/docs
 COPY --from=build /src/README.md /src/LICENSE /src/THIRD_PARTY_NOTICES.md /src/AGENTS.md /app/
