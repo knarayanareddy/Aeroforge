@@ -36,14 +36,14 @@ fast subset. Saved gate outputs live under `tests/gates/`.
 ## Verified locally, not on the target platform
 
 - **Docker:** no Docker engine was available on the authoring host. GitHub
-  Actions builds `Dockerfile` and runs non-root smoke, adapter, and planner
-  tests inside the image; the first run failed because `gate0/examples.json`
-  was excluded, fixed in commit `26d9837`. The next run verifies the fix. The
-  base images remain tag-pinned, not digest-pinned.
-- **GitHub Actions:** run `52828665763` for commit `56ddb9e` passed the Rust
-  workspace, pinned quick verification, and full G6/G7 heavy gates. Its Docker
-  job failed on the missing `gate0/examples.json`; the Docker context fix is in
-  commit `26d9837`. The authoring host has no Docker engine.
+  Actions run `52833780416` for commit `dd9697b` built `Dockerfile` and passed
+  the non-root runtime smoke, adapter, and planner tests; run `52828665763`
+  had failed because `gate0/examples.json` was excluded, fixed in commit
+  `26d9837`. The base images remain tag-pinned, not digest-pinned.
+- **GitHub Actions:** run `52833780416` for commit `dd9697b` passed all jobs:
+  Rust workspace, pinned quick verification, full G6/G7, and Docker build plus
+  non-root runtime tests. The authoring host has no Docker engine. The
+  documentation-only follow-up commit is checked by the next run.
 - **Running as a service:** the MCP server is local stdio and has no
   authentication, multi-user isolation, or network hardening.
 

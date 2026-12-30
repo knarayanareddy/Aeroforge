@@ -143,13 +143,14 @@ pins micromamba 2.10.0 by URL and SHA-256 and installs from the lock file.
 A fresh environment built this way imported CadQuery 2.8.0, ezdxf 1.4.2,
 ReportLab 5.2.0, pypdf, NumPy, pytest, Gmsh 4.15.2, and CalculiX 2.24.
 
-The GitHub Actions `ci` run `52828665763` for commit `56ddb9e` completed Rust,
-pinned quick verification, and the full G6/G7 heavy job successfully. Its
-Docker job failed because `gate0/examples.json`, which the `cad_build` and
-`cad_check` tests read, was excluded from the build context. `.dockerignore`
-and `Dockerfile` were fixed in commit `26d9837`; the next run verifies the
-image build and the non-root runtime smoke, adapter, and planner tests. The
-authoring host has no Docker engine.
+The GitHub Actions `ci` run `52833780416` for commit `dd9697b` completed all
+jobs successfully: Rust workspace tests, pinned quick verification, full
+G6/G7, and the Docker image build with non-root runtime smoke, adapter, and
+planner tests. The earlier run `52828665763` had exposed that
+`gate0/examples.json`, which the `cad_build` and `cad_check` tests read, was
+excluded from the Docker build context; commit `26d9837` fixed `.dockerignore`
+and `Dockerfile`. The authoring host has no Docker engine. This documentation
+follow-up commit is checked by the next Actions run.
 
 ## CAM human review
 
@@ -193,5 +194,5 @@ machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
 - No human checker or machinist approval exists. The automation cannot give
   that approval.
 - Docker remains unverified on the authoring host (no engine). GitHub Actions
-  builds the image and runs the runtime tests after the Docker context fix;
-  see `README.md` and the Actions history for the recorded run.
+  run `52833780416` built the image and passed the non-root runtime smoke,
+  adapter, and planner tests; see `README.md` and the Actions history.
