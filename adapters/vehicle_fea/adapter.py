@@ -36,6 +36,7 @@ from spec_contract import (
     unit_volume_m3,
     validate_spec,
 )
+import frame_model
 
 ADAPTER = "vehicle_fea"
 REQUEST_SCHEMA = "loop.adapter-request.v1"
@@ -45,54 +46,30 @@ FEA_FILE = "vehicle-fea.json"
 
 G0 = 9.80665
 MAX_NODES = 200
-MAX_LINE_BEAMS = 30
-LINE_BEAM_LIMITS = {"bicycle": 10, "car": 30, "truck": 30, "airliner": 24}
-MAX_BOX_BEAMS = 10
-MIN_LINE_LENGTH_M = 0.15
-FRAGILE_BOX_MATERIALS = {"glass_laminated", "seat_foam", "rubber_tire"}
-NON_STRUCTURAL_BOX_IDS = (
-    "bumper", "grille", "mirror", "handle", "hinge", "latch", "wiper", "light",
-    "window", "headlight", "taillight", "filler", "gearbox", "flap", "aileron",
-    "elevator", "rudder", "door", "seat", "cushion", "fender", "fairing",
-    "slat", "spoiler", "trim_tab", "radar", "brake", "caliper", "pylon",
-    "reverser", "exhaust", "spinner", "fan_blade",
-)
-NON_STRUCTURAL_LINE_IDS = (
-    "bolt", "screw", "stud", "nut", "washer", "rivet", "clip", "spar",
-    "spring", "shock", "anti_roll", "sway", "arm", "link", "bump_stop", "tie_rod",
-    "fairing", "stringer", "hydraulic", "fuel_line", "wiring", "harness",
-    "cable", "hose", "pipe", "line",
-)
-BOX_MIN_CROSS_DIM_M = 0.08
 MERGE_TOL_M = 0.05
 REACTION_BALANCE_LIMIT_PCT = 2.0
 STRESS_SCREEN_FACTOR = 1.0
 ROAD_BUMP_M = 0.02
 BICYCLE_BUMP_M = 0.01
+BUCKLING_SF_LIMIT = 1.0
+NO_COMPRESSION_BUCKLING_SF = 1.0e12
+MODAL_MODE_COUNT = 6
 CHECK_NAMES = (
     "model_valid",
     "solved_all_cases",
     "reaction_balance",
     "finite_results",
     "stress_screen",
+    "buckling_screen",
+    "modal_results",
 )
-
-STRUCTURAL_LINE_SUBSYSTEMS = {
-    # Car: body tubes and suspension subframe tubes; suspension arms/springs/
-    # shocks/links are omitted and wheels attach to strong primary nodes.
-    "bicycle": {"frame", "wheels", "cockpit"},
-    "car": {"body", "suspension", "wheels"},
-    # Truck: chassis boxes plus wheel axle tubes; suspension/steering links and
-    # landing gear are omitted from the global frame (rigid support idealization).
-    "truck": {"chassis", "wheels"},
-    "airliner": set(),
-}
-STRUCTURAL_BOX_SUBSYSTEMS = {
-    "bicycle": {"frame"},
-    "car": {"body"},
-    "truck": {"chassis", "cab", "cargo"},
-    "airliner": {"fuselage", "wing", "empennage", "propulsion"},
-}
+# Load-path coefficients for the class-appropriate screening cases.
+LONGITUDINAL_BRAKING_G = {"bicycle": 0.5, "car": 0.8, "truck": 0.6, "airliner": 0.6}
+CORNERING_G = {"bicycle": 0.3, "car": 0.7, "truck": 0.5, "airliner": 0.0}
+TOWING_G = {"bicycle": 0.0, "car": 0.3, "truck": 0.3, "airliner": 0.0}
+HARD_LANDING_G = 2.5
+HARD_LANDING_SPINUP_G = 0.5
+HARD_LANDING_SPRING_FACTOR = 1.5
 
 
 class EnvelopeError(ValueError):
@@ -231,11 +208,15 @@ def _load_envelope(request_path: Path) -> tuple[dict[str, Any], str]:
     payload = raw.get("input")
     if not isinstance(payload, dict):
         raise EnvelopeError("request.input must be a JSON object")
-    unknown = sorted(set(payload) - {"assembly_spec"})
+    unknown = sorted(set(payload) - {"assembly_spec", "source_step"})
     if unknown:
         raise EnvelopeError(f"request.input has unknown fields: {', '.join(unknown)}")
     if "assembly_spec" not in payload:
         raise EnvelopeError("request.input.assembly_spec is required")
+    source_step = payload.get("source_step")
+    if source_step is not None:
+        if not isinstance(source_step, str) or not source_step or len(source_step) > 128 or "/" in source_step or "\\" in source_step:
+            raise EnvelopeError("request.input.source_step must be a plain file name")
     return raw, request_id
 
 
@@ -345,115 +326,6 @@ def _unit_mass(comp: dict[str, Any]) -> float:
     return volume * density
 
 
-def _line_section(comp: dict[str, Any]) -> BeamSection:
-    p = comp["parameters"]
-    mat = _material(comp["material_id"])
-    if comp["kind"] == "rod":
-        r = float(p["diameter_m"]) / 2.0
-        A = math.pi * r * r
-        I = math.pi * r ** 4 / 4.0
-        J = 2.0 * I
-        cy = cz = rt = r
-        desc = f"solid circular rod d={float(p['diameter_m']):.4g} m"
-    else:
-        ro = float(p["outer_diameter_m"]) / 2.0
-        ri = ro - float(p["wall_thickness_m"])
-        if ri <= 0:
-            raise ModelError(f"{comp['id']}: tube wall thickness leaves no bore")
-        A = math.pi * (ro * ro - ri * ri)
-        I = math.pi * (ro ** 4 - ri ** 4) / 4.0
-        J = 2.0 * I
-        cy = cz = rt = ro
-        desc = f"hollow circular tube OD={2 * ro:.4g} m, t={float(p['wall_thickness_m']):.4g} m"
-    return BeamSection(A, I, I, J, cy, cz, rt, mat["E"], mat["G"], mat["yield"], comp["material_id"], 2 * cy, 2 * cz, desc)
-
-
-def _rect_torsion_constant(b: float, h: float) -> float:
-    short, long = (b, h) if b <= h else (h, b)
-    ratio = short / long
-    return (1.0 / 3.0 - 0.21 * ratio * (1.0 - ratio ** 4 / 12.0)) * long * short ** 3
-
-
-def _box_section(comp: dict[str, Any], ey: list[float], ez: list[float]) -> BeamSection:
-    p = comp["parameters"]
-    size = [float(v) for v in p["size_m"]]
-    b = 2.0 * 0.5 * sum(abs(ey[k]) * size[k] for k in range(3))
-    h = 2.0 * 0.5 * sum(abs(ez[k]) * size[k] for k in range(3))
-    b = max(b, 1e-4)
-    h = max(h, 1e-4)
-    mat = _material(comp["material_id"])
-    A = b * h
-    Iy = b * h ** 3 / 12.0
-    Iz = h * b ** 3 / 12.0
-    J = _rect_torsion_constant(b, h)
-    return BeamSection(A, Iy, Iz, J, b / 2.0, h / 2.0, max(b, h) / 2.0, mat["E"], mat["G"], mat["yield"], comp["material_id"], b, h, f"solid rectangular box beam {b:.4g} x {h:.4g} m")
-
-
-def _wing_section(comp: dict[str, Any]) -> BeamSection:
-    p = comp["parameters"]
-    mat = _material(comp["material_id"])
-    span = float(p["semi_span_m"])
-    cr, ct = float(p["root_chord_m"]), float(p["tip_chord_m"])
-    chord = 0.5 * (cr + ct)
-    h = max(float(p["thickness_ratio"]) * chord, 0.01)
-    b = max(chord, 0.01)
-    shell_volume = unit_volume_m3("wing", p)
-    A = shell_volume / span
-    if not (A > 0):
-        raise ModelError(f"{comp['id']}: wing shell area is not positive")
-    Iy = A * h * h / 4.0
-    Iz = A * b * b / 4.0
-    J = (b * h) ** 2 * A / (b + h) ** 2
-    return BeamSection(A, Iy, Iz, J, b / 2.0, h / 2.0, max(b, h) / 2.0, mat["E"], mat["G"], mat["yield"], comp["material_id"], b, h, f"equivalent thin-walled wing box, mean chord {b:.3g} m, depth {h:.3g} m")
-
-
-def _shell_section(comp: dict[str, Any]) -> BeamSection:
-    p = comp["parameters"]
-    mat = _material(comp["material_id"])
-    length = float(p["length_m"])
-    if comp["kind"] == "fuselage":
-        w = 0.5 * (float(p["start_width_m"]) + float(p["end_width_m"]))
-        h = 0.5 * (float(p["start_height_m"]) + float(p["end_height_m"]))
-        t = float(p["wall_thickness_m"])
-        label = "fuselage shell"
-    else:
-        w = h = 0.5 * (float(p["inlet_diameter_m"]) + float(p["outlet_diameter_m"]))
-        t = float(p["wall_thickness_m"])
-        label = "nacelle shell"
-    w = max(w, 1e-3)
-    h = max(h, 1e-3)
-    volume = unit_volume_m3(comp["kind"], p)
-    A = volume / length
-    if not (A > 0):
-        raise ModelError(f"{comp['id']}: shell area is not positive")
-    Iy = A * (h / 2.0) ** 2 / 2.0
-    Iz = A * (w / 2.0) ** 2 / 2.0
-    Am = math.pi * w * h / 4.0
-    perim = math.pi * math.sqrt(2.0 * (w * w + h * h))
-    J = 4.0 * Am * Am * t / perim
-    return BeamSection(A, Iy, Iz, J, w / 2.0, h / 2.0, max(w, h) / 2.0, mat["E"], mat["G"], mat["yield"], comp["material_id"], w, h, f"equivalent thin-walled elliptical {label}, mean width {w:.3g} m, mean height {h:.3g} m")
-
-
-def _is_structural_box(comp: dict[str, Any]) -> bool:
-    if comp["material_id"] in FRAGILE_BOX_MATERIALS:
-        return False
-    cid = str(comp["id"]).lower()
-    if any(token in cid for token in NON_STRUCTURAL_BOX_IDS):
-        return False
-    dims = sorted((float(v) for v in comp["parameters"]["size_m"]), reverse=True)
-    # Thin panels are poor Euler-Bernoulli beams (weak out-of-plane bending);
-    # omit them from the global frame and lump their mass to strong members.
-    # Closed sill-like body members with a deep cross-section are allowed.
-    if dims[1] >= BOX_MIN_CROSS_DIM_M and dims[2] >= BOX_MIN_CROSS_DIM_M:
-        return True
-    return "sill" in cid and dims[1] >= BOX_MIN_CROSS_DIM_M
-
-
-def _is_structural_line(comp: dict[str, Any]) -> bool:
-    cid = str(comp["id"]).lower()
-    return not any(token in cid for token in NON_STRUCTURAL_LINE_IDS)
-
-
 def _combine_sections(secs: list[BeamSection], fallback: BeamSection | None) -> BeamSection:
     pool = secs if secs else ([fallback] if fallback is not None else [])
     if not pool:
@@ -510,337 +382,8 @@ def _cluster_points(points: list[tuple[float, float, float]], tol: float) -> tup
     return coords, point_to_node
 
 
-def _build_model(spec: dict[str, Any]) -> dict[str, Any]:
-    cls = spec["vehicle_class"]
-    line_subs = STRUCTURAL_LINE_SUBSYSTEMS[cls]
-    box_subs = STRUCTURAL_BOX_SUBSYSTEMS[cls]
-    points: list[tuple[float, float, float]] = []
-    raw_beams: list[dict[str, Any]] = []
-    wheel_points: list[tuple[str, int, int]] = []  # component id, index, point index
-    wing_chains: list[dict[str, Any]] = []
-
-    def reg(p: tuple[float, float, float]) -> int:
-        points.append((float(p[0]), float(p[1]), float(p[2])))
-        return len(points) - 1
-
-    def add_beam_idx(n1p: int, n2p: int, section: BeamSection, label: str,
-                     ckey: tuple[str, int] | None, kind: str, subsystem: str, removable: bool) -> None:
-        length = math.dist(points[n1p], points[n2p])
-        if length <= 1e-9:
-            return
-        raw_beams.append({
-            "n1p": n1p, "n2p": n2p, "section": section, "label": label,
-            "ckey": ckey, "kind": kind, "subsystem": subsystem, "removable": removable,
-            "length_m": length,
-        })
-
-    def add_beam(p1: tuple[float, float, float], p2: tuple[float, float, float], section: BeamSection, label: str,
-                 ckey: tuple[str, int] | None, kind: str, subsystem: str, removable: bool) -> None:
-        add_beam_idx(reg(p1), reg(p2), section, label, ckey, kind, subsystem, removable)
-
-    # 1. Mandatory primary shell and lifting-surface members.
-    for comp in spec["components"]:
-        kind = comp["kind"]
-        if kind not in ("wing", "fuselage", "nacelle"):
-            continue
-        # Only the airframe shell is a primary fuselage beam. Other fuselage-kind
-        # parts such as engine spinners are engine accessories, not fuselage.
-        if kind == "fuselage" and comp["subsystem"] != "fuselage":
-            continue
-        if kind == "wing" and comp["subsystem"] != "wing":
-            continue
-        if kind == "nacelle" and comp["subsystem"] != "propulsion":
-            continue
-        for idx in range(int(comp["pattern"]["count"])):
-            ckey = (comp["id"], idx)
-            base_label = f"{comp['id']}#{idx}" if comp["pattern"]["count"] > 1 else comp["id"]
-            if kind == "wing":
-                root, tip = _wing_endpoints(comp, idx)
-                sec = _wing_section(comp)
-                segs = 4
-                station_ids = []
-                station_ts = []
-                for s in range(segs + 1):
-                    t = s / segs
-                    p = tuple(root[k] + t * (tip[k] - root[k]) for k in range(3))
-                    station_ts.append(t)
-                    station_ids.append(reg(p))
-                for s in range(segs):
-                    add_beam_idx(station_ids[s], station_ids[s + 1], sec, f"{base_label}:seg{s}", ckey, kind, comp["subsystem"], False)
-                p = comp["parameters"]
-                chord_r, chord_t = float(p["root_chord_m"]), float(p["tip_chord_m"])
-                wing_chains.append({
-                    "component_id": comp["id"], "index": idx, "subsystem": comp["subsystem"],
-                    "stations": [(pidx, t, chord_r + (chord_t - chord_r) * t) for pidx, t in zip(station_ids, station_ts)],
-                })
-            elif kind == "fuselage":
-                start, end = _shell_endpoints(comp, idx)
-                sec = _shell_section(comp)
-                mid = tuple((start[k] + end[k]) / 2.0 for k in range(3))
-                add_beam(start, mid, sec, f"{base_label}:seg0", ckey, kind, comp["subsystem"], False)
-                add_beam(mid, end, sec, f"{base_label}:seg1", ckey, kind, comp["subsystem"], False)
-            else:
-                start, end = _shell_endpoints(comp, idx)
-                sec = _shell_section(comp)
-                add_beam(start, end, sec, base_label, ckey, kind, comp["subsystem"], False)
-
-    # 2. Wheel support points (one node per wheel instance; close centres merge later).
-    for comp in spec["components"]:
-        if comp["kind"] != "wheel":
-            continue
-        for idx in range(int(comp["pattern"]["count"])):
-            center = _instance_center(comp, idx)
-            wheel_points.append((comp["id"], idx, reg(center)))
-
-    # 2b. Equivalent unibody beam for the car class. The car pack has no ladder
-    # frame; its body is thin sheet and tubes, which are too flexible as beam
-    # elements. Represent the global body-in-white by a closed-box beam derived
-    # from the envelope, split at the axle stations, and document it as a
-    # modelling assumption. This is not a pack component; its stress is reported.
-    if cls == "car":
-        env = spec["envelope_m"]
-        L_env, W_env, H_env = float(env["length"]), float(env["width"]), float(env["height"])
-        wheel_x = [_instance_center(comp, i)[0] for comp in spec["components"] if comp["kind"] == "wheel" for i in range(int(comp["pattern"]["count"]))]
-        front_x, rear_x = (min(wheel_x), max(wheel_x)) if wheel_x else (0.2 * L_env, 0.8 * L_env)
-        xs = sorted({0.08 * L_env, front_x, 0.5 * (front_x + rear_x), rear_x, 0.92 * L_env})
-        b_body = 0.80 * W_env
-        h_body = 0.30 * H_env
-        t_body = 0.012
-        mat = _material("aluminum_6061_t6")
-        A_body = 2.0 * t_body * (b_body + h_body)
-        Iy_body = b_body * t_body * h_body * h_body / 2.0 + h_body * t_body ** 3 / 6.0
-        Iz_body = h_body * t_body * b_body * b_body / 2.0 + b_body * t_body ** 3 / 6.0
-        J_body = 2.0 * b_body * b_body * h_body * h_body * t_body / (b_body + h_body)
-        sec_body = BeamSection(A_body, Iy_body, Iz_body, J_body, b_body / 2.0, h_body / 2.0, max(b_body, h_body) / 2.0,
-                               mat["E"], mat["G"], mat["yield"], "aluminum_6061_t6", b_body, h_body,
-                               f"equivalent car unibody closed box {b_body:.3g} x {h_body:.3g} m, t={t_body:.3g} m (not a pack component)")
-        z_body = 0.38 * H_env
-        body_ids = [reg((x, 0.0, z_body)) for x in xs]
-        for s in range(len(xs) - 1):
-            add_beam_idx(body_ids[s], body_ids[s + 1], sec_body, f"equivalent:unibody:seg{s}", None, "equivalent_body", "body", False)
-
-    # 3. Line members in structural subsystems, longest first.
-    line_limit = LINE_BEAM_LIMITS[cls]
-    line_candidates: list[tuple[float, float, str, int, dict[str, Any]]] = []
-    for comp in spec["components"]:
-        if comp["kind"] not in ("tube", "rod") or comp["subsystem"] not in line_subs:
-            continue
-        if not _is_structural_line(comp):
-            continue
-        length = _norm([comp["parameters"]["end_m"][k] - comp["parameters"]["start_m"][k] for k in range(3)])
-        if length < MIN_LINE_LENGTH_M:
-            continue
-        try:
-            sec_probe = _line_section(comp)
-        except ModelError:
-            continue
-        score = length * math.sqrt(max(sec_probe.A, 0.0))
-        for idx in range(int(comp["pattern"]["count"])):
-            line_candidates.append((score, length, comp["id"], idx, comp))
-    line_candidates.sort(key=lambda item: (-item[0], -item[1], item[2], item[3]))
-    for _, length, cid, idx, comp in line_candidates[:line_limit]:
-        start, end = _line_endpoints(comp, idx)
-        try:
-            sec = _line_section(comp)
-        except ModelError:
-            continue
-        label = f"{cid}#{idx}" if comp["pattern"]["count"] > 1 else cid
-        add_beam(start, end, sec, label, (cid, idx), comp["kind"], comp["subsystem"], True)
-
-    # 4. Major box members in structural subsystems (one instance per selected type).
-    box_candidates: list[tuple[float, str, dict[str, Any]]] = []
-    for comp in spec["components"]:
-        if comp["kind"] == "box" and comp["subsystem"] in box_subs and _is_structural_box(comp):
-            box_candidates.append((_unit_mass(comp), comp["id"], comp))
-    box_candidates.sort(key=lambda item: (-item[0], item[1]))
-    for _, cid, comp in box_candidates[:MAX_BOX_BEAMS]:
-        size = [float(v) for v in comp["parameters"]["size_m"]]
-        axis = max(range(3), key=lambda k: size[k])
-        center = list(_instance_center(comp, 0))
-        p1 = list(center)
-        p2 = list(center)
-        p1[axis] -= size[axis] / 2.0
-        p2[axis] += size[axis] / 2.0
-        p1t, p2t = tuple(p1), tuple(p2)
-        ex, ey, ez = _local_axes(p1t, p2t)  # type: ignore[arg-type]
-        sec = _box_section(comp, ey, ez)
-        add_beam(p1t, p2t, sec, comp["id"], (cid, 0), "box", comp["subsystem"], True)  # type: ignore[arg-type]
-
-    # Cluster shared endpoints. All active points come from beams and wheel supports.
-    active = sorted({p for b in raw_beams for p in (b["n1p"], b["n2p"])} | {w[2] for w in wheel_points})
-    active_points = [points[i] for i in active]
-    coords, active_map = _cluster_points(active_points, MERGE_TOL_M)
-    point_to_node = {orig: active_map[pos] for pos, orig in enumerate(active)}
-    if len(coords) > MAX_NODES:
-        raise ModelError(f"reduced model has {len(coords)} nodes, above cap {MAX_NODES}")
-
-    node_support = [False] * len(coords)
-    for cid, idx, pidx in wheel_points:
-        node_support[point_to_node[pidx]] = True
-    support_nodes = sorted(i for i, flag in enumerate(node_support) if flag)
-
-    mesh_beams: list[dict[str, Any]] = []
-    for rb in raw_beams:
-        n1, n2 = point_to_node.get(rb["n1p"]), point_to_node.get(rb["n2p"])
-        if n1 is None or n2 is None or n1 == n2:
-            continue
-        mesh_beams.append({
-            "n1": n1, "n2": n2, "section": rb["section"], "label": rb["label"],
-            "ckey": rb["ckey"], "kind": rb["kind"], "subsystem": rb["subsystem"],
-            "is_connector": False, "length_m": math.dist(coords[n1], coords[n2]),
-        })
-    component_beam_count = len(mesh_beams)
-
-    # Component beam groups, used for mass lumping and wing stations.
-    comp_nodes: dict[tuple[str, int], set[int]] = {}
-    for b in mesh_beams:
-        if b["ckey"] is not None:
-            comp_nodes.setdefault(b["ckey"], set()).update((b["n1"], b["n2"]))
-
-    # Node strength: largest component-beam area attached to each node. Used to
-    # route wheel reactions and lumped masses to primary members instead of
-    # thin brackets, bolts, or local trim parts.
-    node_area = [0.0] * len(coords)
-    for b in mesh_beams:
-        area = b["section"].A
-        node_area[b["n1"]] = max(node_area[b["n1"]], area)
-        node_area[b["n2"]] = max(node_area[b["n2"]], area)
-
-    # Connect disconnected parts with short rigid-link connector beams.
-    uf = UnionFind(len(coords))
-    for b in mesh_beams:
-        uf.union(b["n1"], b["n2"])
-    node_sections: list[list[BeamSection]] = [[] for _ in coords]
-    for b in mesh_beams:
-        node_sections[b["n1"]].append(b["section"])
-        node_sections[b["n2"]].append(b["section"])
-    all_sections = [b["section"] for b in mesh_beams]
-    sorted_secs = sorted(all_sections, key=lambda s: (s.A, s.Iy, s.Iz))
-    fallback = sorted_secs[len(sorted_secs) // 2] if sorted_secs else None
-    connectors = 0
-
-    def add_connector(i: int, j: int) -> None:
-        nonlocal connectors
-        d = math.dist(coords[i], coords[j])
-        sec = _combine_sections(node_sections[i] + node_sections[j], fallback)
-        mesh_beams.append({
-            "n1": i, "n2": j, "section": sec, "label": f"connector:{i}-{j}",
-            "ckey": None, "kind": "connector", "subsystem": "connector",
-            "is_connector": True, "length_m": d,
-        })
-        node_sections[i].append(sec)
-        node_sections[j].append(sec)
-        uf.union(i, j)
-        connectors += 1
-
-    # First attach each pure wheel support node to a nearby strong member.
-    for support in support_nodes:
-        if node_area[support] > 0.0:
-            continue
-        candidates = [j for j in range(len(coords)) if node_area[j] > 0.0]
-        if not candidates:
-            candidates = [j for j in range(len(coords)) if j != support]
-        if not candidates:
-            raise ModelError("no structural node available for wheel support")
-        target = min(candidates, key=lambda j: (math.dist(coords[support], coords[j]) / max(node_area[j], 1e-9) ** 0.25, j))
-        if uf.find(support) != uf.find(target):
-            add_connector(support, target)
-
-    while True:
-        roots = {uf.find(i) for i in range(len(coords))}
-        if len(roots) <= 1:
-            break
-        best: tuple[float, int, int] | None = None
-        for i in range(len(coords)):
-            for j in range(i + 1, len(coords)):
-                if uf.find(i) == uf.find(j):
-                    continue
-                d = math.dist(coords[i], coords[j])
-                strength = (max(node_area[i], 1e-9) + max(node_area[j], 1e-9)) ** 0.25
-                cost = d / strength
-                cand = (cost, i, j)
-                if best is None or cand < best:
-                    best = cand
-        if best is None:
-            raise ModelError("cannot connect frame nodes")
-        _, i, j = best
-        add_connector(i, j)
-
-    # Rebuild a final node count (connectors add no nodes).
-    if connectors + component_beam_count == 0:
-        raise ModelError("no beams were generated")
-    if len(support_nodes) < 2:
-        raise ModelError(f"reduced model has {len(support_nodes)} wheel support nodes; at least 2 are required")
-
-    # Wing stations for lift/torsion loads.
-    wing_stations: list[dict[str, Any]] = []
-    for chain in wing_chains:
-        if chain["subsystem"] != "wing":
-            continue
-        for pidx, t, chord in chain["stations"]:
-            if pidx not in point_to_node:
-                continue
-            wing_stations.append({
-                "node": point_to_node[pidx], "t": t, "chord_m": chord,
-                "component_id": chain["component_id"], "index": chain["index"],
-            })
-
-    # Lumped masses from all expanded instances.
-    totals = expected_totals(spec)
-    node_mass = [0.0] * len(coords)
-    wheel_lookup = {(cid, idx): point_to_node[pidx] for cid, idx, pidx in wheel_points}
-    for comp in spec["components"]:
-        unit_mass = _unit_mass(comp)
-        for idx in range(int(comp["pattern"]["count"])):
-            ckey = (comp["id"], idx)
-            if comp["kind"] == "wheel" and ckey in wheel_lookup:
-                node_mass[wheel_lookup[ckey]] += unit_mass
-                continue
-            nodes = comp_nodes.get(ckey)
-            if nodes:
-                share = unit_mass / len(nodes)
-                for node in nodes:
-                    node_mass[node] += share
-                continue
-            center = _instance_center(comp, idx)
-            nearest = min(
-                range(len(coords)),
-                key=lambda n: (math.dist(center, coords[n]) / max(node_area[n], 1e-9) ** 0.25, n),
-            )
-            node_mass[nearest] += unit_mass
-    lumped_mass = math.fsum(node_mass)
-    bom_mass = float(totals["mass_kg"])
-    mass_error = abs(lumped_mass - bom_mass) / max(abs(bom_mass), 1e-9)
-
-    if support_nodes:
-        node_coords = np.asarray(coords, dtype=float)
-    else:
-        node_coords = np.zeros((0, 3), dtype=float)
-
-    return {
-        "node_coords": node_coords,
-        "node_mass": np.asarray(node_mass, dtype=float),
-        "support_nodes": support_nodes,
-        "beams": mesh_beams,
-        "component_beam_count": component_beam_count,
-        "connector_beam_count": connectors,
-        "wing_stations": wing_stations,
-        "totals": totals,
-        "lumped_mass_kg": lumped_mass,
-        "bom_mass_kg": bom_mass,
-        "mass_relative_error": mass_error,
-        "max_nodes": MAX_NODES,
-        "max_line_beams": LINE_BEAM_LIMITS[cls],
-        "max_box_beams": MAX_BOX_BEAMS,
-        "merge_tol_m": MERGE_TOL_M,
-        "selected_counts": {
-            "wing_fuselage_nacelle_members": sum(1 for b in mesh_beams if b["kind"] in ("wing", "fuselage", "nacelle")),
-            "line_members": sum(1 for b in mesh_beams if b["kind"] in ("tube", "rod")),
-            "box_members": sum(1 for b in mesh_beams if b["kind"] == "box"),
-            "equivalent_body_members": sum(1 for b in mesh_beams if b["kind"] == "equivalent_body"),
-            "connector_links": connectors,
-        },
-    }
+def _build_model(spec: dict[str, Any], source_step: str | None = None) -> dict[str, Any]:
+    return frame_model.build_model(sys.modules[__name__], spec, source_step)
 
 
 # ---------------------------------------------------------------------------
@@ -945,9 +488,19 @@ def solve_static_case(
     ndof: int,
     fixed: dict[int, float],
     F: "np.ndarray",
+    spring_dofs: dict[int, float] | None = None,
 ) -> dict[str, Any]:
-    """Solve one linear static case with prescribed DOF values (zero default)."""
+    """Solve one linear static case with prescribed DOF values (zero default).
+
+    ``spring_dofs`` adds grounded translational springs (N/m) for equivalent
+    suspension/landing-gear vertical compliance. Spring reactions are included
+    in the reaction balance.
+    """
     assert np is not None
+    spring_dofs = spring_dofs or {}
+    K_total = K.copy()
+    for dof, stiffness in spring_dofs.items():
+        K_total[int(dof), int(dof)] += float(stiffness)
     fixed_idx = np.array(sorted(fixed), dtype=int)
     free_mask = np.ones(ndof, dtype=bool)
     free_mask[fixed_idx] = False
@@ -955,7 +508,7 @@ def solve_static_case(
     u = np.zeros(ndof, dtype=float)
     for dof, value in fixed.items():
         u[int(dof)] = float(value)
-    Kff = K[np.ix_(free_idx, free_idx)]
+    Kff = K_total[np.ix_(free_idx, free_idx)]
     Kfc = K[np.ix_(free_idx, fixed_idx)]
     rhs = F[free_idx] - Kfc @ u[fixed_idx]
     try:
@@ -965,10 +518,12 @@ def solve_static_case(
     if not np.all(np.isfinite(u_f)):
         raise ModelError("non-finite displacement solution")
     u[free_idx] = u_f
-    residual = K @ u - F
+    residual = K_total @ u - F
     residual_rel = float(np.linalg.norm(residual[free_idx]) / max(float(np.linalg.norm(rhs)), 1e-12))
     reactions = np.zeros(ndof, dtype=float)
     reactions[fixed_idx] = residual[fixed_idx]
+    for dof, stiffness in spring_dofs.items():
+        reactions[int(dof)] = -float(stiffness) * u[int(dof)]
 
     n = ndof // 6
     disp = u.reshape((n, 6))
@@ -982,6 +537,12 @@ def solve_static_case(
     max_vm = 0.0
     max_element = ""
     min_sf: float | None = None
+    min_buckling_sf: float | None = None
+    max_buckling_util = 0.0
+    max_buckling_element = ""
+    connector_peak_vm = 0.0
+    connector_energy = 0.0
+    total_energy = 0.0
     for elem in cache:
         u_e = u[elem["dofs"]]
         u_l = elem["T"] @ u_e
@@ -992,7 +553,13 @@ def solve_static_case(
         normal = max(n1, n2)
         tau = max(t1, t2)
         vm = max(vm1, vm2)
+        energy = 0.5 * float(u_l @ (elem["k_local"] @ u_l))
+        if math.isfinite(energy) and energy > 0.0:
+            total_energy += energy
         if elem["is_connector"]:
+            connector_peak_vm = max(connector_peak_vm, vm)
+            if math.isfinite(energy) and energy > 0.0:
+                connector_energy += energy
             continue
         if vm > max_vm:
             max_vm = vm
@@ -1002,6 +569,22 @@ def solve_static_case(
         if vm > 0:
             sf = sec.yield_pa / vm
             min_sf = sf if min_sf is None else min(min_sf, sf)
+        # Euler buckling screen for axial compression, pinned-pinned length.
+        L = float(elem["L"])
+        compression = max(0.0, float(f_l[0]), -float(f_l[6]))
+        i_min = min(sec.Iy, sec.Iz)
+        p_cr = math.pi ** 2 * sec.E * i_min / max(L * L, 1e-12)
+        util = compression / p_cr if p_cr > 0.0 else 0.0
+        if util > max_buckling_util:
+            max_buckling_util = util
+            max_buckling_element = elem["label"]
+        if util > 0.0:
+            sf_b = 1.0 / util
+            min_buckling_sf = sf_b if min_buckling_sf is None else min(min_buckling_sf, sf_b)
+
+    no_compression = min_buckling_sf is None
+    if no_compression:
+        min_buckling_sf = NO_COMPRESSION_BUCKLING_SF
 
     reaction_vec = reactions.reshape((n, 6))[:, :3]
     R_sum = reaction_vec.sum(axis=0)
@@ -1019,6 +602,12 @@ def solve_static_case(
         "max_torsional_shear_pa": max_tau,
         "max_stress_element": max_element,
         "min_yield_safety_factor": min_sf,
+        "min_buckling_safety_factor": min_buckling_sf,
+        "max_buckling_utilization": max_buckling_util,
+        "max_buckling_element": max_buckling_element,
+        "buckling_no_compression": no_compression,
+        "connector_peak_von_mises_pa": connector_peak_vm,
+        "connector_strain_energy_share": connector_energy / max(total_energy, 1e-18),
         "reaction_balance_error_pct": reaction_error_pct,
         "reaction_force_sum_n": [float(v) for v in R_sum],
         "applied_force_sum_n": [float(v) for v in F_sum],
@@ -1031,10 +620,75 @@ def solve_static_case(
 # Load cases
 
 
+def _spring_supports(model: dict[str, Any], cls: str) -> tuple[dict[int, float], dict[int, float]]:
+    """Wheel supports with geometry-derived vertical tire/gear springs.
+
+    UX, UY and RX remain restrained; UZ is carried by a grounded spring. The
+    per-node stiffness comes from the wheel/tire geometry and rubber material
+    measured in the model (``model['support_springs']``). RX restrains wheel
+    spin. ``cls`` is kept for call compatibility; no class stiffness table is
+    used.
+    """
+    del cls
+    fixed: dict[int, float] = {}
+    springs: dict[int, float] = {}
+    table = model.get("support_springs") or {}
+    for node in model["support_nodes"]:
+        for local in (0, 1, 3):  # UX, UY, RX
+            fixed[6 * node + local] = 0.0
+        stiffness = float(table.get(node, 0.0))
+        if not (math.isfinite(stiffness) and stiffness > 0.0):
+            raise ModelError(f"support node {node} has no positive geometry-derived spring stiffness")
+        springs[6 * node + 2] = stiffness
+    return fixed, springs
+
+
+def _support_axes(model: dict[str, Any]) -> tuple[list[int], list[int], list[int], list[int]]:
+    """Return front/rear and +Y/-Y support node sets by geometry."""
+    supports = list(model["support_nodes"])
+    coords = model["node_coords"]
+    xs = [float(coords[n][0]) for n in supports]
+    ys = [float(coords[n][1]) for n in supports]
+    if not xs:
+        return [], [], [], []
+    # Split at the axle-spacing mid-point, not the mean support position: a
+    # multi-wheel main gear group must not be split into "front" and "rear".
+    x_mid = 0.5 * (min(xs) + max(xs))
+    y_mid = 0.5 * (min(ys) + max(ys))
+    tol = 1e-9 * max(max(xs) - min(xs), max(ys) - min(ys), 1.0)
+    front = [n for n in supports if float(coords[n][0]) <= x_mid]
+    rear = [n for n in supports if float(coords[n][0]) > x_mid]
+    pos_y = [n for n in supports if float(coords[n][1]) > y_mid + tol]
+    neg_y = [n for n in supports if float(coords[n][1]) < y_mid - tol]
+    return front, rear, pos_y, neg_y
+
+
+def _mass_cg_z(model: dict[str, Any]) -> float:
+    coords = model["node_coords"]
+    masses = model["node_mass"]
+    total = float(np.sum(masses))
+    if total <= 0.0:
+        return 0.0
+    return float(np.sum(masses * coords[:, 2]) / total)
+
+
+def _wheelbase_m(model: dict[str, Any]) -> float:
+    coords = model["node_coords"]
+    xs = [float(coords[n][0]) for n in model["support_nodes"]]
+    return max(xs) - min(xs) if xs else 0.0
+
+
+def _track_m(model: dict[str, Any]) -> float:
+    coords = model["node_coords"]
+    ys = [float(coords[n][1]) for n in model["support_nodes"]]
+    return max(ys) - min(ys) if ys else 0.0
+
+
 def _base_fixed(model: dict[str, Any]) -> dict[int, float]:
+    """Rigid support fallback retained for callers/tests that need it."""
     fixed: dict[int, float] = {}
     for node in model["support_nodes"]:
-        for local in (0, 1, 2, 3):  # UX, UY, UZ, RX (anti-roll restraint)
+        for local in (0, 1, 2, 3):
             fixed[6 * node + local] = 0.0
     return fixed
 
@@ -1055,6 +709,74 @@ def _add_lateral(model: dict[str, Any], F: "np.ndarray", factor_g: float) -> "np
     return out.reshape(-1)
 
 
+def _add_longitudinal(model: dict[str, Any], F: "np.ndarray", factor_g: float) -> "np.ndarray":
+    assert np is not None
+    n = len(model["node_coords"])
+    out = F.reshape((n, 6)).copy()
+    out[:, 0] += model["node_mass"] * G0 * factor_g
+    return out.reshape(-1)
+
+
+def _add_axle_load_transfer(model: dict[str, Any], F: "np.ndarray", longitudinal_g: float) -> "np.ndarray":
+    """Add braking/traction pitch load transfer as vertical axle forces."""
+    assert np is not None
+    if abs(longitudinal_g) <= 0.0:
+        return F
+    n = len(model["node_coords"])
+    out = F.reshape((n, 6)).copy()
+    wheelbase = _wheelbase_m(model)
+    if wheelbase <= 1e-9:
+        return out.reshape(-1)
+    ground_z = min(float(model["node_coords"][s][2]) for s in model["support_nodes"])
+    cg_z = _mass_cg_z(model)
+    height = max(cg_z - ground_z, 0.0)
+    total_force = float(np.sum(model["node_mass"])) * G0 * abs(longitudinal_g)
+    transfer = total_force * height / wheelbase
+    front, rear, _, _ = _support_axes(model)
+    sign = 1.0 if longitudinal_g >= 0.0 else -1.0
+    for node in front:
+        out[node, 2] += sign * transfer / max(len(front), 1)
+    for node in rear:
+        out[node, 2] -= sign * transfer / max(len(rear), 1)
+    return out.reshape(-1)
+
+
+def _add_roll_load_transfer(model: dict[str, Any], F: "np.ndarray", lateral_g: float) -> "np.ndarray":
+    """Add cornering/lateral roll load transfer as vertical left/right forces."""
+    assert np is not None
+    if abs(lateral_g) <= 0.0:
+        return F
+    n = len(model["node_coords"])
+    out = F.reshape((n, 6)).copy()
+    track = _track_m(model)
+    if track <= 1e-9:
+        return out.reshape(-1)
+    ground_z = min(float(model["node_coords"][s][2]) for s in model["support_nodes"])
+    cg_z = _mass_cg_z(model)
+    height = max(cg_z - ground_z, 0.0)
+    total_force = float(np.sum(model["node_mass"])) * G0 * abs(lateral_g)
+    transfer = total_force * height / track
+    _, _, pos_y, neg_y = _support_axes(model)
+    sign = 1.0 if lateral_g >= 0.0 else -1.0
+    for node in pos_y:
+        out[node, 2] += sign * transfer / max(len(pos_y), 1)
+    for node in neg_y:
+        out[node, 2] -= sign * transfer / max(len(neg_y), 1)
+    return out.reshape(-1)
+
+
+def _rear_hitch_node(model: dict[str, Any]) -> int:
+    """Rear-most structural node for a drawbar/hitch point load."""
+    supports = set(model["support_nodes"])
+    coords = model["node_coords"]
+    candidates = [n for n in range(len(coords)) if n not in supports]
+    if not candidates:
+        candidates = list(range(len(coords)))
+    max_x = max(float(coords[n][0]) for n in candidates)
+    near_rear = [n for n in candidates if float(coords[n][0]) >= max_x - 1e-6]
+    return min(near_rear, key=lambda n: (float(coords[n][2]), n))
+
+
 def _add_wing_lift(model: dict[str, Any], F: "np.ndarray", lift_factor: float = 1.0, torsion: bool = True) -> "np.ndarray":
     assert np is not None
     n = len(model["node_coords"])
@@ -1072,53 +794,116 @@ def _add_wing_lift(model: dict[str, Any], F: "np.ndarray", lift_factor: float = 
         out[node, 2] += lift
         if torsion:
             eccentricity = 0.25 * float(s["chord_m"])
-            out[node, 4] += -lift * eccentricity  # moment about global Y
+            axis = s.get("axis") or [0.0, 1.0, 0.0]
+            norm = math.sqrt(sum(float(v) * float(v) for v in axis))
+            if norm <= 1e-15:
+                raise ModelError("wing station has a zero span axis")
+            # Wing solids extend from the leading edge toward +X. The beam axis
+            # is near mid-chord, so the 25%-chord lift point has r = (-e, 0, 0).
+            # Lift is +Z, so r x F = (0, +e*lift, 0); project it on the span axis.
+            moment_vec = (0.0, eccentricity * lift, 0.0)
+            along_axis = sum(moment_vec[k] * float(axis[k]) / norm for k in range(3))
+            for local in range(3):
+                out[node, 3 + local] += along_axis * float(axis[local])
     return out.reshape(-1)
 
 
 def build_load_cases(spec: dict[str, Any], model: dict[str, Any]) -> list[dict[str, Any]]:
     assert np is not None
     cls = spec["vehicle_class"]
-    base = _base_fixed(model)
+    fixed, springs = _spring_supports(model, cls)
+    stiffness_values = sorted(set(float(v) for v in springs.values()))
+    support_desc = (
+        "wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs "
+        f"derived from wheel geometry and rubber properties ({min(stiffness_values):.0f} to "
+        f"{max(stiffness_values):.0f} N/m)"
+    )
+    braking = LONGITUDINAL_BRAKING_G[cls]
+    cornering = CORNERING_G[cls]
+    towing = TOWING_G[cls]
     cases: list[dict[str, Any]] = []
     if cls != "airliner":
+        gravity = _gravity_force(model, 1.0)
         cases.append({
-            "name": "vertical_1g", "description": "1g vertical gravity on all lumped masses; wheel nodes restrained in UX/UY/UZ/RX.",
-            "fixed": dict(base), "F": _gravity_force(model, 1.0),
+            "name": "vertical_1g", "description": f"1g vertical gravity on all lumped masses; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": gravity,
         })
         cases.append({
-            "name": "vertical_2g", "description": "2g vertical gravity on all lumped masses; same supports.",
-            "fixed": dict(base), "F": _gravity_force(model, 2.0),
+            "name": "vertical_2g", "description": f"2g vertical gravity on all lumped masses; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": _gravity_force(model, 2.0),
         })
         cases.append({
-            "name": "lateral_1g", "description": "1g vertical gravity plus 1g lateral (+Y) inertial load on all lumped masses; same supports.",
-            "fixed": dict(base), "F": _add_lateral(model, _gravity_force(model, 1.0), 1.0),
+            "name": "lateral_1g", "description": f"1g vertical gravity plus 1g lateral (+Y) body inertia and roll load transfer between left/right support nodes; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_roll_load_transfer(model, _add_lateral(model, gravity, 1.0), 1.0),
         })
-        bump_fixed = dict(base)
+        cases.append({
+            "name": "cornering_1g", "description": f"1g vertical gravity plus {cornering:g}g lateral (+Y) body inertia and roll load transfer between left/right support nodes; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_roll_load_transfer(model, _add_lateral(model, gravity, cornering), cornering),
+        })
+        cases.append({
+            "name": "braking_1g", "description": f"1g vertical gravity plus {braking:g}g longitudinal (+X) braking body inertia and pitch load transfer between front/rear support nodes; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_axle_load_transfer(model, _add_longitudinal(model, gravity, braking), braking),
+        })
+        if towing > 0.0:
+            hitch = _rear_hitch_node(model)
+            F_tow = gravity.reshape((-1, 6)).copy()
+            F_tow[hitch, 0] -= model["lumped_mass_kg"] * G0 * towing
+            cases.append({
+                "name": "towing_0p3g", "description": f"1g vertical gravity plus a {towing:g}g drawbar pull applied at the rear-most structural node {hitch} in -X (no uniform body inertia); {support_desc}.",
+                "fixed": dict(fixed), "springs": dict(springs), "F": F_tow.reshape(-1),
+            })
+        bump_fixed = dict(fixed)
+        bump_springs = dict(springs)
         front = min(model["support_nodes"], key=lambda node: (float(model["node_coords"][node][0]), float(model["node_coords"][node][1]), node))
         bump_m = BICYCLE_BUMP_M if cls == "bicycle" else ROAD_BUMP_M
         bump_fixed[6 * front + 2] = bump_m
+        bump_springs.pop(6 * front + 2, None)
         cases.append({
-            "name": "one_wheel_bump", "description": f"1g gravity plus prescribed +{bump_m:.3f} m vertical bump at the front-left support node {front} (torsion case).",
-            "fixed": bump_fixed, "F": _gravity_force(model, 1.0),
+            "name": "one_wheel_bump", "description": f"1g gravity plus prescribed +{bump_m:.3f} m vertical bump at the front-left support node {front} (torsion case); other supports use vertical springs.",
+            "fixed": bump_fixed, "springs": bump_springs, "F": gravity,
         })
     else:
+        gravity = _gravity_force(model, 1.0)
         cases.append({
-            "name": "ground_1g", "description": "1g vertical gravity on all lumped masses; landing-gear wheel nodes restrained in UX/UY/UZ/RX.",
-            "fixed": dict(base), "F": _gravity_force(model, 1.0),
+            "name": "ground_1g", "description": f"1g vertical gravity on all lumped masses; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": gravity,
         })
         cases.append({
-            "name": "ground_2g", "description": "2g vertical gravity on all lumped masses; same landing-gear supports.",
-            "fixed": dict(base), "F": _gravity_force(model, 2.0),
+            "name": "ground_2g", "description": f"2g vertical gravity on all lumped masses; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": _gravity_force(model, 2.0),
+        })
+        hard_springs = {dof: stiffness * HARD_LANDING_SPRING_FACTOR for dof, stiffness in springs.items()}
+        cases.append({
+            "name": "landing_hard_2p5g", "description": f"{HARD_LANDING_G:g}g vertical hard-landing body inertia plus {HARD_LANDING_SPINUP_G:g}g longitudinal wheel spin-up inertia with pitch load transfer, using a {HARD_LANDING_SPRING_FACTOR:g}x firmed gear spring model; {support_desc}.",
+            "fixed": dict(fixed), "springs": hard_springs,
+            "F": _add_axle_load_transfer(model, _add_longitudinal(model, _gravity_force(model, HARD_LANDING_G), HARD_LANDING_SPINUP_G), HARD_LANDING_SPINUP_G),
         })
         cases.append({
-            "name": "lateral_1g", "description": "1g vertical gravity plus 1g lateral (+Y) inertial load on all lumped masses; same supports.",
-            "fixed": dict(base), "F": _add_lateral(model, _gravity_force(model, 1.0), 1.0),
+            "name": "lateral_1g", "description": f"1g vertical gravity plus 1g lateral (+Y) body inertia and roll load transfer between left/right support nodes; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_roll_load_transfer(model, _add_lateral(model, gravity, 1.0), 1.0),
         })
-        F_lift = _gravity_force(model, 1.0)
+        gh_lat, gh_lon = 0.5, 0.3
         cases.append({
-            "name": "wing_lift_1g", "description": "1g gravity on all lumped masses plus 1g total-weight lift distributed to non-root wing stations by local chord; lift is offset by 25% local chord to apply wing torsion about the spanwise axis.",
-            "fixed": dict(base), "F": _add_wing_lift(model, F_lift, 1.0, True),
+            "name": "ground_handling_1g", "description": f"1g vertical gravity plus {gh_lat:g}g lateral (+Y) and {gh_lon:g}g longitudinal (+X) body inertia with roll and pitch load transfer; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_axle_load_transfer(model, _add_longitudinal(model, _add_roll_load_transfer(model, _add_lateral(model, gravity, gh_lat), gh_lat), gh_lon), gh_lon),
+        })
+        cases.append({
+            "name": "braking_0p6g", "description": f"1g vertical gravity plus {braking:g}g longitudinal (+X) braking body inertia and pitch load transfer between front/rear support nodes; {support_desc}.",
+            "fixed": dict(fixed), "springs": dict(springs),
+            "F": _add_axle_load_transfer(model, _add_longitudinal(model, gravity, braking), braking),
+        })
+        cases.append({
+            "name": "wing_lift_1g", "description": "1g gravity on all lumped masses plus 1g total-weight lift distributed to non-root lifting-surface stations by local chord; lift is offset by 25% local chord to apply torsion about the measured wing span axis.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": _add_wing_lift(model, gravity, 1.0, True),
+        })
+        cases.append({
+            "name": "gust_wing_lift_1p5g", "description": "1g gravity plus 1.5g total-weight gust lift distributed to non-root lifting-surface stations by local chord, with 25% chord torsion about the measured wing span axis.",
+            "fixed": dict(fixed), "springs": dict(springs), "F": _add_wing_lift(model, _gravity_force(model, 1.0), 1.5, True),
         })
     for c in cases:
         if not np.all(np.isfinite(c["F"])):
@@ -1130,15 +915,78 @@ def build_load_cases(spec: dict[str, Any], model: dict[str, Any]) -> list[dict[s
 # Full evaluation
 
 
+def eigen_frequencies_hz(Kff: "np.ndarray", Mff: "np.ndarray", count: int = MODAL_MODE_COUNT) -> list[float]:
+    """Lowest undamped frequencies from symmetric K and SPD mass M."""
+    assert np is not None
+    L = np.linalg.cholesky(Kff)
+    X = np.linalg.solve(L, Mff)
+    Y = np.linalg.solve(L, X.T)
+    A = 0.5 * (Y.T + Y)
+    mu = np.linalg.eigvalsh(A)
+    positive = [float(v) for v in mu if math.isfinite(float(v)) and float(v) > 0.0]
+    positive.sort(reverse=True)
+    return [math.sqrt(1.0 / v) / (2.0 * math.pi) for v in positive[:count]]
+
+
+def modal_analysis(K: "np.ndarray", model: dict[str, Any], cls: str) -> dict[str, Any]:
+    """Lowest undamped natural frequencies with grounded support springs.
+
+    Uses a lumped diagonal mass matrix (translational mass plus a small rotary
+    inertia from the median beam length) and a Cholesky reduction of the
+    generalized eigenproblem. Screening only; not a flutter/aeroelastic or
+    certification model.
+    """
+    assert np is not None
+    fixed, springs = _spring_supports(model, cls)
+    n = len(model["node_coords"])
+    ndof = 6 * n
+    K_total = K.copy()
+    for dof, stiffness in springs.items():
+        K_total[int(dof), int(dof)] += float(stiffness)
+    fixed_idx = np.array(sorted(fixed), dtype=int)
+    free_mask = np.ones(ndof, dtype=bool)
+    free_mask[fixed_idx] = False
+    free_idx = np.flatnonzero(free_mask)
+    Kff = K_total[np.ix_(free_idx, free_idx)]
+    Kff = 0.5 * (Kff + Kff.T)
+    lengths = sorted(float(b["length_m"]) for b in model["beams"] if not b.get("is_connector", False))
+    l_char = lengths[len(lengths) // 2] if lengths else 1.0
+    mass_diag = np.zeros(ndof, dtype=float)
+    node_mass = model["node_mass"]
+    for node in range(n):
+        m = max(float(node_mass[node]), 0.0)
+        if m <= 0.0:
+            m = 1e-9
+        for local in (0, 1, 2):
+            mass_diag[6 * node + local] = m
+        rot_inertia = m * l_char * l_char / 12.0
+        for local in (3, 4, 5):
+            mass_diag[6 * node + local] = rot_inertia
+    Mff = np.diag(mass_diag[free_idx])
+    frequencies = eigen_frequencies_hz(Kff, Mff, MODAL_MODE_COUNT)
+    return {
+        "method": "lumped diagonal mass matrix, grounded vertical support springs, Cholesky generalized eigen reduction",
+        "mode_count": len(frequencies),
+        "frequencies_hz": [_clean(f) for f in frequencies],
+        "characteristic_length_m": _clean(l_char),
+        "mass_matrix": "diagonal: translational nodal mass plus rotary inertia m*L_char^2/12",
+        "limits": "undamped linear modes of the reduced frame only; no aerodynamics, contact, damping, or certification use",
+    }
+
+
 LIMITS = [
     "Reduced-order global frame screening only, not detailed shell/solid FEA, not a certification model, and not a design-allowable analysis.",
-    "Nodes and beam sections come from a deterministic reduced selection of pack components (capped) with equivalent sections; local details, joints, contacts, panels, and stress concentrations are not modelled.",
+    "Passing requires re-imported STEP geometry (source_step); the spec-primitive fallback is test-only and cannot pass. Geometry is derived from STEP OBB extents, volume and measured centres plus spec material/kind; no component-id tokens or subsystem whitelists select members.",
+    "Primary member selection uses mechanism and load-path rules: moving joint subtrees and solid rods are excluded; thin-walled large cans and low-density composite panels are excluded; remaining secondary members must frame into a connected load-path group with at least two members; lifting/shell surfaces define the frame when present. This is a screening idealization, not a full load-path optimization.",
+    "Sections are equivalent beam sections from measured solid volume/extents, not exact thin-walled cross-section integration; local details, joints, contacts, panels, holes, and stress concentrations are not modelled.",
     "Lumped masses use the pack's analytic component mass estimates multiplied by G0. Payload/cabin mass is already part of the pack total; no extra payload factor is added.",
-    "Connector beams are numerical rigid links added only to connect otherwise disjoint members; they are excluded from stress screening but carry load in the model.",
-    "Stress screening compares maximum combined axial+bending normal stress and torsional shear (von Mises) against nominal material yield with a coarse factor of 1.0; it ignores shear from transverse forces, buckling, fatigue, and interactions.",
-    "Supports fix wheel-node UX, UY, UZ, and RX (anti-roll restraint); this is a statically indeterminate conservative idealization of tyre/ground contact.",
-    "Airliner wing lift is an equivalent chord-weighted distribution with a 25%-chord torsional offset; it is not an aeroelastic load or a certified flight-envelope case.",
-    "Thin body panels, suspension/steering links, landing-gear struts, and wing/empennage spars are omitted as beam members; wheel supports attach to strong primary nodes (rigid suspension/gear idealization). For the car only, an equivalent closed-box unibody beam derived from the envelope is added and included in stress screening.",
+    "Connector beams are numerical links added to connect otherwise disjoint members; they carry load but are excluded from stress and buckling screening. The connector peak stress and strain-energy share are reported so connector-dominated results are visible.",
+    "Stress screening compares maximum combined axial+bending normal stress and torsional shear (von Mises) against nominal material yield with a coarse factor of 1.0; it ignores transverse shear, fatigue, and interactions. Euler buckling is screened separately with pinned-pinned length and minimum I; lateral-torsional, local and inelastic buckling are not checked. Cases with no compression pass with utilization 0 and a large finite sentinel SF.",
+    "Supports restrain rubber-tired wheel-node UX, UY, and RX; UZ is carried by per-node vertical springs derived from wheel/tire geometry and rubber material using a documented thin-ring screening factor. This is not a validated tire, suspension, or landing-gear model.",
+    "Road braking/cornering/towing cases apply body inertia plus axle pitch or left/right roll load transfer, or a drawbar point load at the rear-most structural node; they are static screening idealizations, not multibody dynamics or tire-contact models. Hard landing adds spin-up inertia and firmer gear springs but is not a drop or oleo-stroke simulation.",
+    "Airliner wing lift and gust cases are equivalent chord-weighted distributions with a 25%-chord torsional offset about the measured wing span axis; they are not aeroelastic loads or certified flight-envelope cases.",
+    "Thin body panels, secondary links, landing-gear struts, and parts inside the wheel attachment zone are treated as support compliance or lumped mass rather than primary beams. For the car class only, an equivalent closed-box body beam derived from the STEP extent is added and included in stress screening.",
+    "Modal results are undamped linear modes of the reduced frame with a lumped diagonal mass matrix and grounded support springs; no aerodynamics, damping, contact, or certification use.",
 ]
 
 
@@ -1169,11 +1017,16 @@ def _empty_record(spec: dict[str, Any], totals: dict[str, Any], error: str) -> d
     }
 
 
-def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
+def evaluate_vehicle(spec: dict[str, Any], source_step: str | None = None) -> dict[str, Any]:
     assert np is not None
     totals = expected_totals(spec)
+    if not source_step:
+        return _empty_record(
+            spec, totals,
+            "source_step is required for a passing vehicle_fea result; spec-primitive fallback is test-only",
+        )
     try:
-        model = _build_model(deep_copy(spec))
+        model = _build_model(deep_copy(spec), source_step)
     except ModelError as exc:
         return _empty_record(spec, totals, f"model build failed: {exc}")
     coords = model["node_coords"]
@@ -1212,6 +1065,7 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
         model_ok = False
 
     load_cases_out: list[dict[str, Any]] = []
+    modal: dict[str, Any] | None = None
     checks = {name: False for name in CHECK_NAMES}
     checks["model_valid"] = bool(model_ok and K is not None)
     if checks["model_valid"] and K is not None:
@@ -1224,15 +1078,17 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
         reaction_ok = True
         finite_ok = True
         stress_ok = True
+        buckling_ok = True
         ndof = 6 * node_count
         for case in cases:
             try:
-                result = solve_static_case(K, cache, ndof, case["fixed"], case["F"])
+                result = solve_static_case(K, cache, ndof, case["fixed"], case["F"], case.get("springs"))
             except (ModelError, np.linalg.LinAlgError) as exc:
                 errors.append(f"{case['name']}: {exc}")
                 finite_ok = False
                 reaction_ok = False
                 stress_ok = False
+                buckling_ok = False
                 continue
             solved += 1
             vals = [result["max_displacement_m"], result["max_stress_pa"], result["reaction_balance_error_pct"], result["residual_relative"]]
@@ -1243,10 +1099,16 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
             sf = result["min_yield_safety_factor"]
             case_stress_ok = bool(is_finite and sf is not None and float(sf) >= STRESS_SCREEN_FACTOR)
             stress_ok = stress_ok and case_stress_ok
+            bsf = result["min_buckling_safety_factor"]
+            no_compression = bool(result.get("buckling_no_compression"))
+            case_buckling_ok = bool(is_finite and bsf is not None and float(bsf) >= BUCKLING_SF_LIMIT)
+            buckling_ok = buckling_ok and case_buckling_ok
             if not is_finite or not residual_ok:
                 errors.append(f"{case['name']}: non-finite result or linear-solve residual above 1e-6")
             if not case_stress_ok and is_finite:
                 errors.append(f"{case['name']}: coarse stress screen below factor {STRESS_SCREEN_FACTOR} (min yield SF {sf})")
+            if not case_buckling_ok and is_finite:
+                errors.append(f"{case['name']}: linear Euler buckling screen below SF {BUCKLING_SF_LIMIT} (min SF {bsf}, element {result['max_buckling_element']})")
             load_cases_out.append({
                 "name": case["name"],
                 "description": case["description"],
@@ -1258,6 +1120,14 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
                 "max_stress_element": result["max_stress_element"],
                 "min_yield_safety_factor": _clean(result["min_yield_safety_factor"]) if result["min_yield_safety_factor"] is not None else None,
                 "stress_screen_ok": case_stress_ok,
+                "min_buckling_safety_factor": _clean(result["min_buckling_safety_factor"]) if result["min_buckling_safety_factor"] is not None else None,
+                "max_buckling_utilization": _clean(result["max_buckling_utilization"]),
+                "max_buckling_element": result["max_buckling_element"],
+                "buckling_no_compression": no_compression,
+                "buckling_note": "no non-connector element is in axial compression; utilization 0, SF reported as large finite sentinel" if no_compression else "Euler pinned-pinned compression screen",
+                "buckling_screen_ok": case_buckling_ok,
+                "connector_peak_von_mises_pa": _clean(result.get("connector_peak_von_mises_pa", 0.0)),
+                "connector_strain_energy_share": _clean(result.get("connector_strain_energy_share", 0.0)),
                 "reaction_balance_error_pct": _clean(result["reaction_balance_error_pct"]),
                 "reaction_force_sum_n": [_clean(v) for v in result["reaction_force_sum_n"]],
                 "applied_force_sum_n": [_clean(v) for v in result["applied_force_sum_n"]],
@@ -1266,12 +1136,24 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
                     "dof_count": ndof,
                     "free_dof_count": ndof - len(case["fixed"]),
                     "residual_relative": _clean(result["residual_relative"]),
+                    "support_springs": {str(k): _clean(v) for k, v in sorted(case.get("springs", {}).items())},
                 },
             })
         checks["solved_all_cases"] = bool(cases and solved == len(cases) and all(c.get("solver", {}).get("residual_relative", 1.0) <= 1e-6 for c in load_cases_out))
         checks["reaction_balance"] = bool(cases and solved == len(cases) and reaction_ok)
         checks["finite_results"] = bool(cases and solved == len(cases) and finite_ok)
         checks["stress_screen"] = bool(cases and solved == len(cases) and stress_ok)
+        checks["buckling_screen"] = bool(cases and solved == len(cases) and buckling_ok)
+        modal: dict[str, Any] | None = None
+        try:
+            modal = modal_analysis(K, model, spec["vehicle_class"])
+            checks["modal_results"] = bool(modal["mode_count"] > 0 and all(math.isfinite(f) and f > 0.0 for f in modal["frequencies_hz"]))
+            if not checks["modal_results"]:
+                errors.append("modal analysis returned no positive finite modes")
+        except Exception as exc:  # noqa: BLE001
+            modal = {"method": "failed", "mode_count": 0, "frequencies_hz": [], "error": f"{type(exc).__name__}: {exc}"}
+            checks["modal_results"] = False
+            errors.append(f"modal analysis failed: {type(exc).__name__}: {exc}")
     else:
         errors.append("model is not valid; static cases were not solved")
 
@@ -1286,22 +1168,38 @@ def evaluate_vehicle(spec: dict[str, Any]) -> dict[str, Any]:
         "connector_beam_count": model["connector_beam_count"],
         "support_node_count": len(model["support_nodes"]),
         "support_nodes": model["support_nodes"],
+        "support_springs_n_per_m": {str(k): _clean(v) for k, v in sorted(model.get("support_springs", {}).items())},
         "selected_counts": model["selected_counts"],
+        "selection": model.get("selection", {}),
+        "geometry_source": model.get("geometry_source", "spec_primitives"),
+        "geometry_method": "STEP re-import OBB extents/volume and measured solid centers" if model.get("geometry_source") == "step" else "spec primitive dimensions (test-only fallback; not passable)",
+        "candidate_count": model.get("candidate_count", 0),
+        "selected_component_count": model.get("selected_component_count", 0),
         "total_mass_kg": _clean(model["lumped_mass_kg"]),
         "bom_mass_kg": _clean(model["bom_mass_kg"]),
         "mass_relative_error": _clean(model["mass_relative_error"]),
-        "boundary_conditions": "All wheel support nodes: UX=UY=UZ=0 and RX=0 (rotation about global X is restrained); one-wheel-bump cases prescribe UZ at one support.",
+        "boundary_conditions": f"Rubber-tired wheel support nodes: UX=UY=0, RX=0; UZ carried by per-node geometry-derived vertical springs ({min(float(v) for v in model.get('support_springs', {0: 0}).values()):.0f} to {max(float(v) for v in model.get('support_springs', {0: 0}).values()):.0f} N/m); one-wheel-bump prescribes UZ at one support.",
+        "connector_report": {
+            "max_connector_strain_energy_share": _clean(max((float(c.get("connector_strain_energy_share", 0.0)) for c in load_cases_out), default=0.0)),
+            "max_connector_peak_von_mises_pa": _clean(max((float(c.get("connector_peak_von_mises_pa", 0.0)) for c in load_cases_out), default=0.0)),
+            "screened": False,
+            "note": "connector links are numerical load paths; their demand share is reported but they are not stress/buckling screened",
+        },
         "material_assumptions": "Nominal pack material E, G and yield from spec_contract.MATERIALS; no design allowables or factors beyond the documented screening factor.",
         "gravity_m_s2": G0,
         "stress_screen_factor": STRESS_SCREEN_FACTOR,
+        "buckling_sf_limit": BUCKLING_SF_LIMIT,
         "stress_metric": "maximum combined axial + biaxial bending normal stress and torsional shear, compared as von Mises; transverse shear ignored",
-        "method": "Reduced-order 3-D Euler-Bernoulli frame model built from selected pack beams and lumped component masses; dense direct static solve.",
+        "buckling_metric": "Euler pinned-pinned Pcr = pi^2 E I_min / L^2 against axial compression at beam ends; lateral-torsional, local and inelastic buckling ignored",
+        "method": "Reduced-order 3-D Euler-Bernoulli frame model built from geometry-derived beams and lumped component masses; dense direct static solve; Euler buckling and lumped-mass modal screening.",
+        "modal": modal if modal is not None else {"method": "not run", "mode_count": 0, "frequencies_hz": []},
         "node_selection": {
-            "mandatory": "all airframe wing, fuselage and propulsion nacelle shell members in their own subsystems (wing split into 4 segments, fuselage into 2); engine accessories are non-primary; one support node per wheel instance",
-            "line_members": f"top {LINE_BEAM_LIMITS[spec['vehicle_class']]} tube/rod instances in structural subsystems by length*sqrt(area), length >= {MIN_LINE_LENGTH_M} m; excludes fastener-like ids, suspension/steering links, and thin spars/landing-gear struts (primary beams already represent the wing/fuselage box and gear supports are rigid)",
-            "box_members": f"top {MAX_BOX_BEAMS} unit-mass ductile box types in structural subsystems, first instance each; excludes glass/foam/rubber, trim/fastener-like ids, and thin panels with a cross-section dimension below {BOX_MIN_CROSS_DIM_M} m",
-            "wheel_and_mass_routing": "wheel support nodes and unbounded component masses attach to strong nearby nodes by distance / area^0.25; selected member mass is split over its beam nodes",
-            "car_equivalent_body": "the car class adds a 5-station equivalent closed-box unibody beam derived from the envelope (0.8*width x 0.3*height, 12 mm aluminum wall, z=0.38*height); it is not a pack component and its stress is screened",
+            "geometry": "beam-like and shell-like solids are identified from STEP OBB extents/volume plus spec material/kind and envelope-relative length and cross-section thresholds; no component-id tokens or subsystem whitelists are used",
+            "load_path_filter": "moving joint subtrees and solid rods are excluded; tubes need aspect >= 5.5 and section fill >= 0.12; low-density composite boxes are excluded; remaining members must form a connected load-path group (endpoint-to-segment reach, 2D XY projection for horizontal pairs) with at least two members; lifting/shell surfaces define the frame when present",
+            "segmenting": "wing solids split into 4 segments, fuselage into 2, nacelle into 1; measured solid volume gives section area; OBB extents projected on solver local axes give cross-section dimensions",
+            "family_filter": "thin secondary members are dropped when their area is below 25% (tube/rod) or 15% (box) of the largest area in the same geometry family; members inside the rubber-tired wheel attachment zone are treated as support compliance",
+            "wheel_and_mass_routing": "wheel supports and unbounded component masses attach to strong nearby nodes by distance / (length*sqrt(area)); selected member mass is split over its beam nodes",
+            "car_equivalent_body": "the car class adds a 4-segment equivalent closed-box body beam whose width/height come from the STEP extent (0.8*width x 0.3*height, 12 mm aluminum wall) and whose stations include measured axle positions; it carries no extra mass and is included in stress screening",
             "merge_tolerance_m": MERGE_TOL_M,
             "node_cap": MAX_NODES,
         },
@@ -1366,7 +1264,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        record = evaluate_vehicle(deep_copy(spec))
+        record = evaluate_vehicle(deep_copy(spec), envelope["input"].get("source_step"))
     except Exception as exc:  # noqa: BLE001 - unexpected solver failure becomes a failed record
         record = _empty_record(spec, expected_totals(spec), f"vehicle_fea internal error: {type(exc).__name__}: {exc}")
 

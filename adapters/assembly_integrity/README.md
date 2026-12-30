@@ -118,9 +118,12 @@ determinism, missing/corrupt STEP, wrong spec vs STEP mapping, missing solid,
 no-root and duplicate-root hierarchy, invalid parent links (cross-subsystem,
 cycle, self, missing, empty), and malformed request envelopes.
 
-## Real-pack checks (2026-12-28)
+## Earlier real-pack checks (2026-12-28; historical, before detail parts)
 
-The freshly regenerated packs were built with the real `assembly_build` adapter
+The current pack counts, mapped mass, and hierarchy are verified on every G6
+run (see `tests/gates/ASSEMBLY_GATE.md`); the table below is an earlier
+smaller-pack snapshot kept for comparison. The packs at that time were built
+with the real `assembly_build` adapter
 into `/tmp`, then only `assembly.step` was copied into a clean job for this
 adapter:
 

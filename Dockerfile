@@ -1,37 +1,46 @@
 # syntax=docker/dockerfile:1
 # Loop Engine container image.
 #
-# UNVERIFIED IN THIS ENVIRONMENT: the build host had no Docker engine. Before
-# relying on this image, build it on the target platform and run the smoke test
-# inside the container:
+# The build stage installs the pinned micromamba/Python CAD/FEA/drawing
+# environment, builds the release engine, and runs the full quick verification
+# before the runtime image is assembled. The runtime image is non-root and
+# contains the engine, pinned Python environment, adapters, schemas, examples,
+# scripts, tests, and docs needed for the smoke test and adapter tests:
+#   docker build -t loop-engine:release .
 #   docker run --rm --entrypoint bash loop-engine:release scripts/smoke_test.sh
-# The runtime image has the engine binary and the pinned Python/CAD/FEA
-# environment, but not Cargo; full `scripts/verify_all.sh` runs on the build host
-# or in a build stage, not in this slim runtime. Base image tags are not
-# digest-pinned. The build stage pins micromamba 2.10.0 by version + SHA-256 and
-# installs the exact package URLs from scripts/environment.lock.txt.
 #
-# Build stage: downloads the verified micromamba, installs the locked Python
-# environment, and builds the release binary.
+# The local authoring host had no Docker engine; GitHub Actions builds this
+# image and runs the smoke and adapter tests in the `docker` job.
+# Base image tags are not digest-pinned here. The Python environment is pinned
+# by scripts/environment.lock.txt, and micromamba 2.10.0 is pinned by URL and
+# SHA-256 in scripts/setup_toolchain.sh.
+
+# Build stage: install runtime libraries, locked Python environment, release
+# binary, and prove the tree with quick verification.
 FROM rust:1.101-bookworm AS build
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl bzip2 \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl bzip2 python3 \
+        libgl1 libglu1-mesa libgomp1 libxrender1 libxext6 libsm6 libx11-6 \
+        libxft2 libfontconfig1 libegl1 libxkbcommon0 libdbus-1-3 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .
 RUN bash scripts/setup_toolchain.sh
+RUN bash scripts/verify_all.sh --quick --with-generators
 
 # Runtime stage: non-root, no compilers, no package manager cache.
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates libgl1 libglu1-mesa libgomp1 libxrender1 libxext6 \
+        bash ca-certificates python3 libgl1 libglu1-mesa libgomp1 libxrender1 libxext6 \
         libsm6 libice6 libx11-6 libxft2 libfontconfig1 libegl1 libxkbcommon0 \
         libdbus-1-3 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home --home-dir /home/loop \
         --shell /usr/sbin/nologin loop \
     && ln -s /opt/loop-tools /tmp/loop-tools
+
 COPY --from=build /tmp/loop-tools /opt/loop-tools
 COPY --from=build /src/target/release/loop-engine /app/target/release/loop-engine
 RUN ln -s /app/target/release/loop-engine /usr/local/bin/loop-engine
@@ -52,7 +61,8 @@ ENV LOOP_ADAPTER_ROOT=/app/adapters \
     LD_LIBRARY_PATH=/opt/loop-tools/gate0-env/lib \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    HOME=/home/loop
+    HOME=/home/loop \
+    XDG_CACHE_HOME=/home/loop/.cache
 
 USER loop
 

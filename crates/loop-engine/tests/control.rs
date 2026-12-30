@@ -809,10 +809,14 @@ fn mcp_protocol_lists_tools_and_handles_notifications_and_errors() {
             "evaluate_design".to_string(),
             "get_session".to_string(),
             "finalize_design".to_string(),
+            "start_assembly_session".to_string(),
+            "evaluate_assembly_design".to_string(),
+            "get_assembly_session".to_string(),
+            "finalize_assembly".to_string(),
             "evaluate_assembly".to_string()
         ])
     );
-    assert_eq!(tool_definitions().as_array().unwrap().len(), 5);
+    assert_eq!(tool_definitions().as_array().unwrap().len(), 9);
 
     let unknown = handle_jsonrpc(
         &server,
@@ -1041,7 +1045,68 @@ fn mcp_binary_serves_initialize_and_tools_list_over_stdio() {
     assert_eq!(lines[0]["id"], 1);
     assert_eq!(lines[0]["result"]["serverInfo"]["name"], "loop-engine");
     assert_eq!(lines[1]["id"], 2);
-    assert_eq!(lines[1]["result"]["tools"].as_array().unwrap().len(), 5);
+    assert_eq!(lines[1]["result"]["tools"].as_array().unwrap().len(), 9);
+}
+
+#[test]
+fn mcp_assembly_session_start_get_and_unpassable_finalize() {
+    let tmp = tempdir().unwrap();
+    let config = config_for(tmp.path(), json!({}));
+    let server = ToolServer::new(config, Arc::new(FakeCam { passed: true }));
+    let spec_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../schemas/examples/assemblies/bicycle.json");
+    let spec: Value = serde_json::from_str(&fs::read_to_string(spec_path).unwrap()).unwrap();
+
+    // Bad budget and extra arguments fail closed before creating a session.
+    let (bad_budget, is_error) = tool_call(
+        &server,
+        "start_assembly_session",
+        json!({"max_iterations": 0}),
+    );
+    assert!(is_error);
+    assert_eq!(bad_budget["error"]["code"], "invalid_arguments");
+    let (bad_extra, is_error) = tool_call(
+        &server,
+        "start_assembly_session",
+        json!({"assembly_spec": spec}),
+    );
+    assert!(is_error);
+    assert_eq!(bad_extra["error"]["code"], "invalid_arguments");
+
+    let (session, is_error) = tool_call(
+        &server,
+        "start_assembly_session",
+        json!({"max_iterations": 2}),
+    );
+    assert!(!is_error, "{session}");
+    assert_eq!(session["schema"], "loop.assembly-session.v1");
+    assert_eq!(session["status"], "open");
+    assert_eq!(session["remaining_attempts"], 2);
+    let session_id = session["session_id"].as_str().unwrap().to_string();
+
+    let (record, is_error) = tool_call(
+        &server,
+        "get_assembly_session",
+        json!({"session_id": session_id}),
+    );
+    assert!(!is_error, "{record}");
+    assert_eq!(record["history"].as_array().unwrap().len(), 0);
+
+    let (finalize_error, is_error) = tool_call(
+        &server,
+        "finalize_assembly",
+        json!({"session_id": session_id, "assembly_spec": spec}),
+    );
+    assert!(is_error);
+    assert_eq!(finalize_error["error"]["code"], "no_passing_evaluation");
+
+    let (bad_id, is_error) = tool_call(
+        &server,
+        "get_assembly_session",
+        json!({"session_id": "../etc"}),
+    );
+    assert!(is_error);
+    assert_eq!(bad_id["error"]["code"], "invalid_session_id");
 }
 
 #[test]

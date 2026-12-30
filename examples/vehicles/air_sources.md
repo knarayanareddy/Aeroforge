@@ -61,40 +61,40 @@ Notes:
 - Public A380 22-wheel and seating summary:
   https://flyawaysimulation.com/ask/answers/airbus-a380-dimensions-capacity-layout
 
-## Model self-check results (2026-12-28)
+## Model self-check results (2026-12-30)
 
 `python3 examples/vehicles/generate_airliners.py` prints two JSON reports and
 ends with `SELF-CHECK PASSED`. Current values:
 
 | Metric | 757-200 concept | A380-800 concept |
 | --- | ---: | ---: |
-| Component types | 267 | 453 |
-| Expanded instances | 1,333 | 2,938 |
+| Component types | 288 | 486 |
+| Expanded instances | 1,360 | 2,983 |
 | Envelope (L x W x H) | 47.32 x 38.05 x 13.56 m | 72.72 x 79.75 x 24.09 m |
 | Analytic bounds (L x W x H) | 47.32 x 38.05 x 13.56 m | 72.72 x 79.75 x 24.09 m |
 | Scale ratio (L / W / H) | 1.0 / 1.0 / 1.0 | 1.0 / 1.0 / 1.0 |
-| Analytic volume | 59.882 m3 | 226.806 m3 |
-| Analytic BOM mass | 94,971.3 kg | 377,339.0 kg |
+| Measured STEP volume (G6) | 59.684 m3 | 226.376 m3 |
+| Analytic BOM mass | 94,128.9 kg | 375,957.2 kg |
 | Mass budget | 115,680 kg | 575,000 kg |
-| Mass margin | 20,713.3 kg | 197,662.3 kg |
+| Mass margin | 21,551.1 kg | 199,042.8 kg |
 | Required subsystems | all 8 present | all 8 present |
-| Hierarchy parent links / max depth | 259 / 6 | 445 / 8 |
+| Hierarchy parent links / max depth | 280 / 6 | 478 / 8 |
 | Explicit joints (moving) | 31 (31) | 51 (51) |
-| Joint types | 31 revolute | 47 revolute, 4 prismatic |
+| Joint types | 21 revolute, 10 prismatic | 27 revolute, 24 prismatic |
 
 Instance counts by subsystem:
 
 | Subsystem | 757 | A380 |
 | --- | ---: | ---: |
-| fuselage | 153 | 306 |
+| fuselage | 155 | 308 |
 | wing | 190 | 304 |
 | empennage | 78 | 93 |
-| propulsion | 46 | 92 |
-| landing_gear | 33 | 71 |
-| cabin | 731 | 1,911 |
-| systems | 52 | 71 |
-| payload | 50 | 90 |
-| **Total** | **1,333** | **2,938** |
+| propulsion | 60 | 120 |
+| landing_gear | 38 | 80 |
+| cabin | 731 | 1911 |
+| systems | 56 | 75 |
+| payload | 52 | 92 |
+| **Total** | **1,360** | **2,983** |
 
 ## What the packs include
 
@@ -216,3 +216,91 @@ Instance counts by subsystem:
 - **The mounting-plate bracket uses steel 1018 nominal** so the existing plate
   qualification loop can analyze it. It contributes about 0.9 kg and does not
   change the envelope. It is not sized for aircraft loads.
+
+## Planner and detail additions
+
+`examples/vehicles/vehicle_planner.py` also supports the `airliner` class. It
+emits a minimal starter concept with a hollow fuselage shell, two aft-swept
+wings, one nacelle, landing-gear wheels, subsystem markers, explicit joints,
+one qualification plate bracket, and geometry that reaches the declared
+envelope. The airliner subsystem list must be exactly the required list. The
+same script and template serve all four classes; see `road_sources.md` for the
+CLI example.
+
+The airliner generators now add representative gearbox input seals and housing
+gaskets, pylon-mount washers, fuel boost pumps, cabin door seals, cargo door
+gaskets, wiring and hydraulic branches, and landing-gear hub bearings. Placement
+uses the same analytic AABB free-slot search with positive clearance. The
+generators write `examples/vehicles/air_fastener_schedules.json` and the
+self-check verifies every schedule quantity and total against the component
+pattern counts and BOM/geometry instances. Fastener counts remain
+representative only, not a complete OEM schedule or preload model.
+
+## Motion and contact cleanup (2026-12-30)
+
+The moving joints now pass the STEP-based motion screen on both airliners
+(`motion_geometry_checked=true`, `motion_collision_free=true`, 0 collision
+pairs; 155 samples for the 757-200 and 255 for the A380-800). Fixes:
+
+- Flap track/fairing bodies are parented to the wing torsion box, not to the
+  moving outboard flap, so they stay with the wing during flap travel.
+- Engine fan rotors use a centred `wheel`-kind disk instead of a `rod`. Rod
+  components carry a zero position marker, so a revolute joint on a rod rotated
+  about the global origin; the centred disk rotates about the real shaft axis.
+- Passenger, main-deck, and upper-deck doors use a prismatic outward plug
+  translation (0.30-0.35 m) with fixed hinge pins, instead of a rotation about
+  the door centre that swung half the panel through the cabin.
+- Spoilers use a small upward prismatic deployment (0.12-0.15 m), and landing
+  gear shock travel is modelled as downward bogie extension (0.25 m).
+- A380 oxygen bottles stop below the seat-cushion plane, and the
+  air-conditioning packs sit clear above the cargo barrier.
+
+Default `assembly_interference` passes with 0 overlap and 0 missing required
+mates. Touching pairs are 140 (757-200) and 308 (A380-800); contacts are
+classified as 2 intended plus 138 flagged unexpected warnings (757-200) and 27
+intended plus 281 flagged unexpected warnings (A380-800). Unexpected contacts
+are relation gaps in the concept hierarchy and are reported as warnings, not
+waived. These are concept-level motion and contact screens, not mechanism
+dynamics or airworthiness evidence.
+
+Further fixes after the stricter motion review (2026-12-30):
+
+- Nose gear doors are fixed to the landing-gear root instead of being carried
+  by the retracting drag brace. The nose gear retract joint is screened over a
+  collision-free partial range of 0.45 rad instead of the full 1.45 rad:
+  because a revolute joint pivots about the strut midpoint, the full sweep
+  moved the drag brace into the nose shell. Full stowage needs a multi-link
+  gear model and is a documented limit, not a hidden waiver.
+- The 757-200 and A380-800 generators were regenerated after these changes; the
+  self-check still passes and repeated runs are byte-identical.
+
+## Planner and independent BOM cross-check
+
+The airliner planner wing now uses a higher span/chord ratio and a stiffer
+starter skin so the geometry-derived frame model selects it as a lifting
+surface with non-root stations and screens inside the nominal yield/buckling
+limits. All four planner classes have a real seven-stage engine test in
+`examples/vehicles/test_vehicle_planner.py`.
+
+Fastener schedules are checked twice: against the spec-side pattern counts and
+independently against the real `assembly_build` output (`assembly-meta.json`
+and `bill-of-materials.json`) by rebuilding each checked-in pack in
+`test_checked_in_fastener_schedules_match_real_builder_bom`. Counts remain
+representative concept data, not an OEM schedule or preload model.
+
+## Joint-mate mounts and gear trunnions (2026-12-30)
+
+Required mates now bind to the resolved joint parent, and joint parents must be
+in the same subsystem. The generators add static landing-gear trunnions:
+757-200 main-gear wing trunnions and A380-800 body-gear fuselage trunnions and
+wing-gear side trunnions. Main/body/wing gear joints now parent to those
+mounts instead of the nose wheels. A380-800 main-deck door rows 3-4 and
+upper-deck rows 2-3 parent to the aft fuselage barrel where they physically
+attach; the forward rows stay on the forward barrel.
+
+Verified on the final 757-200 and A380-800 packs in the 2026-12-30 Gate G6
+run (final hashes): default interference passes with 0 overlaps, 0 missing
+required mates, 140 / 308 touching pairs, and 138 / 281 unexpected contacts
+flagged as warnings. The STEP motion screen passes both with 0 collision pairs
+over 155 / 255 samples. These are concept screens, not airworthiness or OEM
+data.

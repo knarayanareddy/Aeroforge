@@ -30,8 +30,15 @@ checks, or the independent checker; never from an LLM.
 - **Path handling:** adapter output paths must stay inside the run directory;
   session storage is owned by the engine; callers do not choose output paths for
   the MCP assembly tool.
-- **MCP sessions (plate):** attempt budgets, deterministic cache reuse, and
-  `finalize_design` re-verification of a passing manifest on disk.
+- **MCP sessions (plate and assembly):** attempt budgets, deterministic cache
+  reuse (including failed assembly manifests for repair), and
+  `finalize_design` / `finalize_assembly` re-verification of a passing manifest
+  on disk. Assembly finalize requires the exact 11-artifact set, required stage
+  checks, passed stages, no violations, input hash match, and SHA/size match
+  for every artifact. It does not sign the manifest; a local attacker who can
+  rewrite both the manifest and artifacts consistently is outside this model,
+  and session files have no inter-process lock (run one MCP server per
+  session directory).
 - **No network:** adapters do not make network calls. Network is used only by
   setup/container/CI package installation.
 - **CAM safety:** stock-removal and collision simulation must pass, and output
@@ -59,11 +66,13 @@ checks, or the independent checker; never from an LLM.
   is pinned by URL and SHA-256. The conda package files themselves are not
   individually digest-verified by this repository. A fresh local environment
   built from the lock file imported the required CAD/FEA/drawing packages.
-- Docker base tags and GitHub Actions references are pinned by tag/major version,
-  not by digest. Pin digests and verify checksums before regulated or
-  high-assurance use. GitHub Actions run `52284974468` passed required jobs for
-  commit `7e87d51`; the current phase-3 tree is not yet run there. The Docker image is
-  still unbuilt on this host.
+- Docker base images (`rust:1.101-bookworm`, `debian:bookworm-slim`) are pinned
+  by tag, not digest. GitHub Actions are pinned by full commit SHA. Pin base
+  image digests and verify checksums before regulated or high-assurance use.
+  GitHub Actions run `52284974468` passed required jobs for commit `7e87d51`;
+  the current tree's Actions run is recorded in the release notes once
+  observed. The Docker image is not built on the authoring host (no engine);
+  CI builds it and runs smoke, adapter, and planner tests inside it.
 - Report suspected vulnerabilities privately to the repository owner (for
   example through the repository's private security advisory channel). Do not
   include exploit details in a public issue. No bug-bounty or response SLA is

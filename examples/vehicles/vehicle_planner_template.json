@@ -1,0 +1,96 @@
+{
+  "schema": "loop.vehicle-planner-template.v1",
+  "description": "Starter templates for the deterministic vehicle planner. Values are concept-level defaults only, not OEM data.",
+  "classes": {
+    "bicycle": {
+      "prefix": "PLN-BIKE",
+      "default_envelope_m": {
+        "length": 1.8,
+        "width": 0.62,
+        "height": 1.1
+      },
+      "default_mass_budget_kg": 100.0,
+      "min_instances": 30,
+      "structural_subsystem": "frame",
+      "plate_id": "frame.mounting_plate",
+      "required_subsystems": [
+        "frame",
+        "wheels",
+        "drivetrain",
+        "cockpit",
+        "brakes"
+      ],
+      "max_extra_subsystems": 4
+    },
+    "car": {
+      "prefix": "PLN-CAR",
+      "default_envelope_m": {
+        "length": 4.7,
+        "width": 1.85,
+        "height": 1.45
+      },
+      "default_mass_budget_kg": 3000.0,
+      "min_instances": 60,
+      "structural_subsystem": "body",
+      "plate_id": "body.mounting_plate",
+      "required_subsystems": [
+        "body",
+        "wheels",
+        "suspension",
+        "steering",
+        "powertrain",
+        "cabin",
+        "electrical",
+        "thermal"
+      ],
+      "max_extra_subsystems": 4
+    },
+    "truck": {
+      "prefix": "PLN-TRUCK",
+      "default_envelope_m": {
+        "length": 8.5,
+        "width": 2.5,
+        "height": 3.4
+      },
+      "default_mass_budget_kg": 20000.0,
+      "min_instances": 80,
+      "structural_subsystem": "chassis",
+      "plate_id": "chassis.mounting_plate",
+      "required_subsystems": [
+        "chassis",
+        "cab",
+        "cargo",
+        "wheels",
+        "suspension",
+        "powertrain",
+        "cabin",
+        "brakes",
+        "thermal"
+      ],
+      "max_extra_subsystems": 4
+    },
+    "airliner": {
+      "prefix": "PLN-AIR",
+      "default_envelope_m": {
+        "length": 47.32,
+        "width": 38.05,
+        "height": 13.56
+      },
+      "default_mass_budget_kg": 600000.0,
+      "min_instances": 150,
+      "structural_subsystem": "fuselage",
+      "plate_id": "fuselage.mounting_plate",
+      "required_subsystems": [
+        "fuselage",
+        "wing",
+        "empennage",
+        "propulsion",
+        "landing_gear",
+        "cabin",
+        "systems",
+        "payload"
+      ],
+      "max_extra_subsystems": 0
+    }
+  }
+}

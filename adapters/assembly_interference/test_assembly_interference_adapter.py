@@ -23,7 +23,13 @@ HERE = Path(__file__).resolve().parent
 ADAPTER = HERE / "adapter.py"
 LIBS = Path("/tmp/loop-tools/gate0-env/lib")
 ARTIFACT = "assembly-interference.json"
-CHECK_NAMES = {"mapped_solids", "no_interference", "prefilter_complete"}
+CHECK_NAMES = {
+    "mapped_solids",
+    "no_interference",
+    "prefilter_complete",
+    "contacts_classified",
+    "required_mates_present",
+}
 EXPECTED_OVERLAP_M3 = 0.02 * 0.04 * 0.04
 
 sys.path.insert(0, str(HERE))
@@ -193,7 +199,13 @@ def test_overlap_and_touch_are_detected_exactly(tmp_path: Path) -> None:
     assert record["schema"] == "loop.assembly-interference.v1"
     assert record["passed"] is False
     assert set(record["checks"]) == CHECK_NAMES
-    assert record["checks"] == {"mapped_solids": True, "no_interference": False, "prefilter_complete": True}
+    assert record["checks"] == {
+        "mapped_solids": True,
+        "no_interference": False,
+        "prefilter_complete": True,
+        "contacts_classified": True,
+        "required_mates_present": True,
+    }
     assert record["errors"] == []
     summary = record["summary"]
     assert summary["solid_count"] == 30
@@ -261,7 +273,13 @@ def test_touching_only_pack_passes_and_is_deterministic(tmp_path: Path) -> None:
     assert result["error"] is None
     record = read_json(out_dir / ARTIFACT)
     assert record["passed"] is True
-    assert record["checks"] == {"mapped_solids": True, "no_interference": True, "prefilter_complete": True}
+    assert record["checks"] == {
+        "mapped_solids": True,
+        "no_interference": True,
+        "prefilter_complete": True,
+        "contacts_classified": True,
+        "required_mates_present": True,
+    }
     assert record["pairs"] == []
     assert record["touching_pairs"] and len(record["touching_pairs"]) == 1
     assert record["summary"]["interference_pairs"] == 0
@@ -429,6 +447,8 @@ def test_strict_mode_catches_shallow_curved_overlap_missed_by_default(tmp_path: 
         "mapped_solids": True,
         "no_interference": False,
         "prefilter_complete": True,
+        "contacts_classified": True,
+        "required_mates_present": True,
     }
     assert strict_record["summary"]["interference_pairs"] == 1
     assert len(strict_record["pairs"]) == 1
@@ -454,3 +474,173 @@ def test_strict_mode_rejects_wrong_spec_mapping(tmp_path: Path) -> None:
     assert record["passed"] is False
     assert record["checks"]["mapped_solids"] is False
     assert record["summary"]["full_exact_scan"] is True
+
+
+def test_contacts_classified_and_required_joint_mate_present(tmp_path: Path) -> None:
+    spec = fixture_spec(overlap=False)
+    spec["components"].append(
+        box("frame.joint_parent", "FIX-INT-020", "frame", [0.02, 0.02, 0.02], [1.55, 0.18, 0.90], parent="frame.anchor")
+    )
+    spec["components"].append(
+        box("frame.joint_child", "FIX-INT-021", "frame", [0.02, 0.02, 0.02], [1.57, 0.18, 0.90], parent="frame.joint_parent")
+    )
+    # Make touch_b a direct hierarchy child of touch_a so that pair is a
+    # relation-based mount mate rather than an unrelated sibling touch.
+    for component in spec["components"]:
+        if component["id"] == "frame.touch_b":
+            component["parent"] = "frame.touch_a"
+    spec["joints"] = [{
+        "id": "joint_fixture",
+        "type": "fixed",
+        "component_id": "frame.joint_child",
+        "parent_id": "frame.joint_parent",
+    }]
+    proc, out_dir, _request = setup_case(tmp_path, spec)
+    assert proc.returncode == 0, proc.stderr
+    result = read_json(out_dir / "result.json")
+    assert result["status"] == "passed"
+    record = read_json(out_dir / ARTIFACT)
+    assert record["passed"] is True
+    assert record["checks"]["contacts_classified"] is True
+    assert record["checks"]["required_mates_present"] is True
+    assert record["summary"]["required_mate_count"] == 1
+    assert record["summary"]["missing_required_mates"] == 0
+    assert record["required_mates"][0]["present"] is True
+    assert record["required_mates"][0]["joint_id"] == "joint_fixture"
+    by_pair = {
+        frozenset((p["component_a"], p["component_b"])): p for p in record["touching_pairs"]
+    }
+    assert by_pair[frozenset(("frame.joint_parent", "frame.joint_child"))]["mate_type"] == "joint_mate"
+    assert by_pair[frozenset(("frame.touch_a", "frame.touch_b"))]["mate_type"] == "hierarchy_mate"
+    assert by_pair[frozenset(("frame.touch_a", "frame.touch_b"))]["classification"] == "intended_mate"
+    assert record["summary"]["unexpected_contact_pairs"] == len(record["unexpected_contacts"])
+
+
+def test_unrelated_sibling_touch_is_flagged_unexpected(tmp_path: Path) -> None:
+    spec = fixture_spec(overlap=False)
+    proc, out_dir, _request = setup_case(tmp_path, spec)
+    assert proc.returncode == 0, proc.stderr
+    record = read_json(out_dir / ARTIFACT)
+    by_pair = {
+        frozenset((p["component_a"], p["component_b"])): p for p in record["touching_pairs"]
+    }
+    sibling = by_pair[frozenset(("frame.touch_a", "frame.touch_b"))]
+    assert sibling["classification"] == "unexpected_contact"
+    assert sibling["mate_type"] == "unexpected_contact"
+    assert any(
+        frozenset((item["component_a"], item["component_b"])) == frozenset(("frame.touch_a", "frame.touch_b"))
+        for item in record["unexpected_contacts"]
+    )
+    assert record["checks"]["contacts_classified"] is True
+
+
+def test_detached_joint_child_near_unrelated_part_fails_required_mate(tmp_path: Path) -> None:
+    spec = fixture_spec(overlap=False)
+    spec["components"].append(
+        box("frame.neighbor", "FIX-INT-025", "frame", [0.02, 0.02, 0.02], [1.75, -0.25, 0.95], parent="frame.anchor")
+    )
+    spec["components"].append(
+        box("frame.detached_child2", "FIX-INT-026", "frame", [0.02, 0.02, 0.02], [1.77, -0.25, 0.95], parent="frame.anchor")
+    )
+    spec["joints"] = [{
+        "id": "joint_detached2",
+        "type": "fixed",
+        "component_id": "frame.detached_child2",
+        "parent_id": "frame.anchor",
+    }]
+    proc, out_dir, _request = setup_case(tmp_path, spec)
+    assert proc.returncode == 0, proc.stderr
+    record = read_json(out_dir / ARTIFACT)
+    assert record["passed"] is False
+    assert record["checks"]["required_mates_present"] is False
+    assert record["summary"]["missing_required_mates"] == 1
+    missing = record["missing_required_mates"][0]
+    assert missing["parent_component"] == "frame.anchor"
+    assert missing["nearest_mate_component"] == "frame.anchor"
+    assert missing["nearest_gap_m"] > missing["tolerance_m"]
+    # The nearby unrelated sibling touch is still reported separately.
+    assert any(
+        frozenset((item["component_a"], item["component_b"])) == frozenset(("frame.neighbor", "frame.detached_child2"))
+        for item in record["unexpected_contacts"]
+    )
+
+
+def test_missing_required_joint_mate_fails_closed(tmp_path: Path) -> None:
+    spec = fixture_spec(overlap=False)
+    spec["components"].append(
+        box("frame.detached_child", "FIX-INT-022", "frame", [0.02, 0.02, 0.02], [1.75, -0.25, 0.95], parent="frame.anchor")
+    )
+    spec["joints"] = [{
+        "id": "joint_detached",
+        "type": "fixed",
+        "component_id": "frame.detached_child",
+        "parent_id": "frame.anchor",
+    }]
+    proc, out_dir, _request = setup_case(tmp_path, spec)
+    assert proc.returncode == 0, proc.stderr
+    result = read_json(out_dir / "result.json")
+    assert result["status"] == "failed"
+    assert result["error"]["code"] == "assembly_interference_failed"
+    record = read_json(out_dir / ARTIFACT)
+    assert record["passed"] is False
+    assert record["checks"]["no_interference"] is True
+    assert record["checks"]["prefilter_complete"] is True
+    assert record["checks"]["contacts_classified"] is True
+    assert record["checks"]["required_mates_present"] is False
+    assert record["errors"] == []
+    assert record["summary"]["missing_required_mates"] == 1
+    missing = record["missing_required_mates"]
+    assert len(missing) == 1
+    assert missing[0]["joint_id"] == "joint_detached"
+    assert missing[0]["child_component"] == "frame.detached_child"
+    assert missing[0]["parent_component"] == "frame.anchor"
+    assert missing[0]["nearest_mate_component"] == "frame.anchor"
+    assert missing[0]["nearest_gap_m"] > missing[0]["tolerance_m"]
+    assert missing[0]["gap_basis"] in ("aabb_lower_bound", "exact_occ_distance")
+
+
+def test_unexpected_cross_subsystem_contact_is_flagged(tmp_path: Path) -> None:
+    spec = fixture_spec(overlap=False)
+    spec["components"].append(
+        box("wheels.widget", "FIX-INT-023", "wheels", [0.02, 0.02, 0.02], [1.10, -0.28, 0.90], parent="wheels.root")
+    )
+    spec["components"].append(
+        box("brakes.widget", "FIX-INT-024", "brakes", [0.02, 0.02, 0.02], [1.12, -0.28, 0.90], parent="brakes.root")
+    )
+    proc, out_dir, _request = setup_case(tmp_path, spec)
+    assert proc.returncode == 0, proc.stderr
+    result = read_json(out_dir / "result.json")
+    assert result["status"] == "passed"
+    record = read_json(out_dir / ARTIFACT)
+    assert record["passed"] is True
+    target = frozenset(("wheels.widget", "brakes.widget"))
+    matches = [
+        item for item in record["unexpected_contacts"]
+        if frozenset((item["component_a"], item["component_b"])) == target
+    ]
+    assert len(matches) == 1
+    unexpected = matches[0]
+    assert unexpected["classification"] == "unexpected_contact"
+    assert unexpected["mate_type"] == "unexpected_contact"
+    assert any("unexpected contact" in warning and "wheels.widget" in warning for warning in record["warnings"])
+    assert record["summary"]["unexpected_contact_pairs"] == len(record["unexpected_contacts"])
+    assert record["checks"]["contacts_classified"] is True
+
+
+def test_sweep_and_prune_matches_bruteforce_aabb_pairs() -> None:
+    sys.path.insert(0, str(HERE))
+    from adapter import _sweep_aabb_pairs
+    import numpy as np
+
+    rng = np.random.default_rng(20261230)
+    for count in (1, 5, 30, 80):
+        centers = rng.uniform(0.0, 2.0, size=(count, 3))
+        sizes = rng.uniform(0.01, 0.6, size=(count, 3))
+        lo = centers - sizes / 2.0
+        hi = centers + sizes / 2.0
+        brute = []
+        for i in range(count):
+            for j in range(i + 1, count):
+                if np.all(lo[i] <= hi[j]) and np.all(lo[j] <= hi[i]):
+                    brute.append((i, j))
+        assert _sweep_aabb_pairs(lo, hi) == brute

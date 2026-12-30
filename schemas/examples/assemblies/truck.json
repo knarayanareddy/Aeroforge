@@ -3219,7 +3219,7 @@
           0.8
         ]
       },
-      "parent": "cab.floor",
+      "parent": "cab.door_hinge_upper_left",
       "part_number": "TRUCK-0090",
       "pattern": {
         "count": 1,
@@ -3709,7 +3709,7 @@
           0.12
         ]
       },
-      "parent": "cab.door_lower_left",
+      "parent": "cab.door_hinge_mount_left",
       "part_number": "TRUCK-0104",
       "pattern": {
         "count": 1,
@@ -3743,7 +3743,7 @@
           0.12
         ]
       },
-      "parent": "cab.door_lower_left",
+      "parent": "cab.door_hinge_upper_left",
       "part_number": "TRUCK-0105",
       "pattern": {
         "count": 1,
@@ -3766,6 +3766,40 @@
       "subsystem": "cab"
     },
     {
+      "id": "cab.door_hinge_mount_left",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Cab door hinge mount, left",
+      "parameters": {
+        "size_m": [
+          0.15,
+          0.025,
+          0.06
+        ]
+      },
+      "parent": "cab.front_lower_panel",
+      "part_number": "TRUCK-0106",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.525,
+        -1.145,
+        1.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cab"
+    },
+    {
       "id": "cab.door_latch_left",
       "kind": "box",
       "material_id": "steel_1018_nominal",
@@ -3778,7 +3812,7 @@
         ]
       },
       "parent": "cab.door_lower_left",
-      "part_number": "TRUCK-0106",
+      "part_number": "TRUCK-0107",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -3819,7 +3853,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "cab.door_lower_left",
-      "part_number": "TRUCK-0107",
+      "part_number": "TRUCK-0108",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -3860,7 +3894,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "cab.roof",
-      "part_number": "TRUCK-0108",
+      "part_number": "TRUCK-0109",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -3901,7 +3935,7 @@
         "wall_thickness_m": 0.006
       },
       "parent": "cab.floor",
-      "part_number": "TRUCK-0109",
+      "part_number": "TRUCK-0110",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -3934,8 +3968,8 @@
           0.8
         ]
       },
-      "parent": "cab.floor",
-      "part_number": "TRUCK-0110",
+      "parent": "cab.door_hinge_upper_right",
+      "part_number": "TRUCK-0111",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -3969,7 +4003,7 @@
         ]
       },
       "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0111",
+      "part_number": "TRUCK-0112",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4003,7 +4037,7 @@
         ]
       },
       "parent": "cab.side_window_right",
-      "part_number": "TRUCK-0112",
+      "part_number": "TRUCK-0113",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4037,7 +4071,7 @@
         ]
       },
       "parent": "cab.side_window_right",
-      "part_number": "TRUCK-0113",
+      "part_number": "TRUCK-0114",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4071,7 +4105,7 @@
         ]
       },
       "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0114",
+      "part_number": "TRUCK-0115",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4105,7 +4139,7 @@
         ]
       },
       "parent": "cab.roof",
-      "part_number": "TRUCK-0115",
+      "part_number": "TRUCK-0116",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4139,7 +4173,7 @@
         ]
       },
       "parent": "cab.mirror_arm_right",
-      "part_number": "TRUCK-0116",
+      "part_number": "TRUCK-0117",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4180,7 +4214,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0117",
+      "part_number": "TRUCK-0118",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4214,7 +4248,7 @@
         ]
       },
       "parent": "cab.floor",
-      "part_number": "TRUCK-0118",
+      "part_number": "TRUCK-0119",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4248,7 +4282,7 @@
         ]
       },
       "parent": "cab.step_right",
-      "part_number": "TRUCK-0119",
+      "part_number": "TRUCK-0120",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4282,7 +4316,7 @@
         ]
       },
       "parent": "cab.step_right",
-      "part_number": "TRUCK-0120",
+      "part_number": "TRUCK-0121",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4323,7 +4357,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "cab.b_pillar_right",
-      "part_number": "TRUCK-0121",
+      "part_number": "TRUCK-0122",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4357,7 +4391,7 @@
         ]
       },
       "parent": "cab.windshield",
-      "part_number": "TRUCK-0122",
+      "part_number": "TRUCK-0123",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4391,7 +4425,7 @@
         ]
       },
       "parent": "cab.windshield",
-      "part_number": "TRUCK-0123",
+      "part_number": "TRUCK-0124",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4424,8 +4458,8 @@
           0.12
         ]
       },
-      "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0124",
+      "parent": "cab.door_hinge_mount_right",
+      "part_number": "TRUCK-0125",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4458,8 +4492,8 @@
           0.12
         ]
       },
-      "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0125",
+      "parent": "cab.door_hinge_upper_right",
+      "part_number": "TRUCK-0126",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4481,6 +4515,40 @@
       "subsystem": "cab"
     },
     {
+      "id": "cab.door_hinge_mount_right",
+      "kind": "box",
+      "material_id": "steel_1018_nominal",
+      "name": "Cab door hinge mount, right",
+      "parameters": {
+        "size_m": [
+          0.15,
+          0.025,
+          0.06
+        ]
+      },
+      "parent": "cab.front_lower_panel",
+      "part_number": "TRUCK-0127",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.525,
+        1.145,
+        1.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cab"
+    },
+    {
       "id": "cab.door_latch_right",
       "kind": "box",
       "material_id": "steel_1018_nominal",
@@ -4493,7 +4561,7 @@
         ]
       },
       "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0126",
+      "part_number": "TRUCK-0128",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4534,7 +4602,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0127",
+      "part_number": "TRUCK-0129",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4575,7 +4643,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "cab.roof",
-      "part_number": "TRUCK-0128",
+      "part_number": "TRUCK-0130",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4609,7 +4677,7 @@
         ]
       },
       "parent": "cab.front_lower_panel",
-      "part_number": "TRUCK-0129",
+      "part_number": "TRUCK-0131",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4643,7 +4711,7 @@
         ]
       },
       "parent": "cab.front_apron",
-      "part_number": "TRUCK-0130",
+      "part_number": "TRUCK-0132",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4676,7 +4744,7 @@
           0.025
         ]
       },
-      "part_number": "TRUCK-0131",
+      "part_number": "TRUCK-0133",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -4710,7 +4778,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0132",
+      "part_number": "TRUCK-0134",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -4744,7 +4812,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0133",
+      "part_number": "TRUCK-0135",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4778,7 +4846,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0134",
+      "part_number": "TRUCK-0136",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4812,7 +4880,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0135",
+      "part_number": "TRUCK-0137",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4846,7 +4914,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0136",
+      "part_number": "TRUCK-0138",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4886,7 +4954,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0137",
+      "part_number": "TRUCK-0139",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4926,7 +4994,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0138",
+      "part_number": "TRUCK-0140",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -4966,7 +5034,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0139",
+      "part_number": "TRUCK-0141",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -5006,7 +5074,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0140",
+      "part_number": "TRUCK-0142",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -5040,7 +5108,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0141",
+      "part_number": "TRUCK-0143",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5074,7 +5142,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0142",
+      "part_number": "TRUCK-0144",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5114,7 +5182,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_left",
-      "part_number": "TRUCK-0143",
+      "part_number": "TRUCK-0145",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5154,7 +5222,7 @@
         ]
       },
       "parent": "suspension.front_sway_bar",
-      "part_number": "TRUCK-0144",
+      "part_number": "TRUCK-0146",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5188,7 +5256,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0145",
+      "part_number": "TRUCK-0147",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -5222,7 +5290,7 @@
         ]
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0146",
+      "part_number": "TRUCK-0148",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -5256,7 +5324,7 @@
         ]
       },
       "parent": "suspension.front_leaf_right",
-      "part_number": "TRUCK-0147",
+      "part_number": "TRUCK-0149",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5290,7 +5358,7 @@
         ]
       },
       "parent": "suspension.front_leaf_right",
-      "part_number": "TRUCK-0148",
+      "part_number": "TRUCK-0150",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5324,7 +5392,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0149",
+      "part_number": "TRUCK-0151",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5358,7 +5426,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0150",
+      "part_number": "TRUCK-0152",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5398,7 +5466,7 @@
         ]
       },
       "parent": "suspension.front_leaf_right",
-      "part_number": "TRUCK-0151",
+      "part_number": "TRUCK-0153",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5438,7 +5506,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0152",
+      "part_number": "TRUCK-0154",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5478,7 +5546,7 @@
         ]
       },
       "parent": "suspension.front_leaf_right",
-      "part_number": "TRUCK-0153",
+      "part_number": "TRUCK-0155",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -5518,7 +5586,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0154",
+      "part_number": "TRUCK-0156",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -5552,7 +5620,7 @@
         ]
       },
       "parent": "suspension.front_leaf_right",
-      "part_number": "TRUCK-0155",
+      "part_number": "TRUCK-0157",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5586,7 +5654,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0156",
+      "part_number": "TRUCK-0158",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5626,7 +5694,7 @@
         ]
       },
       "parent": "suspension.rear_leaf_right",
-      "part_number": "TRUCK-0157",
+      "part_number": "TRUCK-0159",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5666,7 +5734,7 @@
         ]
       },
       "parent": "suspension.front_sway_bar",
-      "part_number": "TRUCK-0158",
+      "part_number": "TRUCK-0160",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5707,7 +5775,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "suspension.front_leaf_left",
-      "part_number": "TRUCK-0159",
+      "part_number": "TRUCK-0161",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5740,7 +5808,7 @@
           0.18
         ]
       },
-      "part_number": "TRUCK-0160",
+      "part_number": "TRUCK-0162",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5774,7 +5842,7 @@
         ]
       },
       "parent": "steering.gearbox",
-      "part_number": "TRUCK-0161",
+      "part_number": "TRUCK-0163",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5815,7 +5883,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "steering.pitman_arm",
-      "part_number": "TRUCK-0162",
+      "part_number": "TRUCK-0164",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5856,7 +5924,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "steering.drag_link",
-      "part_number": "TRUCK-0163",
+      "part_number": "TRUCK-0165",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5896,7 +5964,7 @@
         ]
       },
       "parent": "steering.tie_rod",
-      "part_number": "TRUCK-0164",
+      "part_number": "TRUCK-0166",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5936,7 +6004,7 @@
         ]
       },
       "parent": "steering.tie_rod",
-      "part_number": "TRUCK-0165",
+      "part_number": "TRUCK-0167",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5977,7 +6045,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "steering.gearbox",
-      "part_number": "TRUCK-0166",
+      "part_number": "TRUCK-0168",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6017,8 +6085,8 @@
         ],
         "wall_thickness_m": 0.04
       },
-      "parent": "steering.u_joint_upper",
-      "part_number": "TRUCK-0167",
+      "parent": "steering.column",
+      "part_number": "TRUCK-0169",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6058,7 +6126,7 @@
         ]
       },
       "parent": "steering.wheel_ring",
-      "part_number": "TRUCK-0168",
+      "part_number": "TRUCK-0170",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6098,7 +6166,7 @@
         ]
       },
       "parent": "steering.wheel_ring",
-      "part_number": "TRUCK-0169",
+      "part_number": "TRUCK-0171",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6138,7 +6206,7 @@
         ]
       },
       "parent": "steering.wheel_ring",
-      "part_number": "TRUCK-0170",
+      "part_number": "TRUCK-0172",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6172,7 +6240,7 @@
         ]
       },
       "parent": "steering.column",
-      "part_number": "TRUCK-0171",
+      "part_number": "TRUCK-0173",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6206,7 +6274,7 @@
         ]
       },
       "parent": "steering.u_joint_lower",
-      "part_number": "TRUCK-0172",
+      "part_number": "TRUCK-0174",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6239,7 +6307,7 @@
           0.35
         ]
       },
-      "part_number": "TRUCK-0173",
+      "part_number": "TRUCK-0175",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6273,7 +6341,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0174",
+      "part_number": "TRUCK-0176",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6307,7 +6375,7 @@
         ]
       },
       "parent": "powertrain.cylinder_head",
-      "part_number": "TRUCK-0175",
+      "part_number": "TRUCK-0177",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6341,7 +6409,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0176",
+      "part_number": "TRUCK-0178",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6375,7 +6443,7 @@
         ]
       },
       "parent": "powertrain.cylinder_head",
-      "part_number": "TRUCK-0177",
+      "part_number": "TRUCK-0179",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6409,7 +6477,7 @@
         ]
       },
       "parent": "powertrain.cylinder_head",
-      "part_number": "TRUCK-0178",
+      "part_number": "TRUCK-0180",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6449,7 +6517,7 @@
         ]
       },
       "parent": "powertrain.exhaust_manifold",
-      "part_number": "TRUCK-0179",
+      "part_number": "TRUCK-0181",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6489,7 +6557,7 @@
         ]
       },
       "parent": "powertrain.cylinder_head",
-      "part_number": "TRUCK-0180",
+      "part_number": "TRUCK-0182",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -6529,7 +6597,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0181",
+      "part_number": "TRUCK-0183",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6569,7 +6637,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0182",
+      "part_number": "TRUCK-0184",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6603,7 +6671,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0183",
+      "part_number": "TRUCK-0185",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6643,7 +6711,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0184",
+      "part_number": "TRUCK-0186",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6677,7 +6745,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0185",
+      "part_number": "TRUCK-0187",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6718,7 +6786,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0186",
+      "part_number": "TRUCK-0188",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6759,7 +6827,7 @@
         "wall_thickness_m": 0.001
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0187",
+      "part_number": "TRUCK-0189",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6799,7 +6867,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0188",
+      "part_number": "TRUCK-0190",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -6839,7 +6907,7 @@
         ]
       },
       "parent": "powertrain.piston",
-      "part_number": "TRUCK-0189",
+      "part_number": "TRUCK-0191",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -6879,7 +6947,7 @@
         ]
       },
       "parent": "powertrain.connecting_rod",
-      "part_number": "TRUCK-0190",
+      "part_number": "TRUCK-0192",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6919,7 +6987,7 @@
         ]
       },
       "parent": "powertrain.cylinder_head",
-      "part_number": "TRUCK-0191",
+      "part_number": "TRUCK-0193",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -6960,7 +7028,7 @@
         "wall_thickness_m": 0.008
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0192",
+      "part_number": "TRUCK-0194",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -6994,7 +7062,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0193",
+      "part_number": "TRUCK-0195",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7028,7 +7096,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0194",
+      "part_number": "TRUCK-0196",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7062,7 +7130,7 @@
         ]
       },
       "parent": "powertrain.engine_block",
-      "part_number": "TRUCK-0195",
+      "part_number": "TRUCK-0197",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7103,7 +7171,7 @@
         "wall_thickness_m": 0.015
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0196",
+      "part_number": "TRUCK-0198",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7137,7 +7205,7 @@
         ]
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0197",
+      "part_number": "TRUCK-0199",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7177,7 +7245,7 @@
         ]
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0198",
+      "part_number": "TRUCK-0200",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7217,7 +7285,7 @@
         ]
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0199",
+      "part_number": "TRUCK-0201",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7257,7 +7325,7 @@
         ]
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0200",
+      "part_number": "TRUCK-0202",
       "pattern": {
         "count": 6,
         "offset_m": [
@@ -7298,7 +7366,7 @@
         "wall_thickness_m": 0.008
       },
       "parent": "powertrain.transmission_case",
-      "part_number": "TRUCK-0201",
+      "part_number": "TRUCK-0203",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7331,8 +7399,8 @@
           0.12
         ]
       },
-      "parent": "powertrain.driveshaft_front",
-      "part_number": "TRUCK-0202",
+      "parent": "powertrain.transmission_case",
+      "part_number": "TRUCK-0204",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7373,7 +7441,7 @@
         "wall_thickness_m": 0.008
       },
       "parent": "powertrain.center_bearing",
-      "part_number": "TRUCK-0203",
+      "part_number": "TRUCK-0205",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7401,13 +7469,13 @@
       "name": "Differential carrier",
       "parameters": {
         "size_m": [
-          0.32,
-          0.3,
-          0.3
+          0.26,
+          0.26,
+          0.24
         ]
       },
-      "parent": "powertrain.driveshaft_rear",
-      "part_number": "TRUCK-0204",
+      "parent": "powertrain.half_shaft_left",
+      "part_number": "TRUCK-0206",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7446,8 +7514,8 @@
           0.475
         ]
       },
-      "parent": "powertrain.differential",
-      "part_number": "TRUCK-0205",
+      "parent": "powertrain.transmission_case",
+      "part_number": "TRUCK-0207",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7486,8 +7554,8 @@
           0.475
         ]
       },
-      "parent": "powertrain.differential",
-      "part_number": "TRUCK-0206",
+      "parent": "powertrain.transmission_case",
+      "part_number": "TRUCK-0208",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7527,7 +7595,7 @@
         ],
         "wall_thickness_m": 0.004
       },
-      "part_number": "TRUCK-0207",
+      "part_number": "TRUCK-0209",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7568,7 +7636,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "exhaust.connector",
-      "part_number": "TRUCK-0208",
+      "part_number": "TRUCK-0210",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7609,7 +7677,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "exhaust.downpipe",
-      "part_number": "TRUCK-0209",
+      "part_number": "TRUCK-0211",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7650,7 +7718,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "exhaust.muffler",
-      "part_number": "TRUCK-0210",
+      "part_number": "TRUCK-0212",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7691,7 +7759,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "exhaust.stack",
-      "part_number": "TRUCK-0211",
+      "part_number": "TRUCK-0213",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7731,7 +7799,7 @@
         ]
       },
       "parent": "exhaust.muffler",
-      "part_number": "TRUCK-0212",
+      "part_number": "TRUCK-0214",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -7764,7 +7832,7 @@
           0.7
         ]
       },
-      "part_number": "TRUCK-0213",
+      "part_number": "TRUCK-0215",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7805,7 +7873,7 @@
         "wall_thickness_m": 0.03
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0214",
+      "part_number": "TRUCK-0216",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7834,12 +7902,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0215",
+      "part_number": "TRUCK-0217",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7849,9 +7917,9 @@
         ]
       },
       "position_m": [
-        0.5335,
+        0.48,
         0.16,
-        0.4535
+        0.6
       ],
       "rotation_deg": [
         0.0,
@@ -7868,12 +7936,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0216",
+      "part_number": "TRUCK-0218",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7884,7 +7952,7 @@
       },
       "position_m": [
         0.48,
-        0.373820508,
+        0.08000000000000002,
         0.7385640646055102
       ],
       "rotation_deg": [
@@ -7902,12 +7970,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0217",
+      "part_number": "TRUCK-0219",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7918,7 +7986,7 @@
       },
       "position_m": [
         0.48,
-        -0.37382050799999994,
+        -0.07999999999999996,
         0.7385640646055102
       ],
       "rotation_deg": [
@@ -7936,12 +8004,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0218",
+      "part_number": "TRUCK-0220",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7951,9 +8019,9 @@
         ]
       },
       "position_m": [
-        0.5335,
+        0.48,
         -0.16,
-        0.4535
+        0.6
       ],
       "rotation_deg": [
         180.0,
@@ -7970,12 +8038,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0219",
+      "part_number": "TRUCK-0221",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -7987,7 +8055,7 @@
       "position_m": [
         0.48,
         -0.08000000000000007,
-        0.2005577133944898
+        0.4614359353944898
       ],
       "rotation_deg": [
         240.0,
@@ -8004,12 +8072,12 @@
       "parameters": {
         "size_m": [
           0.02,
-          0.18,
+          0.1,
           0.04
         ]
       },
       "parent": "thermal.fan_hub",
-      "part_number": "TRUCK-0220",
+      "part_number": "TRUCK-0222",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8021,7 +8089,7 @@
       "position_m": [
         0.48,
         0.08000000000000002,
-        0.2005577133944898
+        0.4614359353944898
       ],
       "rotation_deg": [
         300.0,
@@ -8038,18 +8106,18 @@
       "parameters": {
         "diameter_m": 0.12,
         "end_m": [
-          0.5635,
+          0.5,
           0.0,
-          0.4135
+          0.6
         ],
         "start_m": [
-          0.5235000000000001,
+          0.46,
           0.0,
-          0.4135
+          0.6
         ]
       },
-      "parent": "thermal.fan_shroud",
-      "part_number": "TRUCK-0221",
+      "parent": "thermal.radiator",
+      "part_number": "TRUCK-0223",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8083,7 +8151,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0222",
+      "part_number": "TRUCK-0224",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8124,7 +8192,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0223",
+      "part_number": "TRUCK-0225",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8165,7 +8233,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0224",
+      "part_number": "TRUCK-0226",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8199,7 +8267,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0225",
+      "part_number": "TRUCK-0227",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8240,7 +8308,7 @@
         "wall_thickness_m": 0.006
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0226",
+      "part_number": "TRUCK-0228",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8281,7 +8349,7 @@
         "wall_thickness_m": 0.005
       },
       "parent": "thermal.air_filter_housing",
-      "part_number": "TRUCK-0227",
+      "part_number": "TRUCK-0229",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8315,7 +8383,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0228",
+      "part_number": "TRUCK-0230",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8325,7 +8393,7 @@
         ]
       },
       "position_m": [
-        2.3,
+        2.35,
         -0.7,
         1.45
       ],
@@ -8355,7 +8423,7 @@
         ]
       },
       "parent": "thermal.radiator",
-      "part_number": "TRUCK-0229",
+      "part_number": "TRUCK-0231",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -8395,7 +8463,7 @@
         ],
         "wall_thickness_m": 0.006
       },
-      "part_number": "TRUCK-0230",
+      "part_number": "TRUCK-0232",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8429,7 +8497,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0231",
+      "part_number": "TRUCK-0233",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8463,7 +8531,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0232",
+      "part_number": "TRUCK-0234",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8504,7 +8572,7 @@
         "wall_thickness_m": 0.004
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0233",
+      "part_number": "TRUCK-0235",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8544,7 +8612,7 @@
         ]
       },
       "parent": "fuel.filler_neck",
-      "part_number": "TRUCK-0234",
+      "part_number": "TRUCK-0236",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8585,7 +8653,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0235",
+      "part_number": "TRUCK-0237",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8626,7 +8694,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0236",
+      "part_number": "TRUCK-0238",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8667,7 +8735,7 @@
         "wall_thickness_m": 0.006
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0237",
+      "part_number": "TRUCK-0239",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8701,7 +8769,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0238",
+      "part_number": "TRUCK-0240",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8742,7 +8810,7 @@
         "wall_thickness_m": 0.006
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0239",
+      "part_number": "TRUCK-0241",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8776,7 +8844,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0240",
+      "part_number": "TRUCK-0242",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8817,7 +8885,7 @@
         "wall_thickness_m": 0.006
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0241",
+      "part_number": "TRUCK-0243",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8851,7 +8919,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0242",
+      "part_number": "TRUCK-0244",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8892,7 +8960,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.air_tank_0",
-      "part_number": "TRUCK-0243",
+      "part_number": "TRUCK-0245",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8933,7 +9001,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "fuel.air_tank_1",
-      "part_number": "TRUCK-0244",
+      "part_number": "TRUCK-0246",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8966,7 +9034,7 @@
           0.28
         ]
       },
-      "part_number": "TRUCK-0245",
+      "part_number": "TRUCK-0247",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9000,7 +9068,7 @@
         ]
       },
       "parent": "electrical.battery_left",
-      "part_number": "TRUCK-0246",
+      "part_number": "TRUCK-0248",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9034,7 +9102,7 @@
         ]
       },
       "parent": "electrical.battery_left",
-      "part_number": "TRUCK-0247",
+      "part_number": "TRUCK-0249",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9068,7 +9136,7 @@
         ]
       },
       "parent": "electrical.battery_right",
-      "part_number": "TRUCK-0248",
+      "part_number": "TRUCK-0250",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9109,7 +9177,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "electrical.battery_left",
-      "part_number": "TRUCK-0249",
+      "part_number": "TRUCK-0251",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9150,7 +9218,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "electrical.battery_right",
-      "part_number": "TRUCK-0250",
+      "part_number": "TRUCK-0252",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9191,7 +9259,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "brakes.front_left_rotor",
-      "part_number": "TRUCK-0251",
+      "part_number": "TRUCK-0253",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9232,7 +9300,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "brakes.front_right_rotor",
-      "part_number": "TRUCK-0252",
+      "part_number": "TRUCK-0254",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9273,7 +9341,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "brakes.rear_inner_left_rotor",
-      "part_number": "TRUCK-0253",
+      "part_number": "TRUCK-0255",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9314,7 +9382,7 @@
         "wall_thickness_m": 0.002
       },
       "parent": "brakes.rear_outer_right_rotor",
-      "part_number": "TRUCK-0254",
+      "part_number": "TRUCK-0256",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9354,7 +9422,7 @@
         ]
       },
       "parent": "brakes.front_left_caliper",
-      "part_number": "TRUCK-0255",
+      "part_number": "TRUCK-0257",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9394,7 +9462,7 @@
         ]
       },
       "parent": "brakes.front_right_caliper",
-      "part_number": "TRUCK-0256",
+      "part_number": "TRUCK-0258",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9434,7 +9502,7 @@
         ]
       },
       "parent": "brakes.rear_inner_left_caliper",
-      "part_number": "TRUCK-0257",
+      "part_number": "TRUCK-0259",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9474,7 +9542,7 @@
         ]
       },
       "parent": "brakes.rear_inner_right_caliper",
-      "part_number": "TRUCK-0258",
+      "part_number": "TRUCK-0260",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9514,7 +9582,7 @@
         ]
       },
       "parent": "brakes.rear_outer_left_caliper",
-      "part_number": "TRUCK-0259",
+      "part_number": "TRUCK-0261",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9554,7 +9622,7 @@
         ]
       },
       "parent": "brakes.rear_outer_right_caliper",
-      "part_number": "TRUCK-0260",
+      "part_number": "TRUCK-0262",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9587,7 +9655,7 @@
           0.2
         ]
       },
-      "part_number": "TRUCK-0261",
+      "part_number": "TRUCK-0263",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9621,7 +9689,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0262",
+      "part_number": "TRUCK-0264",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9655,7 +9723,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0263",
+      "part_number": "TRUCK-0265",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9689,7 +9757,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0264",
+      "part_number": "TRUCK-0266",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9723,7 +9791,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0265",
+      "part_number": "TRUCK-0267",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9757,7 +9825,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0266",
+      "part_number": "TRUCK-0268",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9791,7 +9859,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0267",
+      "part_number": "TRUCK-0269",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9832,7 +9900,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0268",
+      "part_number": "TRUCK-0270",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9865,8 +9933,8 @@
           0.06
         ]
       },
-      "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0269",
+      "parent": "cab.door_lower_left",
+      "part_number": "TRUCK-0271",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9885,7 +9953,7 @@
         0.0,
         0.0
       ],
-      "subsystem": "cabin"
+      "subsystem": "cab"
     },
     {
       "id": "cabin.floor_mat_left",
@@ -9900,7 +9968,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0270",
+      "part_number": "TRUCK-0272",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9934,7 +10002,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0271",
+      "part_number": "TRUCK-0273",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -9968,7 +10036,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0272",
+      "part_number": "TRUCK-0274",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10002,7 +10070,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0273",
+      "part_number": "TRUCK-0275",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10036,7 +10104,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0274",
+      "part_number": "TRUCK-0276",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10070,7 +10138,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0275",
+      "part_number": "TRUCK-0277",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10104,7 +10172,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0276",
+      "part_number": "TRUCK-0278",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10138,7 +10206,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0277",
+      "part_number": "TRUCK-0279",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10172,7 +10240,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0278",
+      "part_number": "TRUCK-0280",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10213,7 +10281,7 @@
         "wall_thickness_m": 0.003
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0279",
+      "part_number": "TRUCK-0281",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10246,8 +10314,8 @@
           0.06
         ]
       },
-      "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0280",
+      "parent": "cab.door_lower_right",
+      "part_number": "TRUCK-0282",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10266,7 +10334,7 @@
         0.0,
         0.0
       ],
-      "subsystem": "cabin"
+      "subsystem": "cab"
     },
     {
       "id": "cabin.floor_mat_right",
@@ -10281,7 +10349,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0281",
+      "part_number": "TRUCK-0283",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10315,7 +10383,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0282",
+      "part_number": "TRUCK-0284",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10349,7 +10417,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0283",
+      "part_number": "TRUCK-0285",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10383,7 +10451,7 @@
         ]
       },
       "parent": "cabin.sleeper_base",
-      "part_number": "TRUCK-0284",
+      "part_number": "TRUCK-0286",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10417,7 +10485,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0285",
+      "part_number": "TRUCK-0287",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10451,7 +10519,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0286",
+      "part_number": "TRUCK-0288",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10485,7 +10553,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0287",
+      "part_number": "TRUCK-0289",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10519,7 +10587,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0288",
+      "part_number": "TRUCK-0290",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10553,7 +10621,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0289",
+      "part_number": "TRUCK-0291",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10586,7 +10654,7 @@
           0.16
         ]
       },
-      "part_number": "TRUCK-0290",
+      "part_number": "TRUCK-0292",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10620,7 +10688,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0291",
+      "part_number": "TRUCK-0293",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10654,7 +10722,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0292",
+      "part_number": "TRUCK-0294",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10688,7 +10756,7 @@
         ]
       },
       "parent": "lighting.headlight_right",
-      "part_number": "TRUCK-0293",
+      "part_number": "TRUCK-0295",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10722,7 +10790,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0294",
+      "part_number": "TRUCK-0296",
       "pattern": {
         "count": 5,
         "offset_m": [
@@ -10756,7 +10824,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0295",
+      "part_number": "TRUCK-0297",
       "pattern": {
         "count": 5,
         "offset_m": [
@@ -10790,7 +10858,7 @@
         ]
       },
       "parent": "lighting.headlight_right",
-      "part_number": "TRUCK-0296",
+      "part_number": "TRUCK-0298",
       "pattern": {
         "count": 5,
         "offset_m": [
@@ -10824,7 +10892,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0297",
+      "part_number": "TRUCK-0299",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10858,7 +10926,7 @@
         ]
       },
       "parent": "lighting.headlight_right",
-      "part_number": "TRUCK-0298",
+      "part_number": "TRUCK-0300",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10892,7 +10960,7 @@
         ]
       },
       "parent": "lighting.tail_left",
-      "part_number": "TRUCK-0299",
+      "part_number": "TRUCK-0301",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10926,7 +10994,7 @@
         ]
       },
       "parent": "lighting.tail_right",
-      "part_number": "TRUCK-0300",
+      "part_number": "TRUCK-0302",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10960,7 +11028,7 @@
         ]
       },
       "parent": "lighting.headlight_left",
-      "part_number": "TRUCK-0301",
+      "part_number": "TRUCK-0303",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10994,7 +11062,7 @@
         ]
       },
       "parent": "lighting.tail_left",
-      "part_number": "TRUCK-0302",
+      "part_number": "TRUCK-0304",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11028,7 +11096,7 @@
         ]
       },
       "parent": "lighting.plate_rear",
-      "part_number": "TRUCK-0303",
+      "part_number": "TRUCK-0305",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11068,7 +11136,7 @@
         ]
       },
       "parent": "chassis.rail_left",
-      "part_number": "TRUCK-0304",
+      "part_number": "TRUCK-0306",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11108,7 +11176,7 @@
         ]
       },
       "parent": "fuel.tank",
-      "part_number": "TRUCK-0305",
+      "part_number": "TRUCK-0307",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11148,7 +11216,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0306",
+      "part_number": "TRUCK-0308",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11182,7 +11250,7 @@
         ]
       },
       "parent": "cabin.brake_pedal",
-      "part_number": "TRUCK-0307",
+      "part_number": "TRUCK-0309",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11222,7 +11290,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0308",
+      "part_number": "TRUCK-0310",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11256,7 +11324,7 @@
         ]
       },
       "parent": "cabin.clutch_pedal",
-      "part_number": "TRUCK-0309",
+      "part_number": "TRUCK-0311",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11296,7 +11364,7 @@
         ]
       },
       "parent": "cabin.dashboard",
-      "part_number": "TRUCK-0310",
+      "part_number": "TRUCK-0312",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11330,7 +11398,7 @@
         ]
       },
       "parent": "cabin.accelerator_pedal",
-      "part_number": "TRUCK-0311",
+      "part_number": "TRUCK-0313",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11370,7 +11438,7 @@
         ]
       },
       "parent": "cabin.center_console",
-      "part_number": "TRUCK-0312",
+      "part_number": "TRUCK-0314",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11404,7 +11472,7 @@
         ]
       },
       "parent": "cabin.gear_shifter",
-      "part_number": "TRUCK-0313",
+      "part_number": "TRUCK-0315",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11438,7 +11506,7 @@
         ]
       },
       "parent": "chassis.rail_left",
-      "part_number": "TRUCK-0314",
+      "part_number": "TRUCK-0316",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11472,7 +11540,7 @@
         ]
       },
       "parent": "chassis.rail_right",
-      "part_number": "TRUCK-0315",
+      "part_number": "TRUCK-0317",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11506,7 +11574,7 @@
         ]
       },
       "parent": "electrical.battery_left",
-      "part_number": "TRUCK-0316",
+      "part_number": "TRUCK-0318",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11536,17 +11604,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.4355950864665639,
-          -0.8800000000000001,
+          -1.23,
           0.5028115294937452
         ],
         "start_m": [
           1.4355950864665639,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.5028115294937452
         ]
       },
       "parent": "wheels.front_left_wheel",
-      "part_number": "TRUCK-0317",
+      "part_number": "TRUCK-0319",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11576,17 +11644,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.35,
-          -0.8800000000000001,
+          -1.23,
           0.565
         ],
         "start_m": [
           1.35,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.565
         ]
       },
       "parent": "wheels.front_left_wheel",
-      "part_number": "TRUCK-0318",
+      "part_number": "TRUCK-0320",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11616,17 +11684,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2644049135334363,
-          -0.8800000000000001,
+          -1.23,
           0.5028115294937453
         ],
         "start_m": [
           1.2644049135334363,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.5028115294937453
         ]
       },
       "parent": "wheels.front_left_wheel",
-      "part_number": "TRUCK-0319",
+      "part_number": "TRUCK-0321",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11656,17 +11724,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2970993272936775,
-          -0.8800000000000001,
+          -1.23,
           0.4021884705062547
         ],
         "start_m": [
           1.2970993272936775,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.front_left_wheel",
-      "part_number": "TRUCK-0320",
+      "part_number": "TRUCK-0322",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11696,17 +11764,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.4029006727063227,
-          -0.8800000000000001,
+          -1.23,
           0.4021884705062547
         ],
         "start_m": [
           1.4029006727063227,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.front_left_wheel",
-      "part_number": "TRUCK-0321",
+      "part_number": "TRUCK-0323",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11736,17 +11804,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.4355950864665639,
-          0.8800000000000001,
+          1.23,
           0.5028115294937452
         ],
         "start_m": [
           1.4355950864665639,
-          0.9000000000000001,
+          1.2100000000000002,
           0.5028115294937452
         ]
       },
       "parent": "wheels.front_right_wheel",
-      "part_number": "TRUCK-0322",
+      "part_number": "TRUCK-0324",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11776,17 +11844,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.35,
-          0.8800000000000001,
+          1.23,
           0.565
         ],
         "start_m": [
           1.35,
-          0.9000000000000001,
+          1.2100000000000002,
           0.565
         ]
       },
       "parent": "wheels.front_right_wheel",
-      "part_number": "TRUCK-0323",
+      "part_number": "TRUCK-0325",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11816,17 +11884,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2644049135334363,
-          0.8800000000000001,
+          1.23,
           0.5028115294937453
         ],
         "start_m": [
           1.2644049135334363,
-          0.9000000000000001,
+          1.2100000000000002,
           0.5028115294937453
         ]
       },
       "parent": "wheels.front_right_wheel",
-      "part_number": "TRUCK-0324",
+      "part_number": "TRUCK-0326",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11856,17 +11924,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.2970993272936775,
-          0.9485000000000001,
-          0.2944999995062547
+          1.23,
+          0.4021884705062547
         ],
         "start_m": [
           1.2970993272936775,
-          0.9685000000000001,
-          0.2944999995062547
+          1.2100000000000002,
+          0.4021884705062547
         ]
       },
       "parent": "wheels.front_right_wheel",
-      "part_number": "TRUCK-0325",
+      "part_number": "TRUCK-0327",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11896,17 +11964,17 @@
         "diameter_m": 0.018,
         "end_m": [
           1.4029006727063227,
-          0.8800000000000001,
+          1.23,
           0.4021884705062547
         ],
         "start_m": [
           1.4029006727063227,
-          0.9000000000000001,
+          1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.front_right_wheel",
-      "part_number": "TRUCK-0326",
+      "part_number": "TRUCK-0328",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11935,18 +12003,18 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.390500000466564,
-          -0.5800000000000001,
+          6.385595086466564,
+          -0.93,
           0.5028115294937452
         ],
         "start_m": [
-          6.390500000466564,
-          -0.6000000000000001,
+          6.385595086466564,
+          -0.91,
           0.5028115294937452
         ]
       },
       "parent": "wheels.rear_inner_left_wheel",
-      "part_number": "TRUCK-0327",
+      "part_number": "TRUCK-0329",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -11976,17 +12044,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.3,
-          -0.6485000000000001,
-          0.6555
+          -0.93,
+          0.565
         ],
         "start_m": [
           6.3,
-          -0.6685000000000001,
-          0.6555
+          -0.91,
+          0.565
         ]
       },
       "parent": "wheels.rear_inner_left_wheel",
-      "part_number": "TRUCK-0328",
+      "part_number": "TRUCK-0330",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12015,18 +12083,18 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.209499999533436,
-          -0.5800000000000001,
+          6.214404913533436,
+          -0.93,
           0.5028115294937453
         ],
         "start_m": [
-          6.209499999533436,
-          -0.6000000000000001,
+          6.214404913533436,
+          -0.91,
           0.5028115294937453
         ]
       },
       "parent": "wheels.rear_inner_left_wheel",
-      "part_number": "TRUCK-0329",
+      "part_number": "TRUCK-0331",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12056,17 +12124,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.247099327293677,
-          -0.5800000000000001,
-          0.38449999950625474
+          -0.93,
+          0.4021884705062547
         ],
         "start_m": [
           6.247099327293677,
-          -0.6000000000000001,
-          0.38449999950625474
+          -0.91,
+          0.4021884705062547
         ]
       },
       "parent": "wheels.rear_inner_left_wheel",
-      "part_number": "TRUCK-0330",
+      "part_number": "TRUCK-0332",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12096,17 +12164,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.352900672706323,
-          -0.5800000000000001,
-          0.38449999950625474
+          -0.93,
+          0.4021884705062547
         ],
         "start_m": [
           6.352900672706323,
-          -0.6000000000000001,
-          0.38449999950625474
+          -0.91,
+          0.4021884705062547
         ]
       },
       "parent": "wheels.rear_inner_left_wheel",
-      "part_number": "TRUCK-0331",
+      "part_number": "TRUCK-0333",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12135,18 +12203,18 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.390500000466564,
-          0.5800000000000001,
+          6.385595086466564,
+          0.93,
           0.5028115294937452
         ],
         "start_m": [
-          6.390500000466564,
-          0.6000000000000001,
+          6.385595086466564,
+          0.91,
           0.5028115294937452
         ]
       },
       "parent": "wheels.rear_inner_right_wheel",
-      "part_number": "TRUCK-0332",
+      "part_number": "TRUCK-0334",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12176,17 +12244,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.3,
-          0.6485000000000001,
-          0.6555
+          0.93,
+          0.565
         ],
         "start_m": [
           6.3,
-          0.6685000000000001,
-          0.6555
+          0.91,
+          0.565
         ]
       },
       "parent": "wheels.rear_inner_right_wheel",
-      "part_number": "TRUCK-0333",
+      "part_number": "TRUCK-0335",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12215,18 +12283,18 @@
       "parameters": {
         "diameter_m": 0.018,
         "end_m": [
-          6.209499999533436,
-          0.5800000000000001,
+          6.214404913533436,
+          0.93,
           0.5028115294937453
         ],
         "start_m": [
-          6.209499999533436,
-          0.6000000000000001,
+          6.214404913533436,
+          0.91,
           0.5028115294937453
         ]
       },
       "parent": "wheels.rear_inner_right_wheel",
-      "part_number": "TRUCK-0334",
+      "part_number": "TRUCK-0336",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12256,17 +12324,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.247099327293677,
-          0.5800000000000001,
-          0.38449999950625474
+          0.93,
+          0.4021884705062547
         ],
         "start_m": [
           6.247099327293677,
-          0.6000000000000001,
-          0.38449999950625474
+          0.91,
+          0.4021884705062547
         ]
       },
       "parent": "wheels.rear_inner_right_wheel",
-      "part_number": "TRUCK-0335",
+      "part_number": "TRUCK-0337",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12296,17 +12364,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.352900672706323,
-          0.5800000000000001,
-          0.38449999950625474
+          0.93,
+          0.4021884705062547
         ],
         "start_m": [
           6.352900672706323,
-          0.6000000000000001,
-          0.38449999950625474
+          0.91,
+          0.4021884705062547
         ]
       },
       "parent": "wheels.rear_inner_right_wheel",
-      "part_number": "TRUCK-0336",
+      "part_number": "TRUCK-0338",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12336,17 +12404,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.385595086466564,
-          -0.8800000000000001,
+          -1.23,
           0.5028115294937452
         ],
         "start_m": [
           6.385595086466564,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.5028115294937452
         ]
       },
       "parent": "wheels.rear_outer_left_wheel",
-      "part_number": "TRUCK-0337",
+      "part_number": "TRUCK-0339",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12376,17 +12444,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.3,
-          -0.8800000000000001,
+          -1.23,
           0.565
         ],
         "start_m": [
           6.3,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.565
         ]
       },
       "parent": "wheels.rear_outer_left_wheel",
-      "part_number": "TRUCK-0338",
+      "part_number": "TRUCK-0340",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12416,17 +12484,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.214404913533436,
-          -0.8800000000000001,
+          -1.23,
           0.5028115294937453
         ],
         "start_m": [
           6.214404913533436,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.5028115294937453
         ]
       },
       "parent": "wheels.rear_outer_left_wheel",
-      "part_number": "TRUCK-0339",
+      "part_number": "TRUCK-0341",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12456,17 +12524,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.247099327293677,
-          -0.8800000000000001,
+          -1.23,
           0.4021884705062547
         ],
         "start_m": [
           6.247099327293677,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.rear_outer_left_wheel",
-      "part_number": "TRUCK-0340",
+      "part_number": "TRUCK-0342",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12496,17 +12564,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.352900672706323,
-          -0.8800000000000001,
+          -1.23,
           0.4021884705062547
         ],
         "start_m": [
           6.352900672706323,
-          -0.9000000000000001,
+          -1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.rear_outer_left_wheel",
-      "part_number": "TRUCK-0341",
+      "part_number": "TRUCK-0343",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12536,17 +12604,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.385595086466564,
-          0.8800000000000001,
+          1.23,
           0.5028115294937452
         ],
         "start_m": [
           6.385595086466564,
-          0.9000000000000001,
+          1.2100000000000002,
           0.5028115294937452
         ]
       },
       "parent": "wheels.rear_outer_right_wheel",
-      "part_number": "TRUCK-0342",
+      "part_number": "TRUCK-0344",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12576,17 +12644,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.3,
-          0.8800000000000001,
+          1.23,
           0.565
         ],
         "start_m": [
           6.3,
-          0.9000000000000001,
+          1.2100000000000002,
           0.565
         ]
       },
       "parent": "wheels.rear_outer_right_wheel",
-      "part_number": "TRUCK-0343",
+      "part_number": "TRUCK-0345",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12616,17 +12684,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.214404913533436,
-          0.8800000000000001,
+          1.23,
           0.5028115294937453
         ],
         "start_m": [
           6.214404913533436,
-          0.9000000000000001,
+          1.2100000000000002,
           0.5028115294937453
         ]
       },
       "parent": "wheels.rear_outer_right_wheel",
-      "part_number": "TRUCK-0344",
+      "part_number": "TRUCK-0346",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12656,17 +12724,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.247099327293677,
-          0.8800000000000001,
+          1.23,
           0.4021884705062547
         ],
         "start_m": [
           6.247099327293677,
-          0.9000000000000001,
+          1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.rear_outer_right_wheel",
-      "part_number": "TRUCK-0345",
+      "part_number": "TRUCK-0347",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12696,17 +12764,17 @@
         "diameter_m": 0.018,
         "end_m": [
           6.352900672706323,
-          0.8800000000000001,
+          1.23,
           0.4021884705062547
         ],
         "start_m": [
           6.352900672706323,
-          0.9000000000000001,
+          1.2100000000000002,
           0.4021884705062547
         ]
       },
       "parent": "wheels.rear_outer_right_wheel",
-      "part_number": "TRUCK-0346",
+      "part_number": "TRUCK-0348",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -12740,7 +12808,7 @@
         ]
       },
       "parent": "suspension.u_bolt_front_left",
-      "part_number": "TRUCK-0347",
+      "part_number": "TRUCK-0349",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -12774,7 +12842,7 @@
         ]
       },
       "parent": "suspension.u_bolt_rear_left",
-      "part_number": "TRUCK-0348",
+      "part_number": "TRUCK-0350",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -12814,7 +12882,7 @@
         ]
       },
       "parent": "chassis.crossmember_bolt_left",
-      "part_number": "TRUCK-0349",
+      "part_number": "TRUCK-0351",
       "pattern": {
         "count": 7,
         "offset_m": [
@@ -12854,7 +12922,7 @@
         ]
       },
       "parent": "cargo.roof_bow_bolt_left",
-      "part_number": "TRUCK-0350",
+      "part_number": "TRUCK-0352",
       "pattern": {
         "count": 5,
         "offset_m": [
@@ -12894,7 +12962,7 @@
         ]
       },
       "parent": "cargo.door_hinge_left",
-      "part_number": "TRUCK-0351",
+      "part_number": "TRUCK-0353",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -12927,8 +12995,8 @@
           0.035
         ]
       },
-      "parent": "cab.door_lower_left",
-      "part_number": "TRUCK-0352",
+      "parent": "cab.door_hinge_upper_left",
+      "part_number": "TRUCK-0354",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -12968,7 +13036,7 @@
         ]
       },
       "parent": "suspension.front_shock_left",
-      "part_number": "TRUCK-0353",
+      "part_number": "TRUCK-0355",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -13008,7 +13076,7 @@
         ]
       },
       "parent": "suspension.rear_shock_left",
-      "part_number": "TRUCK-0354",
+      "part_number": "TRUCK-0356",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -13048,7 +13116,7 @@
         ]
       },
       "parent": "cabin.seat_base_left",
-      "part_number": "TRUCK-0355",
+      "part_number": "TRUCK-0357",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13082,7 +13150,7 @@
         ]
       },
       "parent": "suspension.u_bolt_front_right",
-      "part_number": "TRUCK-0356",
+      "part_number": "TRUCK-0358",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13116,7 +13184,7 @@
         ]
       },
       "parent": "suspension.u_bolt_rear_right",
-      "part_number": "TRUCK-0357",
+      "part_number": "TRUCK-0359",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13156,7 +13224,7 @@
         ]
       },
       "parent": "chassis.crossmember_bolt_right",
-      "part_number": "TRUCK-0358",
+      "part_number": "TRUCK-0360",
       "pattern": {
         "count": 7,
         "offset_m": [
@@ -13196,7 +13264,7 @@
         ]
       },
       "parent": "cargo.roof_bow_bolt_right",
-      "part_number": "TRUCK-0359",
+      "part_number": "TRUCK-0361",
       "pattern": {
         "count": 5,
         "offset_m": [
@@ -13236,7 +13304,7 @@
         ]
       },
       "parent": "cargo.door_hinge_right",
-      "part_number": "TRUCK-0360",
+      "part_number": "TRUCK-0362",
       "pattern": {
         "count": 3,
         "offset_m": [
@@ -13269,8 +13337,8 @@
           0.035
         ]
       },
-      "parent": "cab.door_lower_right",
-      "part_number": "TRUCK-0361",
+      "parent": "cab.door_hinge_upper_right",
+      "part_number": "TRUCK-0363",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13310,7 +13378,7 @@
         ]
       },
       "parent": "suspension.front_shock_right",
-      "part_number": "TRUCK-0362",
+      "part_number": "TRUCK-0364",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -13350,7 +13418,7 @@
         ]
       },
       "parent": "suspension.rear_shock_right",
-      "part_number": "TRUCK-0363",
+      "part_number": "TRUCK-0365",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -13390,7 +13458,7 @@
         ]
       },
       "parent": "cabin.seat_base_right",
-      "part_number": "TRUCK-0364",
+      "part_number": "TRUCK-0366",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13430,7 +13498,7 @@
         ]
       },
       "parent": "chassis.cab_mount_bolt",
-      "part_number": "TRUCK-0365",
+      "part_number": "TRUCK-0367",
       "pattern": {
         "count": 2,
         "offset_m": [
@@ -13450,6 +13518,362 @@
         0.0
       ],
       "subsystem": "chassis"
+    },
+    {
+      "id": "wheels.front_left_hub_bearing",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front Left hub sealed bearing",
+      "parameters": {
+        "diameter_m": 0.06,
+        "end_m": [
+          0.8430000000000001,
+          -1.1010000000000002,
+          0.475
+        ],
+        "start_m": [
+          0.8430000000000001,
+          -1.119,
+          0.475
+        ]
+      },
+      "parent": "wheels.front_axle",
+      "part_number": "TRUCK-0368",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.front_right_hub_bearing",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Front Right hub sealed bearing",
+      "parameters": {
+        "diameter_m": 0.06,
+        "end_m": [
+          0.8430000000000001,
+          1.119,
+          0.475
+        ],
+        "start_m": [
+          0.8430000000000001,
+          1.1010000000000002,
+          0.475
+        ]
+      },
+      "parent": "wheels.front_axle",
+      "part_number": "TRUCK-0369",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.rear_outer_left_hub_bearing",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear Outer Left hub sealed bearing",
+      "parameters": {
+        "diameter_m": 0.06,
+        "end_m": [
+          5.793,
+          -1.1010000000000002,
+          0.475
+        ],
+        "start_m": [
+          5.793,
+          -1.119,
+          0.475
+        ]
+      },
+      "parent": "wheels.front_axle",
+      "part_number": "TRUCK-0370",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "wheels.rear_outer_right_hub_bearing",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear Outer Right hub sealed bearing",
+      "parameters": {
+        "diameter_m": 0.06,
+        "end_m": [
+          5.793,
+          1.119,
+          0.475
+        ],
+        "start_m": [
+          5.793,
+          1.1010000000000002,
+          0.475
+        ]
+      },
+      "parent": "wheels.front_axle",
+      "part_number": "TRUCK-0371",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "wheels"
+    },
+    {
+      "id": "powertrain.rear_main_seal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear main crankshaft seal",
+      "parameters": {
+        "diameter_m": 0.08,
+        "end_m": [
+          0.8999999999999999,
+          -0.277,
+          0.65
+        ],
+        "start_m": [
+          0.8999999999999999,
+          -0.29100000000000004,
+          0.65
+        ]
+      },
+      "parent": "powertrain.engine_block",
+      "part_number": "TRUCK-0372",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "powertrain"
+    },
+    {
+      "id": "powertrain.transmission_gasket",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "Transmission case gasket",
+      "parameters": {
+        "size_m": [
+          0.016,
+          0.18,
+          0.14
+        ]
+      },
+      "parent": "powertrain.engine_block",
+      "part_number": "TRUCK-0373",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.4400000000000002,
+        0.0,
+        0.66
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "powertrain"
+    },
+    {
+      "id": "electrical.harness_chassis",
+      "kind": "tube",
+      "material_id": "copper_wire",
+      "name": "Chassis wiring harness branch",
+      "parameters": {
+        "end_m": [
+          3.263,
+          -0.7,
+          0.765
+        ],
+        "outer_diameter_m": 0.01,
+        "start_m": [
+          3.143,
+          -0.7,
+          0.765
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "electrical.battery_left",
+      "part_number": "TRUCK-0374",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "electrical"
+    },
+    {
+      "id": "brakes.rear_brake_line",
+      "kind": "tube",
+      "material_id": "steel_1018_nominal",
+      "name": "Rear brake hydraulic line",
+      "parameters": {
+        "end_m": [
+          6.422724473688714,
+          -0.338887763,
+          0.6499999999999999
+        ],
+        "outer_diameter_m": 0.01,
+        "start_m": [
+          6.322724473688714,
+          -0.338887763,
+          0.6499999999999999
+        ],
+        "wall_thickness_m": 0.001
+      },
+      "parent": "brakes.front_left_rotor",
+      "part_number": "TRUCK-0375",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "brakes"
+    },
+    {
+      "id": "cargo.side_rivet_row",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Cargo side panel rivet row",
+      "parameters": {
+        "diameter_m": 0.01,
+        "end_m": [
+          5.675,
+          -1.2030000000000003,
+          2.222
+        ],
+        "start_m": [
+          5.675,
+          -1.2030000000000003,
+          2.2180000000000004
+        ]
+      },
+      "parent": "cargo.floor",
+      "part_number": "TRUCK-0376",
+      "pattern": {
+        "count": 10,
+        "offset_m": [
+          0.08,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "cargo"
     },
     {
       "id": "chassis.mounting_plate",
@@ -13506,6 +13930,7 @@
       "id": "wheel_spin_front_left",
       "lower_limit": -3.14,
       "parent_id": "wheels.front_axle",
+      "parent_index": 0,
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13519,6 +13944,7 @@
       "id": "wheel_spin_front_right",
       "lower_limit": -3.14,
       "parent_id": "wheels.front_axle",
+      "parent_index": 0,
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13532,6 +13958,7 @@
       "id": "wheel_spin_rear_inner_left",
       "lower_limit": -3.14,
       "parent_id": "wheels.rear_axle",
+      "parent_index": 1,
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13545,6 +13972,7 @@
       "id": "wheel_spin_rear_inner_right",
       "lower_limit": -3.14,
       "parent_id": "wheels.rear_axle",
+      "parent_index": 0,
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13557,7 +13985,8 @@
       "component_id": "wheels.rear_outer_left_wheel",
       "id": "wheel_spin_rear_outer_left",
       "lower_limit": -3.14,
-      "parent_id": "wheels.rear_axle",
+      "parent_id": "wheels.rear_inner_left_wheel",
+      "parent_index": 0,
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13570,20 +13999,21 @@
       "component_id": "wheels.rear_outer_right_wheel",
       "id": "wheel_spin_rear_outer_right",
       "lower_limit": -3.14,
-      "parent_id": "wheels.rear_axle",
+      "parent_id": "wheels.rear_inner_right_wheel",
+      "parent_index": 0,
       "type": "revolute",
       "upper_limit": 3.14
     },
     {
       "axis": [
-        0.48,
-        -0.05,
-        1.1
+        1.0,
+        0.0,
+        0.0
       ],
       "component_id": "steering.wheel_ring",
       "id": "steering_wheel_spin",
       "lower_limit": -3.14,
-      "parent_id": "steering.gearbox",
+      "parent_id": "steering.column",
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13593,12 +14023,12 @@
         0.0,
         1.0
       ],
-      "component_id": "cab.door_lower_left",
+      "component_id": "cab.door_hinge_upper_left",
       "id": "cab_door_hinge_left",
       "lower_limit": -1.2,
-      "parent_id": "cab.floor",
+      "parent_id": "cab.door_hinge_mount_left",
       "type": "revolute",
-      "upper_limit": 0.9
+      "upper_limit": 0.0
     },
     {
       "axis": [
@@ -13606,10 +14036,10 @@
         0.0,
         1.0
       ],
-      "component_id": "cab.door_lower_right",
+      "component_id": "cab.door_hinge_upper_right",
       "id": "cab_door_hinge_right",
-      "lower_limit": -0.9,
-      "parent_id": "cab.floor",
+      "lower_limit": 0.0,
+      "parent_id": "cab.door_hinge_mount_right",
       "type": "revolute",
       "upper_limit": 1.2
     },
@@ -13621,10 +14051,10 @@
       ],
       "component_id": "suspension.front_shock_left",
       "id": "suspension_travel_front_left",
-      "lower_limit": -0.06,
+      "lower_limit": -0.015,
       "parent_id": "suspension.front_leaf_left",
       "type": "prismatic",
-      "upper_limit": 0.06
+      "upper_limit": 0.015
     },
     {
       "axis": [
@@ -13634,10 +14064,10 @@
       ],
       "component_id": "suspension.rear_shock_left",
       "id": "suspension_travel_rear_left",
-      "lower_limit": -0.06,
+      "lower_limit": -0.015,
       "parent_id": "suspension.rear_leaf_left",
       "type": "prismatic",
-      "upper_limit": 0.06
+      "upper_limit": 0.015
     },
     {
       "axis": [
@@ -13647,10 +14077,10 @@
       ],
       "component_id": "suspension.front_shock_right",
       "id": "suspension_travel_front_right",
-      "lower_limit": -0.06,
+      "lower_limit": -0.015,
       "parent_id": "suspension.front_leaf_right",
       "type": "prismatic",
-      "upper_limit": 0.06
+      "upper_limit": 0.015
     },
     {
       "axis": [
@@ -13660,10 +14090,10 @@
       ],
       "component_id": "suspension.rear_shock_right",
       "id": "suspension_travel_rear_right",
-      "lower_limit": -0.06,
+      "lower_limit": -0.015,
       "parent_id": "suspension.rear_leaf_right",
       "type": "prismatic",
-      "upper_limit": 0.06
+      "upper_limit": 0.015
     },
     {
       "axis": [
@@ -13700,7 +14130,7 @@
       "component_id": "powertrain.differential",
       "id": "differential_spin",
       "lower_limit": -3.14,
-      "parent_id": "powertrain.driveshaft_rear",
+      "parent_id": "powertrain.half_shaft_left",
       "type": "revolute",
       "upper_limit": 3.14
     },
@@ -13713,7 +14143,7 @@
       "component_id": "thermal.fan_hub",
       "id": "fan_spin",
       "lower_limit": -3.14,
-      "parent_id": "thermal.fan_shroud",
+      "parent_id": "thermal.radiator",
       "type": "revolute",
       "upper_limit": 3.14
     }

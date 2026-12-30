@@ -1,0 +1,568 @@
+{
+  "bicycle": {
+    "assembly_id": "bicycle-city-01",
+    "bom_geometry_check": {
+      "all_component_quantities_match_instances": true,
+      "scheduled_components": 13
+    },
+    "families": {
+      "bolt": {
+        "components": [
+          {
+            "id": "brakes.caliper_bolt_front",
+            "quantity": 2
+          },
+          {
+            "id": "brakes.caliper_bolt_rear",
+            "quantity": 2
+          },
+          {
+            "id": "cockpit.seat_clamp_bolt",
+            "quantity": 1
+          },
+          {
+            "id": "drivetrain.chainring_bolt_0",
+            "quantity": 1
+          },
+          {
+            "id": "drivetrain.chainring_bolt_1",
+            "quantity": 1
+          },
+          {
+            "id": "drivetrain.chainring_bolt_2",
+            "quantity": 1
+          },
+          {
+            "id": "drivetrain.chainring_bolt_3",
+            "quantity": 1
+          },
+          {
+            "id": "frame.fender_stay_bolt_left",
+            "quantity": 1
+          },
+          {
+            "id": "frame.fender_stay_bolt_right",
+            "quantity": 1
+          },
+          {
+            "id": "frame.rack_bolt_0",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 15
+      },
+      "lockbolt": {
+        "components": [],
+        "total_instances": 0
+      },
+      "nut": {
+        "components": [
+          {
+            "id": "frame.rack_bolt_nut",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 4
+      },
+      "rivet": {
+        "components": [
+          {
+            "id": "frame.fender_rivet_row",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 4
+      },
+      "washer": {
+        "components": [
+          {
+            "id": "frame.rack_bolt_washer",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 4
+      }
+    },
+    "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
+    "schema": "loop.fastener-schedule.v1",
+    "total_component_instances": 115,
+    "total_scheduled_instances": 27,
+    "vehicle_class": "bicycle"
+  },
+  "car": {
+    "assembly_id": "car-sedan-01",
+    "bom_geometry_check": {
+      "all_component_quantities_match_instances": true,
+      "scheduled_components": 39
+    },
+    "families": {
+      "bolt": {
+        "components": [
+          {
+            "id": "body.hinge_bolt_front_left",
+            "quantity": 2
+          },
+          {
+            "id": "body.hinge_bolt_front_right",
+            "quantity": 2
+          },
+          {
+            "id": "body.hinge_bolt_rear_left",
+            "quantity": 2
+          },
+          {
+            "id": "body.hinge_bolt_rear_right",
+            "quantity": 2
+          },
+          {
+            "id": "brakes.caliper_bolt_front_left",
+            "quantity": 2
+          },
+          {
+            "id": "brakes.caliper_bolt_front_right",
+            "quantity": 2
+          },
+          {
+            "id": "brakes.caliper_bolt_rear_left",
+            "quantity": 2
+          },
+          {
+            "id": "brakes.caliper_bolt_rear_right",
+            "quantity": 2
+          },
+          {
+            "id": "cabin.seat_mount_bolt_front_left",
+            "quantity": 1
+          },
+          {
+            "id": "cabin.seat_mount_bolt_front_right",
+            "quantity": 1
+          },
+          {
+            "id": "powertrain.engine_mount_bolt_left",
+            "quantity": 2
+          },
+          {
+            "id": "powertrain.engine_mount_bolt_right",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.shock_bolt_rear_left",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.shock_bolt_rear_right",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.subframe_bolt_front",
+            "quantity": 2
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_left_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_left_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_left_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_left_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_left_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_right_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_right_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_right_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_right_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_right_4",
+            "quantity": 1
+          }
+        ],
+        "total_instances": 46
+      },
+      "lockbolt": {
+        "components": [],
+        "total_instances": 0
+      },
+      "nut": {
+        "components": [
+          {
+            "id": "suspension.subframe_nut_front",
+            "quantity": 2
+          }
+        ],
+        "total_instances": 2
+      },
+      "rivet": {
+        "components": [
+          {
+            "id": "body.sill_rivet_row",
+            "quantity": 8
+          }
+        ],
+        "total_instances": 8
+      },
+      "washer": {
+        "components": [
+          {
+            "id": "powertrain.engine_mount_washer_left",
+            "quantity": 1
+          },
+          {
+            "id": "powertrain.engine_mount_washer_right",
+            "quantity": 1
+          }
+        ],
+        "total_instances": 2
+      }
+    },
+    "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
+    "schema": "loop.fastener-schedule.v1",
+    "total_component_instances": 361,
+    "total_scheduled_instances": 58,
+    "vehicle_class": "car"
+  },
+  "truck": {
+    "assembly_id": "truck-box-01",
+    "bom_geometry_check": {
+      "all_component_quantities_match_instances": true,
+      "scheduled_components": 61
+    },
+    "families": {
+      "bolt": {
+        "components": [
+          {
+            "id": "cab.door_hinge_bolt_left",
+            "quantity": 2
+          },
+          {
+            "id": "cab.door_hinge_bolt_right",
+            "quantity": 2
+          },
+          {
+            "id": "cabin.seat_mount_bolt_left",
+            "quantity": 2
+          },
+          {
+            "id": "cabin.seat_mount_bolt_right",
+            "quantity": 2
+          },
+          {
+            "id": "cargo.door_hinge_bolt_left",
+            "quantity": 3
+          },
+          {
+            "id": "cargo.door_hinge_bolt_right",
+            "quantity": 3
+          },
+          {
+            "id": "cargo.roof_bow_bolt_left",
+            "quantity": 5
+          },
+          {
+            "id": "cargo.roof_bow_bolt_right",
+            "quantity": 5
+          },
+          {
+            "id": "chassis.cab_mount_bolt",
+            "quantity": 2
+          },
+          {
+            "id": "chassis.cargo_mount_bolt_left",
+            "quantity": 8
+          },
+          {
+            "id": "chassis.cargo_mount_bolt_right",
+            "quantity": 8
+          },
+          {
+            "id": "chassis.crossmember_bolt_left",
+            "quantity": 7
+          },
+          {
+            "id": "chassis.crossmember_bolt_right",
+            "quantity": 7
+          },
+          {
+            "id": "suspension.shock_bolt_front_left",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.shock_bolt_front_right",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.shock_bolt_rear_left",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.shock_bolt_rear_right",
+            "quantity": 1
+          },
+          {
+            "id": "suspension.u_bolt_front_left",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_front_right",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_rear_left",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_rear_right",
+            "quantity": 2
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_left_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_front_right_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_left_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_left_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_left_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_left_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_left_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_right_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_right_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_right_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_right_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_inner_right_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_left_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_left_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_left_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_left_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_left_4",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_right_0",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_right_1",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_right_2",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_right_3",
+            "quantity": 1
+          },
+          {
+            "id": "wheels.lug_bolt_rear_outer_right_4",
+            "quantity": 1
+          }
+        ],
+        "total_instances": 98
+      },
+      "lockbolt": {
+        "components": [],
+        "total_instances": 0
+      },
+      "nut": {
+        "components": [
+          {
+            "id": "chassis.crossmember_nut_left",
+            "quantity": 7
+          },
+          {
+            "id": "chassis.crossmember_nut_right",
+            "quantity": 7
+          },
+          {
+            "id": "suspension.u_bolt_nut_front_left",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_nut_front_right",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_nut_rear_left",
+            "quantity": 2
+          },
+          {
+            "id": "suspension.u_bolt_nut_rear_right",
+            "quantity": 2
+          }
+        ],
+        "total_instances": 22
+      },
+      "rivet": {
+        "components": [
+          {
+            "id": "cargo.side_rivet_row",
+            "quantity": 10
+          }
+        ],
+        "total_instances": 10
+      },
+      "washer": {
+        "components": [
+          {
+            "id": "cargo.roof_bow_washer_left",
+            "quantity": 5
+          },
+          {
+            "id": "cargo.roof_bow_washer_right",
+            "quantity": 5
+          },
+          {
+            "id": "chassis.cab_mount_washer",
+            "quantity": 2
+          }
+        ],
+        "total_instances": 12
+      }
+    },
+    "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
+    "schema": "loop.fastener-schedule.v1",
+    "total_component_instances": 553,
+    "total_scheduled_instances": 142,
+    "vehicle_class": "truck"
+  }
+}

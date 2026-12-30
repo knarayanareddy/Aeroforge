@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 ADAPTER = Path(__file__).resolve().parent / "adapter.py"
+BUILD_ADAPTER = Path(__file__).resolve().parents[1] / "assembly_build" / "adapter.py"
 SUBSYSTEMS = ("frame", "wheels", "drivetrain", "cockpit", "brakes")
 
 
@@ -94,20 +95,53 @@ def make_spec(with_joints: bool = True) -> dict:
     return spec
 
 
-def run_adapter(spec: dict, tmp_path: Path, request_id: str = "req-kin-001") -> tuple[int, dict, dict | None, bytes | None]:
+def build_step(spec: dict, dir_path: Path) -> Path:
+    """Build the spec with the real assembly_build adapter for geometry tests."""
+    build_dir = dir_path / "build"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    request = {
+        "schema": "loop.adapter-request.v1",
+        "request_id": "req-build-kin",
+        "adapter": "assembly_build",
+        "input": {"assembly_spec": spec},
+    }
+    request_path = dir_path / "build-request.json"
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(BUILD_ADAPTER), "--request", str(request_path), "--out", str(build_dir)],
+        capture_output=True, text=True, check=False, timeout=120,
+    )
+    step = build_dir / "assembly.step"
+    if proc.returncode != 0 or not step.is_file():
+        raise AssertionError(f"assembly_build failed for test fixture: {proc.stderr}\n{proc.stdout}")
+    return step
+
+
+def run_adapter(
+    spec: dict,
+    tmp_path: Path,
+    request_id: str = "req-kin-001",
+    *,
+    provide_step: bool = True,
+) -> tuple[int, dict, dict | None, bytes | None]:
     out = tmp_path / "out"
     out.mkdir(parents=True, exist_ok=True)
+    payload: dict = {"assembly_spec": spec}
+    if provide_step:
+        step = build_step(spec, tmp_path)
+        (out / "assembly.step").write_bytes(step.read_bytes())
+        payload["source_step"] = "assembly.step"
     request = {
         "schema": "loop.adapter-request.v1",
         "request_id": request_id,
         "adapter": "assembly_kinematics",
-        "input": {"assembly_spec": spec},
+        "input": payload,
     }
     request_path = tmp_path / "request.json"
     request_path.write_text(json.dumps(request), encoding="utf-8")
     proc = subprocess.run(
         [sys.executable, str(ADAPTER), "--request", str(request_path), "--out", str(out)],
-        capture_output=True, text=True, check=False, timeout=60,
+        capture_output=True, text=True, check=False, timeout=120, cwd=out,
     )
     result = json.loads((out / "result.json").read_text(encoding="utf-8")) if (out / "result.json").is_file() else {}
     record = json.loads((out / "assembly-kinematics.json").read_text(encoding="utf-8")) if (out / "assembly-kinematics.json").is_file() else None
@@ -130,7 +164,13 @@ def test_full_kinematics_pass_and_rom(tmp_path: Path):
     assert record["checks"] == {
         "spec_valid": True, "connected": True, "acyclic": True,
         "mobility_nonnegative": True, "joints_mapped": True, "rom_finite": True,
+        "motion_geometry_checked": True, "motion_collision_free": True,
     }
+    motion = record["motion"]
+    assert motion["geometry_checked"] is True
+    assert motion["collision_pairs"] == 0
+    assert motion["samples_checked"] > 0
+    assert result["summary"]["motion_collision_free"] is True
     expected = record["expected"]
     assert expected["instance_count"] == 30 + 2 + 2 + 5
     assert expected["joint_links"] == expected["instance_count"]
@@ -233,7 +273,7 @@ def test_invalid_joint_specs_fail_closed(tmp_path: Path):
     cases.append(("cycle", cycle, "kinematic parent cycle detected"))
 
     for name, spec, expected_error in cases:
-        code, result, record, raw = run_adapter(spec, tmp_path / name)
+        code, result, record, raw = run_adapter(spec, tmp_path / name, provide_step=False)
         assert code == 0, f"{name}: exit {code} {result}"
         assert result["status"] == "failed", f"{name}: {result}"
         assert result["error"]["code"] == "invalid_assembly_spec", f"{name}: {result}"
@@ -266,10 +306,116 @@ def test_malformed_request_exits_2(tmp_path: Path):
 def test_unknown_field_in_joint_is_rejected(tmp_path: Path):
     spec = make_spec()
     spec["joints"][0]["wobble"] = 1
-    code, result, record, _ = run_adapter(spec, tmp_path)
+    code, result, record, _ = run_adapter(spec, tmp_path, provide_step=False)
     assert code == 0 and result["status"] == "failed"
     assert "unexpected keys" in result["error"]["message"]
     assert record is None
+
+
+def test_motion_collision_fails_closed(tmp_path: Path):
+    spec = make_spec()
+    spec["components"].append(
+        box("slider-stop", "wheels", "root-wheels", position=[0.456, 0.1, 0.3], size=0.02)
+    )
+    code, result, record, _ = run_adapter(spec, tmp_path)
+    assert code == 0, result
+    assert result["status"] == "failed"
+    assert result["error"]["code"] == "assembly_kinematics_failed"
+    assert record is not None and record["passed"] is False
+    assert record["checks"]["motion_geometry_checked"] is True
+    assert record["checks"]["motion_collision_free"] is False
+    motion = record["motion"]
+    assert motion["collision_pairs"] > 0
+    assert motion["min_clearance_m"] == 0.0
+    pairs = motion["collisions"]
+    assert any(
+        item["joint_id"] == "slider-move"
+        and item["moved_instance"].startswith("steering-slider")
+        and item["other_instance"] == "slider-stop"
+        for item in pairs
+    ), pairs
+    assert any("motion collision" in error for error in record["errors"])
+
+
+def test_motion_clearance_is_reported_without_collision(tmp_path: Path):
+    spec = make_spec()
+    spec["components"].append(
+        box("slider-neighbor", "wheels", "root-wheels", position=[0.48, 0.1, 0.3], size=0.02)
+    )
+    code, result, record, _ = run_adapter(spec, tmp_path)
+    assert code == 0 and result["status"] == "passed", result
+    motion = record["motion"]
+    assert motion["collision_pairs"] == 0
+    assert motion["min_clearance_m"] is not None
+    assert 0.0 < motion["min_clearance_m"] <= 0.02
+    assert motion["min_clearance_pair"] is not None
+    assert motion["min_clearance_pair"]["joint_id"] == "slider-move"
+    assert motion["clearance_is_exact_within_horizon"] is False
+    assert motion["min_clearance_at_least_m"] is None
+
+
+def test_missing_source_step_fails_closed(tmp_path: Path):
+    spec = make_spec()
+    code, result, record, _ = run_adapter(spec, tmp_path, provide_step=False)
+    assert code == 0
+    assert result["status"] == "failed"
+    assert record is not None and record["passed"] is False
+    assert record["checks"]["motion_geometry_checked"] is False
+    assert record["checks"]["motion_collision_free"] is False
+    assert any("source_step is required" in error for error in record["errors"])
+
+
+def test_missing_or_corrupt_step_artifact_fails_closed(tmp_path: Path):
+    spec = make_spec()
+    out = tmp_path / "out"
+    out.mkdir(parents=True)
+    request = {
+        "schema": "loop.adapter-request.v1", "request_id": "req-missing-step",
+        "adapter": "assembly_kinematics",
+        "input": {"assembly_spec": spec, "source_step": "assembly.step"},
+    }
+    request_path = tmp_path / "request.json"
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ADAPTER), "--request", str(request_path), "--out", str(out)],
+        capture_output=True, text=True, check=False, timeout=60, cwd=out,
+    )
+    assert proc.returncode == 0
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    record = json.loads((out / "assembly-kinematics.json").read_text(encoding="utf-8"))
+    assert result["status"] == "failed"
+    assert record["motion"]["geometry_checked"] is False
+    assert any("missing or not a regular file" in error for error in record["errors"])
+
+    (out / "assembly.step").write_text("not a STEP file", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ADAPTER), "--request", str(request_path), "--out", str(out)],
+        capture_output=True, text=True, check=False, timeout=60, cwd=out,
+    )
+    assert proc.returncode == 0
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    record = json.loads((out / "assembly-kinematics.json").read_text(encoding="utf-8"))
+    assert result["status"] == "failed"
+    assert record["motion"]["geometry_checked"] is False
+    assert any("STEP import failed" in error or "solid count mismatch" in error for error in record["errors"])
+
+
+def test_unsafe_source_step_name_is_bad_request(tmp_path: Path):
+    out = tmp_path / "out"
+    out.mkdir()
+    request_path = tmp_path / "request.json"
+    request_path.write_text(json.dumps({
+        "schema": "loop.adapter-request.v1", "request_id": "req-bad-step",
+        "adapter": "assembly_kinematics",
+        "input": {"assembly_spec": make_spec(), "source_step": "../assembly.step"},
+    }), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ADAPTER), "--request", str(request_path), "--out", str(out)],
+        capture_output=True, text=True, check=False, timeout=30, cwd=out,
+    )
+    assert proc.returncode == 2
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert result["error"]["code"] == "bad_request"
 
 
 def test_extra_action_ignored_for_fixed_joint_but_axis_is_checked(tmp_path: Path):
@@ -277,7 +423,7 @@ def test_extra_action_ignored_for_fixed_joint_but_axis_is_checked(tmp_path: Path
     spec["joints"].append({
         "id": "frame-fixed-2", "type": "fixed", "component_id": "frame-fixed",
     })
-    code, result, _, _ = run_adapter(spec, tmp_path)
+    code, result, _, _ = run_adapter(spec, tmp_path, provide_step=False)
     # frame-fixed already has a joint.
     assert result["status"] == "failed"
     assert "already has explicit joint" in result["error"]["message"]
@@ -287,6 +433,54 @@ def test_extra_action_ignored_for_fixed_joint_but_axis_is_checked(tmp_path: Path
         "id": "fixed-bad-axis", "type": "fixed", "component_id": "frame-fixed",
         "axis": [0.0, 0.0, 0.0],
     }]
-    code, result, _, _ = run_adapter(spec, tmp_path / "second")
+    code, result, _, _ = run_adapter(spec, tmp_path / "second", provide_step=False)
     assert result["status"] == "failed"
     assert "axis must be a non-zero finite 3-vector" in result["error"]["message"]
+
+
+def test_fully_contained_moving_solid_is_detected_as_collision(tmp_path: Path):
+    # A small prismatic probe stays wholly inside a larger solid at every sample.
+    # The probe surface never intersects the cavity surface, so a triangle-contact
+    # prefilter would miss it; exact OCC common volume must catch it.
+    spec = make_spec()
+    spec["components"] += [
+        box("cavity", "wheels", "root-wheels", position=[0.4, 0.4, 0.3], size=0.2),
+        box("probe", "wheels", "root-wheels", position=[0.4, 0.4, 0.3], size=0.02),
+    ]
+    spec["joints"].append({
+        "id": "probe-slide", "type": "prismatic", "component_id": "probe",
+        "axis": [1.0, 0.0, 0.0], "lower_limit": -0.04, "upper_limit": 0.04,
+    })
+    code, result, record, _ = run_adapter(spec, tmp_path)
+    assert code == 0, result
+    assert result["status"] == "failed"
+    assert record is not None and record["passed"] is False
+    motion = record["motion"]
+    assert motion["collision_pairs"] > 0
+    assert any(
+        item["joint_id"] == "probe-slide"
+        and item["moved_instance"] == "probe"
+        and item["other_instance"] == "cavity"
+        and item["overlap_volume_m3"] > 1e-9
+        for item in motion["collisions"]
+    ), motion["collisions"]
+
+
+def test_tube_and_rod_pivot_uses_member_midpoint():
+    sys.path.insert(0, str(ADAPTER.parent))
+    import adapter as kin_adapter  # noqa: PLC0415
+
+    for kind in ("tube", "rod"):
+        comp = {
+            "id": f"{kind}-member",
+            "kind": kind,
+            "position_m": [0.0, 0.0, 0.0],
+            "parameters": {
+                "start_m": [1.0, 2.0, 3.0],
+                "end_m": [3.0, 6.0, 3.0],
+            },
+            "pattern": {"count": 2, "offset_m": [0.5, 0.0, 0.0]},
+        }
+        # Midpoint is (2, 4, 3); index 1 adds the pattern offset (0.5, 0, 0).
+        assert kin_adapter._instance_position(comp, 0) == [2.0, 4.0, 3.0]
+        assert kin_adapter._instance_position(comp, 1) == [2.5, 4.0, 3.0]

@@ -68,12 +68,13 @@ def run_agent(spec: dict[str, Any], sessions_dir: Path, timeout: float) -> dict[
 
     def evaluate(version: dict[str, Any], label: str, lookup: str) -> tuple[dict[str, Any], dict[str, Any]]:
         t0 = time.perf_counter()
-        payload = client.call_tool("evaluate_assembly", {"assembly_spec": version})
+        payload = client.call_tool("evaluate_assembly_design", {"session_id": session_id, "assembly_spec": version})
         elapsed = time.perf_counter() - t0
         manifest = payload.get("manifest") or {}
         manifest_path = payload.get("manifest_path")
         record = {
-            "attempt": len(attempts) + 1,
+            "attempt": payload.get("attempt", len(attempts) + 1),
+            "cached": bool(payload.get("cached", False)),
             "label": label,
             "lookup": lookup,
             "elapsed_s": round(elapsed, 3),
@@ -95,9 +96,24 @@ def run_agent(spec: dict[str, Any], sessions_dir: Path, timeout: float) -> dict[
         client.initialize()
         tools = client.request("tools/list").get("tools", [])
         names = sorted(str(tool.get("name")) for tool in tools if isinstance(tool, dict))
-        if "evaluate_assembly" not in names:
-            raise RuntimeError(f"evaluate_assembly tool is missing; tools={names}")
+        for required_tool in (
+            "start_assembly_session",
+            "evaluate_assembly_design",
+            "get_assembly_session",
+            "finalize_assembly",
+        ):
+            if required_tool not in names:
+                raise RuntimeError(f"{required_tool} tool is missing; tools={names}")
         summary["tools"] = names
+
+        started_session = client.call_tool(
+            "start_assembly_session",
+            {"max_iterations": 4},
+        )
+        session_id = str(started_session.get("session_id") or "")
+        if not session_id or started_session.get("remaining_attempts") != 4:
+            raise RuntimeError(f"start_assembly_session returned an invalid session: {started_session}")
+        summary["session_id"] = session_id
 
         original_length = float(spec["envelope_m"]["length"])
         if original_length <= BAD_LENGTH_M:
@@ -117,6 +133,25 @@ def run_agent(spec: dict[str, Any], sessions_dir: Path, timeout: float) -> dict[
         if not any(check in failed_checks(bad_manifest) for check in ("scale_match", "bounds_within_envelope")):
             raise RuntimeError(
                 f"scale/bounds check did not fail; failed_checks={failed_checks(bad_manifest)}"
+            )
+
+        # Repeating the identical failed spec must return the cached failed
+        # manifest with its violations and must not spend an attempt.
+        failure_cache_payload, failure_cache_manifest = evaluate(
+            bad_spec, "too-short-envelope-cached", "bad-cache"
+        )
+        if (
+            failure_cache_payload.get("cached") is not True
+            or failure_cache_payload.get("attempt") != 1
+            or failure_cache_manifest.get("passed") is not False
+            or failure_cache_manifest.get("overall_status") != "failed"
+            or not failure_cache_manifest.get("violations")
+        ):
+            raise RuntimeError("repeated failed spec did not return the cached failed manifest")
+        after_failed_cache = client.call_tool("get_assembly_session", {"session_id": session_id})
+        if after_failed_cache.get("remaining_attempts") != 3:
+            raise RuntimeError(
+                f"failed-spec cache spent an attempt: {after_failed_cache.get('remaining_attempts')}"
             )
 
         repaired = copy.deepcopy(spec)
@@ -146,21 +181,45 @@ def run_agent(spec: dict[str, Any], sessions_dir: Path, timeout: float) -> dict[
         if len(attempts) < 2:
             raise RuntimeError("agent did not make at least two real evaluations")
 
+        # A repeated identical spec comes from cache without spending an attempt.
+        cached = client.call_tool(
+            "evaluate_assembly_design",
+            {"session_id": session_id, "assembly_spec": repaired},
+        )
+        if cached.get("cached") is not True or cached.get("manifest", {}).get("passed") is not True:
+            raise RuntimeError("identical repaired spec did not hit the passing cache")
+        session_record = client.call_tool("get_assembly_session", {"session_id": session_id})
+        if session_record.get("remaining_attempts") != 2:
+            raise RuntimeError(
+                f"cache spent an attempt or session state is wrong: {session_record.get('remaining_attempts')}"
+            )
+
+        finalized = client.call_tool(
+            "finalize_assembly",
+            {"session_id": session_id, "assembly_spec": repaired},
+        )
+        if finalized.get("finalized") is not True or finalized.get("manifest", {}).get("passed") is not True:
+            raise RuntimeError("finalize_assembly did not return a verified passing manifest")
+        if finalized.get("manifest", {}).get("schema") != "loop.assembly-manifest.v2":
+            raise RuntimeError("finalized assembly manifest has an unexpected schema")
+
         summary.update(
             {
                 "ok": True,
-                "session_id": None,
+                "finalized": True,
+                "cached_repeat_verified": True,
+                "failed_cache_verified": True,
                 "final_manifest_path": manifest_path,
                 "final_manifest": good_manifest,
                 "final_spec": repaired,
-                "note": "Assembly runs are stateless in v1; there is no finalize tool. Success requires a passing manifest re-verified after the revision.",
+                "note": "Bounded assembly session: failed evaluation, cached failed repeat, repaired evaluation, cached passing repeat, and hash-verified finalize through real MCP tools.",
             }
         )
     except Exception as exc:  # noqa: BLE001 - always write a truthful summary
         summary["error"] = f"{type(exc).__name__}: {exc}"
     finally:
         summary["attempt_count"] = len(attempts)
-        summary["completed_evaluations"] = len(attempts)
+        summary["completed_evaluations"] = sum(1 for a in attempts if not a.get("cached"))
         summary["elapsed_s"] = round(time.perf_counter() - started, 3)
         try:
             client.close()
@@ -181,7 +240,7 @@ def main() -> int:
     spec = load_json(Path(args.spec))
     summary = run_agent(spec, Path(args.sessions_dir), args.timeout)
     summary["require_revision"] = bool(args.require_revision)
-    if args.require_revision and summary.get("ok") and int(summary.get("attempt_count", 0)) < 2:
+    if args.require_revision and summary.get("ok") and int(summary.get("completed_evaluations", 0)) < 2:
         summary["ok"] = False
         summary["error"] = "require_revision was set but fewer than two evaluations completed"
     summary_path = Path(args.summary_out)

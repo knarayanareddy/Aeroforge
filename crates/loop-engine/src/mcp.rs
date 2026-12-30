@@ -135,8 +135,56 @@ pub fn tool_definitions() -> Value {
             }
         },
         {
+            "name": "start_assembly_session",
+            "description": "Start a bounded multi-part assembly loop session. Each evaluate_assembly_design call supplies a complete loop.assembly-spec.v1 vehicle concept; the session fixes an optional drawing spec and an attempt budget (default 3, maximum 100).",
+            "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "max_iterations": { "type": "integer", "minimum": 1, "maximum": 100 },
+                    "drawing_spec": { "type": "object", "description": "Optional assembly drawing settings." }
+                }
+            }
+        },
+        {
+            "name": "evaluate_assembly_design",
+            "description": "Run the seven-stage assembly chain inside a session. Repeated identical specs are served from cache without spending an attempt. Failed gates return violations that the agent can repair; a failed design cannot be finalized.",
+            "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["session_id", "assembly_spec"],
+                "properties": {
+                    "session_id": { "type": "string" },
+                    "assembly_spec": { "type": "object", "description": "A loop.assembly-spec.v1 object." }
+                }
+            }
+        },
+        {
+            "name": "get_assembly_session",
+            "description": "Return the durable assembly session record: history, best passing manifest, remaining attempts, and status.",
+            "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["session_id"],
+                "properties": { "session_id": { "type": "string" } }
+            }
+        },
+        {
+            "name": "finalize_assembly",
+            "description": "Finalize an assembly only when this exact assembly spec has a passing seven-stage manifest in the session. Re-verifies the input hash and every hashed artifact on disk. Fails for skipped stages, failed gates, or tampered artifacts.",
+            "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["session_id", "assembly_spec"],
+                "properties": {
+                    "session_id": { "type": "string" },
+                    "assembly_spec": { "type": "object", "description": "A loop.assembly-spec.v1 object." }
+                }
+            }
+        },
+        {
             "name": "evaluate_assembly",
-            "description": "Run the deterministic multi-part assembly chain (assembly_build -> independent assembly_check -> assembly_integrity -> assembly_interference -> assembly_kinematics -> vehicle_fea -> assembly_draw -> manifest) for one loop.assembly-spec.v1 vehicle concept. Stateless: each call writes its own run directory and returns the assembly manifest and path. Any positive part-to-part overlap fails the run. Geometry, mass, kinematics, and coarse frame FEA are preliminary screening data, never an airworthiness, road-legality, or manufacturing release.",
+            "description": "Stateless one-shot form of the deterministic multi-part assembly chain (assembly_build -> independent assembly_check -> assembly_integrity -> assembly_interference -> assembly_kinematics -> vehicle_fea -> assembly_draw -> manifest) for one loop.assembly-spec.v1 vehicle concept. Any positive part-to-part overlap or motion collision fails the run. Geometry, mass, kinematics, and coarse frame FEA are preliminary screening data, never an airworthiness, road-legality, or manufacturing release.",
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
@@ -223,7 +271,7 @@ pub fn handle_jsonrpc(server: &ToolServer, request: &Value) -> Option<Value> {
                         "name": "loop-engine",
                         "version": env!("CARGO_PKG_VERSION")
                     },
-                    "instructions": "Use start_session, evaluate_design, get_session, and finalize_design for mounting plates. Use evaluate_assembly for to-scale multi-part vehicle assemblies. Pass/fail is decided only by deterministic gates."
+                    "instructions": "Use start_session, evaluate_design, get_session, and finalize_design for mounting plates. Use start_assembly_session, evaluate_assembly_design, get_assembly_session, and finalize_assembly for bounded vehicle assembly loops, or evaluate_assembly for a stateless run. Pass/fail is decided only by deterministic gates."
                 }),
             )
         }
@@ -249,6 +297,10 @@ pub fn handle_jsonrpc(server: &ToolServer, request: &Value) -> Option<Value> {
                     "evaluate_design" => server.evaluate_design(arguments),
                     "get_session" => server.get_session(arguments),
                     "finalize_design" => server.finalize_design(arguments),
+                    "start_assembly_session" => server.start_assembly_session(arguments),
+                    "evaluate_assembly_design" => server.evaluate_assembly_design(arguments),
+                    "get_assembly_session" => server.get_assembly_session(arguments),
+                    "finalize_assembly" => server.finalize_assembly(arguments),
                     "evaluate_assembly" => server.evaluate_assembly(arguments),
                     other => Err(ToolError::new(
                         "unknown_tool",

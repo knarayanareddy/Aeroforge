@@ -119,8 +119,12 @@ def validate_record(pack: str, record: dict[str, Any], elapsed_s: float) -> dict
         errors.append(f"adapter passed must be true, got {record.get('passed')!r}")
     if record.get("errors"):
         errors.append(f"adapter errors: {record.get('errors')}")
-    if set(checks) != {"mapped_solids", "no_interference", "prefilter_complete"} or any(v is not True for v in checks.values()):
-        errors.append(f"checks must be all true, got {checks!r}")
+    if set(checks) != {"mapped_solids", "no_interference", "prefilter_complete", "contacts_classified", "required_mates_present"} or any(v is not True for v in checks.values()):
+        errors.append(f"checks must be all required checks true, got {checks!r}")
+    if not isinstance(record.get("unexpected_contacts"), list):
+        errors.append("unexpected_contacts must be reported as a list (flagged, not hidden)")
+    if record.get("missing_required_mates"):
+        errors.append(f"missing required mates: {record.get('missing_required_mates')[:5]}")
     if summary.get("full_exact_scan") is not True:
         errors.append(f"full_exact_scan must be true in strict mode, got {summary.get('full_exact_scan')!r}")
     pairs_count = summary.get("interference_pairs")

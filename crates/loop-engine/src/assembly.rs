@@ -35,32 +35,38 @@ const MASS_REL_TOL: f64 = 0.005;
 const COG_TOL_M: f64 = 1e-6;
 const SCALE_MIN: f64 = 0.98;
 const SCALE_MAX: f64 = 1.002;
-const REQUIRED_INTEGRITY_CHECKS: [&str; 5] = [
+pub(crate) const REQUIRED_INTEGRITY_CHECKS: [&str; 5] = [
     "mapped_solids",
     "mass_match",
     "cog_inside_envelope",
     "inertia_positive",
     "hierarchy_valid",
 ];
-const REQUIRED_INTERFERENCE_CHECKS: [&str; 3] = [
+pub(crate) const REQUIRED_INTERFERENCE_CHECKS: [&str; 5] = [
     "mapped_solids",
     "no_interference",
     "prefilter_complete",
+    "contacts_classified",
+    "required_mates_present",
 ];
-const REQUIRED_KINEMATICS_CHECKS: [&str; 6] = [
+pub(crate) const REQUIRED_KINEMATICS_CHECKS: [&str; 8] = [
     "spec_valid",
     "connected",
     "acyclic",
     "mobility_nonnegative",
     "joints_mapped",
     "rom_finite",
+    "motion_geometry_checked",
+    "motion_collision_free",
 ];
-const REQUIRED_VEHICLE_FEA_CHECKS: [&str; 5] = [
+pub(crate) const REQUIRED_VEHICLE_FEA_CHECKS: [&str; 7] = [
     "model_valid",
     "solved_all_cases",
     "reaction_balance",
     "finite_results",
     "stress_screen",
+    "buckling_screen",
+    "modal_results",
 ];
 const REQUIRED_DRAWING_VIEWS: [&str; 3] = ["top", "side", "front"];
 const REQUIRED_DRAWING_ARTIFACTS: [&str; 3] = [
@@ -68,7 +74,7 @@ const REQUIRED_DRAWING_ARTIFACTS: [&str; 3] = [
     "assembly_drawing.pdf",
     "assembly_drawing.json",
 ];
-const REQUIRED_QA_CHECKS: [&str; 9] = [
+pub(crate) const REQUIRED_QA_CHECKS: [&str; 9] = [
     "valid_solids",
     "solid_count_match",
     "bounds_within_envelope",
@@ -1089,6 +1095,7 @@ pub fn run_assembly_evaluation(
             "assembly_kinematics",
             AdapterInput {
                 assembly_spec: Some(spec_value.clone()),
+                source_step: Some("assembly.step".to_string()),
                 ..Default::default()
             },
         );
@@ -1098,7 +1105,7 @@ pub fn run_assembly_evaluation(
             "assembly_kinematics",
             "assembly_kinematics",
             &kinematics_request,
-            &[],
+            &[("assembly.step", &model_step)],
             config.assembly_timeout,
         )?;
         let kinematics_engine = Some(kinematics.result.engine.clone());
@@ -1196,7 +1203,7 @@ pub fn run_assembly_evaluation(
         checks.push(CheckResult::new(
             "kinematics_passed",
             record_passed,
-            "kinematics record reports passed=true, all six checks true, and no errors"
+            "kinematics record reports passed=true, all required checks true, and no errors"
                 .to_string(),
         ));
         for name in REQUIRED_KINEMATICS_CHECKS {
@@ -1251,6 +1258,7 @@ pub fn run_assembly_evaluation(
             "vehicle_fea",
             AdapterInput {
                 assembly_spec: Some(spec_value.clone()),
+                source_step: Some("assembly.step".to_string()),
                 ..Default::default()
             },
         );
@@ -1260,7 +1268,7 @@ pub fn run_assembly_evaluation(
             "vehicle_fea",
             "vehicle_fea",
             &fea_request,
-            &[],
+            &[("assembly.step", &model_step)],
             config.assembly_timeout,
         )?;
         let fea_engine = Some(fea.result.engine.clone());
@@ -1378,7 +1386,7 @@ pub fn run_assembly_evaluation(
         checks.push(CheckResult::new(
             "vehicle_fea_passed",
             record_passed,
-            "vehicle FEA record reports passed=true, all five checks true, and no errors"
+            "vehicle FEA record reports passed=true, all required checks true, and no errors"
                 .to_string(),
         ));
         for name in REQUIRED_VEHICLE_FEA_CHECKS {
@@ -1665,7 +1673,14 @@ pub fn run_assembly_evaluation(
                 .and_then(Value::as_bool)
                 == Some(true);
         let drawing_checks = drawing_value.get("checks").and_then(Value::as_object);
-        let drawing_annotation_checks = ["dimensions_annotated", "tolerance_stack_computed", "checker_approval_pending"]
+        let drawing_annotation_checks = [
+            "dimensions_annotated",
+            "tolerance_stack_computed",
+            "checker_approval_pending",
+            "section_views",
+            "dimension_remeasurement",
+            "step_reimported",
+        ]
             .iter()
             .all(|name| {
                 drawing_checks
@@ -1891,8 +1906,8 @@ pub fn run_assembly_evaluation(
             "Stages run in order: assembly_build, assembly_check, assembly_integrity, assembly_interference, assembly_kinematics, vehicle_fea, assembly_draw. Every stage must pass for the manifest to pass.".to_string(),
             "Mass is a BOM screening roll-up of analytic component volume times nominal material density. STEP carries geometry, not material assignments.".to_string(),
             "assembly_integrity reports mapped solid mass, centre of mass, inertia, and hierarchy. assembly_interference then checks part-to-part interference and contact; any positive overlap volume fails the manifest.".to_string(),
-            "assembly_kinematics checks joint topology, mobility, and single-joint range-of-motion samples only; it is not dynamics, collision, or swept-volume validation.".to_string(),
-            "vehicle_fea is a deterministic reduced-order 3-D frame model built from the pack: coarse global screening only, not detailed shell/solid FEA, design allowables, or certification.".to_string(),
+            "assembly_kinematics checks joint topology, mobility, and range-of-motion sampling on re-imported STEP solids, including swept/travel collision and minimum-clearance checks; it is not dynamics or a mechanism lifecycle validation.".to_string(),
+            "vehicle_fea is a deterministic reduced-order 3-D frame model derived from the STEP geometry and spec: coarse global screening with static load cases, Euler buckling and modal screening, not detailed shell/solid FEA, design allowables, or certification.".to_string(),
             "assembly_draw produces an annotated concept general-arrangement sheet from real STEP hidden-line views. Dimensions and GD&T are reference only, the tolerance stack-up is an assumption, checker approval is pending, and the sheet is not a manufacturing drawing.".to_string(),
             "Full-vehicle CAM planning, human checker or machinist approval, certification, road legality, and airworthiness are not established by this assembly run.".to_string(),
             "No pass/fail decision is made by an LLM; every gate is deterministic code.".to_string(),
@@ -2044,7 +2059,7 @@ fn validate_drawing_shape(record: &Value) -> Result<bool, EngineError> {
             )));
         }
     }
-    for field in ["totals", "files", "title_block", "extents_m", "gdt", "tolerance_stack", "review"] {
+    for field in ["totals", "files", "title_block", "extents_m", "gdt", "tolerance_stack", "review", "measurement", "checks"] {
         if !record.get(field).map(Value::is_object).unwrap_or(false) {
             return Err(controller_error(format!(
                 "assembly_drawing.json {field} must be an object"
@@ -2055,6 +2070,24 @@ fn validate_drawing_shape(record: &Value) -> Result<bool, EngineError> {
         return Err(controller_error(
             "assembly_drawing.json warning must be a string",
         ));
+    }
+    if record
+        .get("measurement")
+        .and_then(|m| m.get("remeasurement_verified"))
+        .and_then(Value::as_bool)
+        != Some(true)
+    {
+        return Err(controller_error(
+            "assembly_drawing.json measurement.remeasurement_verified must be true",
+        ));
+    }
+    let drawn_checks = record.get("checks").and_then(Value::as_object).unwrap();
+    for field in ["section_views", "dimension_remeasurement", "step_reimported", "checker_approval_pending"] {
+        if drawn_checks.get(field).and_then(Value::as_bool) != Some(true) {
+            return Err(controller_error(format!(
+                "assembly_drawing.json checks.{field} must be true"
+            )));
+        }
     }
     Ok(true)
 }
@@ -2091,7 +2124,14 @@ fn validate_interference_shape(record: &Value) -> Result<bool, EngineError> {
             )));
         }
     }
-    for field in ["pairs", "touching_pairs", "errors"] {
+    for field in [
+        "pairs",
+        "touching_pairs",
+        "errors",
+        "unexpected_contacts",
+        "required_mates",
+        "missing_required_mates",
+    ] {
         if !record.get(field).map(Value::is_array).unwrap_or(false) {
             return Err(controller_error(format!(
                 "assembly-interference.json {field} must be an array"

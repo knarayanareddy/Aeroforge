@@ -1,0 +1,296 @@
+{
+  "airbus_a380_800.json": {
+    "assembly_id": "airbus-a380-800-concept",
+    "bom_geometry_check": {
+      "all_component_quantities_match_instances": true,
+      "scheduled_components": 31
+    },
+    "families": {
+      "bolt": {
+        "components": [
+          {
+            "id": "cabin.main_bin_bolt.l",
+            "quantity": 10
+          },
+          {
+            "id": "cabin.main_bin_bolt.r",
+            "quantity": 10
+          },
+          {
+            "id": "cabin.upper_bin_bolt.l",
+            "quantity": 8
+          },
+          {
+            "id": "cabin.upper_bin_bolt.r",
+            "quantity": 8
+          },
+          {
+            "id": "payload.cargo_floor_bolt.l",
+            "quantity": 12
+          },
+          {
+            "id": "payload.cargo_floor_bolt.r",
+            "quantity": 12
+          },
+          {
+            "id": "payload.container_tie_down_bolt.l",
+            "quantity": 10
+          },
+          {
+            "id": "payload.container_tie_down_bolt.r",
+            "quantity": 10
+          },
+          {
+            "id": "propulsion.a388_inboard_l.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_inboard_r.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_l.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_r.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "systems.hydraulic_clamp_bolt.l",
+            "quantity": 14
+          },
+          {
+            "id": "systems.hydraulic_clamp_bolt.r",
+            "quantity": 14
+          },
+          {
+            "id": "wing.flap_hinge_bolt.l",
+            "quantity": 6
+          },
+          {
+            "id": "wing.flap_hinge_bolt.r",
+            "quantity": 6
+          }
+        ],
+        "total_instances": 136
+      },
+      "lockbolt": {
+        "components": [
+          {
+            "id": "wing.upper_lockbolt_row.l",
+            "quantity": 10
+          },
+          {
+            "id": "wing.upper_lockbolt_row.r",
+            "quantity": 10
+          }
+        ],
+        "total_instances": 20
+      },
+      "nut": {
+        "components": [
+          {
+            "id": "propulsion.a388_inboard_l.pylon_mount_nut",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_inboard_r.pylon_mount_nut",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_l.pylon_mount_nut",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_r.pylon_mount_nut",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 16
+      },
+      "rivet": {
+        "components": [
+          {
+            "id": "empennage.fin_rivet_row",
+            "quantity": 10
+          },
+          {
+            "id": "empennage.stab_rivet_row.l",
+            "quantity": 8
+          },
+          {
+            "id": "empennage.stab_rivet_row.r",
+            "quantity": 8
+          },
+          {
+            "id": "wing.skin_rivet_row.l",
+            "quantity": 10
+          },
+          {
+            "id": "wing.skin_rivet_row.r",
+            "quantity": 10
+          }
+        ],
+        "total_instances": 46
+      },
+      "washer": {
+        "components": [
+          {
+            "id": "propulsion.a388_inboard_l.pylon_mount_washer",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_inboard_r.pylon_mount_washer",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_l.pylon_mount_washer",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.a388_outboard_r.pylon_mount_washer",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 16
+      }
+    },
+    "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
+    "schema": "loop.fastener-schedule.v1",
+    "total_component_instances": 2983,
+    "total_scheduled_instances": 234,
+    "vehicle_class": "airliner"
+  },
+  "boeing_757_200.json": {
+    "assembly_id": "boeing-757-200-concept",
+    "bom_geometry_check": {
+      "all_component_quantities_match_instances": true,
+      "scheduled_components": 23
+    },
+    "families": {
+      "bolt": {
+        "components": [
+          {
+            "id": "cabin.overhead_bin_bolt.l",
+            "quantity": 8
+          },
+          {
+            "id": "cabin.overhead_bin_bolt.r",
+            "quantity": 8
+          },
+          {
+            "id": "payload.container_tie_down_bolt.l",
+            "quantity": 10
+          },
+          {
+            "id": "payload.container_tie_down_bolt.r",
+            "quantity": 10
+          },
+          {
+            "id": "propulsion.b752_l.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.b752_r.pylon_mount_bolt",
+            "quantity": 4
+          },
+          {
+            "id": "systems.hydraulic_clamp_bolt.l",
+            "quantity": 10
+          },
+          {
+            "id": "systems.hydraulic_clamp_bolt.r",
+            "quantity": 10
+          },
+          {
+            "id": "wing.flap_hinge_bolt.l",
+            "quantity": 6
+          },
+          {
+            "id": "wing.flap_hinge_bolt.r",
+            "quantity": 6
+          }
+        ],
+        "total_instances": 76
+      },
+      "lockbolt": {
+        "components": [
+          {
+            "id": "fuselage.window_plug_lockbolt.l",
+            "quantity": 20
+          },
+          {
+            "id": "fuselage.window_plug_lockbolt.r",
+            "quantity": 20
+          },
+          {
+            "id": "wing.upper_lockbolt_row.l",
+            "quantity": 8
+          },
+          {
+            "id": "wing.upper_lockbolt_row.r",
+            "quantity": 8
+          }
+        ],
+        "total_instances": 56
+      },
+      "nut": {
+        "components": [
+          {
+            "id": "propulsion.b752_l.pylon_mount_nut",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.b752_r.pylon_mount_nut",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 8
+      },
+      "rivet": {
+        "components": [
+          {
+            "id": "empennage.fin_rivet_row",
+            "quantity": 10
+          },
+          {
+            "id": "empennage.stab_rivet_row.l",
+            "quantity": 8
+          },
+          {
+            "id": "empennage.stab_rivet_row.r",
+            "quantity": 8
+          },
+          {
+            "id": "wing.skin_rivet_row.l",
+            "quantity": 8
+          },
+          {
+            "id": "wing.skin_rivet_row.r",
+            "quantity": 8
+          }
+        ],
+        "total_instances": 42
+      },
+      "washer": {
+        "components": [
+          {
+            "id": "propulsion.b752_l.pylon_mount_washer",
+            "quantity": 4
+          },
+          {
+            "id": "propulsion.b752_r.pylon_mount_washer",
+            "quantity": 4
+          }
+        ],
+        "total_instances": 8
+      }
+    },
+    "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
+    "schema": "loop.fastener-schedule.v1",
+    "total_component_instances": 1360,
+    "total_scheduled_instances": 190,
+    "vehicle_class": "airliner"
+  }
+}

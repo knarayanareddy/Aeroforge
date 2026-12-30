@@ -255,7 +255,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.l",
+      "parent": "wing.l",
       "part_number": "B752-WIN-0003",
       "pattern": {
         "count": 1,
@@ -289,7 +289,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.l",
+      "parent": "wing.l",
       "part_number": "B752-WIN-0004",
       "pattern": {
         "count": 1,
@@ -323,7 +323,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.l",
+      "parent": "wing.l",
       "part_number": "B752-WIN-0005",
       "pattern": {
         "count": 1,
@@ -428,7 +428,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.r",
+      "parent": "wing.r",
       "part_number": "B752-WIN-0008",
       "pattern": {
         "count": 1,
@@ -462,7 +462,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.r",
+      "parent": "wing.r",
       "part_number": "B752-WIN-0009",
       "pattern": {
         "count": 1,
@@ -496,7 +496,7 @@
           0.38
         ]
       },
-      "parent": "wing.flap_outboard.r",
+      "parent": "wing.r",
       "part_number": "B752-WIN-0010",
       "pattern": {
         "count": 1,
@@ -3042,21 +3042,21 @@
     },
     {
       "id": "propulsion.b752_l.fan",
-      "kind": "rod",
+      "kind": "wheel",
       "material_id": "titanium_ti6al4v",
       "name": "b752_l fan disk",
       "parameters": {
-        "diameter_m": 2.02,
-        "end_m": [
-          15.1438,
-          -5.7,
-          2.95
-        ],
-        "start_m": [
-          15.0838,
-          -5.7,
-          2.95
-        ]
+        "hub_diameter_m": 0.5656000000000001,
+        "hub_width_m": 0.051,
+        "outer_diameter_m": 2.02,
+        "rim_diameter_m": 1.6967999999999999,
+        "rim_inner_diameter_m": 1.5756000000000001,
+        "rim_width_m": 0.054,
+        "spoke_count": 14,
+        "spoke_depth_m": 0.03,
+        "spoke_width_m": 0.0808,
+        "tire_thickness_m": 0.020999999999999998,
+        "width_m": 0.06
       },
       "parent": "propulsion.b752_l.nacelle",
       "part_number": "B752-PRO-0002",
@@ -3069,14 +3069,14 @@
         ]
       },
       "position_m": [
-        0.0,
-        0.0,
-        0.0
+        15.1138,
+        -5.7,
+        2.95
       ],
       "rotation_deg": [
         0.0,
         0.0,
-        0.0
+        90.0
       ],
       "subsystem": "propulsion"
     },
@@ -3602,21 +3602,21 @@
     },
     {
       "id": "propulsion.b752_r.fan",
-      "kind": "rod",
+      "kind": "wheel",
       "material_id": "titanium_ti6al4v",
       "name": "b752_r fan disk",
       "parameters": {
-        "diameter_m": 2.02,
-        "end_m": [
-          15.1438,
-          5.7,
-          2.95
-        ],
-        "start_m": [
-          15.0838,
-          5.7,
-          2.95
-        ]
+        "hub_diameter_m": 0.5656000000000001,
+        "hub_width_m": 0.051,
+        "outer_diameter_m": 2.02,
+        "rim_diameter_m": 1.6967999999999999,
+        "rim_inner_diameter_m": 1.5756000000000001,
+        "rim_width_m": 0.054,
+        "spoke_count": 14,
+        "spoke_depth_m": 0.03,
+        "spoke_width_m": 0.0808,
+        "tire_thickness_m": 0.020999999999999998,
+        "width_m": 0.06
       },
       "parent": "propulsion.b752_r.nacelle",
       "part_number": "B752-PRO-0017",
@@ -3629,14 +3629,14 @@
         ]
       },
       "position_m": [
-        0.0,
-        0.0,
-        0.0
+        15.1138,
+        5.7,
+        2.95
       ],
       "rotation_deg": [
         0.0,
         0.0,
-        0.0
+        90.0
       ],
       "subsystem": "propulsion"
     },
@@ -4333,7 +4333,7 @@
           0.05
         ]
       },
-      "parent": "landing_gear.nose_drag_brace",
+      "parent": "landing_gear.nose_wheel",
       "part_number": "B752-LAN-0006",
       "pattern": {
         "count": 1,
@@ -4367,7 +4367,7 @@
           0.05
         ]
       },
-      "parent": "landing_gear.nose_drag_brace",
+      "parent": "landing_gear.nose_wheel",
       "part_number": "B752-LAN-0007",
       "pattern": {
         "count": 1,
@@ -9026,7 +9026,7 @@
           5.1
         ]
       },
-      "parent": "fuselage.passenger_door.l",
+      "parent": "fuselage.cabin",
       "part_number": "B752-FUS-0031",
       "pattern": {
         "count": 4,
@@ -9460,7 +9460,7 @@
           5.1
         ]
       },
-      "parent": "fuselage.passenger_door.r",
+      "parent": "fuselage.cabin",
       "part_number": "B752-FUS-0033",
       "pattern": {
         "count": 4,
@@ -9715,6 +9715,826 @@
         0.0
       ],
       "subsystem": "empennage"
+    },
+    {
+      "id": "landing_gear.main_trunnion.l",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "L main gear wing trunnion",
+      "parameters": {
+        "diameter_m": 0.1,
+        "end_m": [
+          21.55,
+          -3.25,
+          4.3
+        ],
+        "start_m": [
+          21.7,
+          -3.25,
+          3.42
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0028",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_trunnion.r",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "R main gear wing trunnion",
+      "parameters": {
+        "diameter_m": 0.1,
+        "end_m": [
+          21.55,
+          3.25,
+          4.3
+        ],
+        "start_m": [
+          21.7,
+          3.25,
+          3.42
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0029",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "propulsion.b752_l.gearbox_input_seal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "propulsion.b752_l gearbox input seal",
+      "parameters": {
+        "diameter_m": 0.032,
+        "end_m": [
+          15.0318,
+          -5.7,
+          1.6889062500000003
+        ],
+        "start_m": [
+          15.017800000000001,
+          -5.7,
+          1.6889062500000003
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0035",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.gearbox_housing_gasket",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "propulsion.b752_l gearbox housing gasket",
+      "parameters": {
+        "size_m": [
+          0.012,
+          0.12,
+          0.12
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0036",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.941799999999999,
+        -5.7,
+        1.6889062500000003
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.pylon_mount_washer",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "propulsion.b752_l pylon mount washer row",
+      "parameters": {
+        "diameter_m": 0.034,
+        "end_m": [
+          15.779666666666667,
+          -4.7515,
+          6.7825000000000015
+        ],
+        "start_m": [
+          15.779666666666667,
+          -4.7515,
+          6.777500000000001
+        ]
+      },
+      "parent": "propulsion.b752_l.pylon",
+      "part_number": "B752-PRO-0037",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_l.fuel_boost_pump",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "propulsion.b752_l fuel boost pump",
+      "parameters": {
+        "size_m": [
+          0.18,
+          0.14,
+          0.14
+        ]
+      },
+      "parent": "propulsion.b752_l.nacelle",
+      "part_number": "B752-PRO-0038",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.7918,
+        -5.7,
+        2.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.gearbox_input_seal",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "propulsion.b752_r gearbox input seal",
+      "parameters": {
+        "diameter_m": 0.032,
+        "end_m": [
+          15.0318,
+          5.7,
+          1.6889062500000003
+        ],
+        "start_m": [
+          15.017800000000001,
+          5.7,
+          1.6889062500000003
+        ]
+      },
+      "parent": "propulsion.b752_r.nacelle",
+      "part_number": "B752-PRO-0039",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.gearbox_housing_gasket",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "propulsion.b752_r gearbox housing gasket",
+      "parameters": {
+        "size_m": [
+          0.012,
+          0.12,
+          0.12
+        ]
+      },
+      "parent": "propulsion.b752_r.nacelle",
+      "part_number": "B752-PRO-0040",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        15.941799999999999,
+        5.7,
+        1.6889062500000003
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.pylon_mount_washer",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "propulsion.b752_r pylon mount washer row",
+      "parameters": {
+        "diameter_m": 0.034,
+        "end_m": [
+          15.779666666666667,
+          4.7515,
+          6.7825000000000015
+        ],
+        "start_m": [
+          15.779666666666667,
+          4.7515,
+          6.777500000000001
+        ]
+      },
+      "parent": "propulsion.b752_r.pylon",
+      "part_number": "B752-PRO-0041",
+      "pattern": {
+        "count": 4,
+        "offset_m": [
+          0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "propulsion.b752_r.fuel_boost_pump",
+      "kind": "box",
+      "material_id": "aluminum_6061_t6",
+      "name": "propulsion.b752_r fuel boost pump",
+      "parameters": {
+        "size_m": [
+          0.18,
+          0.14,
+          0.14
+        ]
+      },
+      "parent": "propulsion.b752_r.nacelle",
+      "part_number": "B752-PRO-0042",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.7918,
+        5.7,
+        2.95
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "propulsion"
+    },
+    {
+      "id": "fuselage.passenger_door.l_seal.l",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "L cabin door seal",
+      "parameters": {
+        "diameter_m": 0.02,
+        "end_m": [
+          39.787,
+          -1.9386232083390902,
+          6.072579084967397
+        ],
+        "start_m": [
+          39.787,
+          -1.9386232083390902,
+          5.472579084967397
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0034",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "payload.cargo_door_gasket.l",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "L cargo door gasket",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          19.7185,
+          0.0,
+          2.678
+        ],
+        "start_m": [
+          19.7185,
+          0.0,
+          2.178
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0009",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "systems.wiring_branch.l",
+      "kind": "tube",
+      "material_id": "copper_wire",
+      "name": "L wiring branch",
+      "parameters": {
+        "end_m": [
+          16.174,
+          0.0,
+          2.2693333333333334
+        ],
+        "outer_diameter_m": 0.024,
+        "start_m": [
+          15.574,
+          0.0,
+          2.2693333333333334
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "systems.electrical_tray.l",
+      "part_number": "B752-SYS-0035",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.hydraulic_branch.l",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "L hydraulic branch",
+      "parameters": {
+        "end_m": [
+          12.1685,
+          0.0,
+          2.2713333333333336
+        ],
+        "outer_diameter_m": 0.03,
+        "start_m": [
+          11.7185,
+          0.0,
+          2.2713333333333336
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "parent": "systems.air_conditioning_pack_l",
+      "part_number": "B752-SYS-0036",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "fuselage.passenger_door.r_seal.r",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "R cabin door seal",
+      "parameters": {
+        "diameter_m": 0.02,
+        "end_m": [
+          39.787,
+          1.9386232083390902,
+          6.072579084967397
+        ],
+        "start_m": [
+          39.787,
+          1.9386232083390902,
+          5.472579084967397
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0035",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "payload.cargo_door_gasket.r",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "R cargo door gasket",
+      "parameters": {
+        "diameter_m": 0.018,
+        "end_m": [
+          19.7185,
+          4.753499999999999,
+          2.678
+        ],
+        "start_m": [
+          19.7185,
+          4.753499999999999,
+          2.178
+        ]
+      },
+      "parent": "payload.cargo_door.l",
+      "part_number": "B752-PAY-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "payload"
+    },
+    {
+      "id": "systems.wiring_branch.r",
+      "kind": "tube",
+      "material_id": "copper_wire",
+      "name": "R wiring branch",
+      "parameters": {
+        "end_m": [
+          20.067,
+          4.752749999999999,
+          6.780000000000001
+        ],
+        "outer_diameter_m": 0.024,
+        "start_m": [
+          19.467,
+          4.752749999999999,
+          6.780000000000001
+        ],
+        "wall_thickness_m": 0.002
+      },
+      "parent": "systems.electrical_tray.r",
+      "part_number": "B752-SYS-0037",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "systems.hydraulic_branch.r",
+      "kind": "tube",
+      "material_id": "titanium_ti6al4v",
+      "name": "R hydraulic branch",
+      "parameters": {
+        "end_m": [
+          16.074,
+          0.0,
+          0.017
+        ],
+        "outer_diameter_m": 0.03,
+        "start_m": [
+          15.624,
+          0.0,
+          0.017
+        ],
+        "wall_thickness_m": 0.003
+      },
+      "parent": "systems.air_conditioning_pack_r",
+      "part_number": "B752-SYS-0038",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "systems"
+    },
+    {
+      "id": "landing_gear.nose_hub_bearing",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "Nose Hub Bearing bearing",
+      "parameters": {
+        "diameter_m": 0.08,
+        "end_m": [
+          3.998,
+          0.01,
+          0.46
+        ],
+        "start_m": [
+          3.998,
+          -0.01,
+          0.46
+        ]
+      },
+      "parent": "landing_gear.nose_wheel",
+      "part_number": "B752-LAN-0030",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_hub_bearing.l",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "L bearing",
+      "parameters": {
+        "diameter_m": 0.08,
+        "end_m": [
+          20.407999999999998,
+          -3.24,
+          0.55
+        ],
+        "start_m": [
+          20.407999999999998,
+          -3.26,
+          0.55
+        ]
+      },
+      "parent": "landing_gear.main_strut.l",
+      "part_number": "B752-LAN-0031",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
+    },
+    {
+      "id": "landing_gear.main_hub_bearing.r",
+      "kind": "rod",
+      "material_id": "steel_1018_nominal",
+      "name": "R bearing",
+      "parameters": {
+        "diameter_m": 0.08,
+        "end_m": [
+          20.407999999999998,
+          3.26,
+          0.55
+        ],
+        "start_m": [
+          20.407999999999998,
+          3.24,
+          0.55
+        ]
+      },
+      "parent": "landing_gear.main_strut.r",
+      "part_number": "B752-LAN-0032",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "landing_gear"
     }
   ],
   "description": "Preliminary, to-scale 2-engine narrow-body airliner concept: fuselage shells, swept wings, empennage, engines, landing gear, windows, doors, 200 seats, cargo, and systems. Concept geometry for the loop engine; not OEM data and not airworthy.",
@@ -9798,16 +10618,16 @@
     {
       "axis": [
         0.0,
-        1.0,
-        0.0
+        0.0,
+        1.0
       ],
       "component_id": "wing.spoiler.l",
       "component_index": 0,
       "id": "j.spoiler.l",
       "lower_limit": 0.0,
       "parent_id": "wing.l",
-      "type": "revolute",
-      "upper_limit": 0.7
+      "type": "prismatic",
+      "upper_limit": 0.12
     },
     {
       "axis": [
@@ -9847,7 +10667,7 @@
       "component_index": 0,
       "id": "j.main_gear_retract.l",
       "lower_limit": 0.0,
-      "parent_id": "landing_gear.nose_wheel",
+      "parent_id": "landing_gear.main_trunnion.l",
       "type": "revolute",
       "upper_limit": 1.45
     },
@@ -9868,58 +10688,58 @@
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        -1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.l",
       "component_index": 0,
       "id": "j.passenger_door.l.0",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        -1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.l",
       "component_index": 1,
       "id": "j.passenger_door.l.1",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        -1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.l",
       "component_index": 2,
       "id": "j.passenger_door.l.2",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        -1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.l",
       "component_index": 3,
       "id": "j.passenger_door.l.3",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
@@ -9994,16 +10814,16 @@
     {
       "axis": [
         0.0,
-        1.0,
-        0.0
+        0.0,
+        1.0
       ],
       "component_id": "wing.spoiler.r",
       "component_index": 0,
       "id": "j.spoiler.r",
       "lower_limit": 0.0,
       "parent_id": "wing.r",
-      "type": "revolute",
-      "upper_limit": 0.7
+      "type": "prismatic",
+      "upper_limit": 0.12
     },
     {
       "axis": [
@@ -10043,7 +10863,7 @@
       "component_index": 0,
       "id": "j.main_gear_retract.r",
       "lower_limit": 0.0,
-      "parent_id": "landing_gear.nose_wheel",
+      "parent_id": "landing_gear.main_trunnion.r",
       "type": "revolute",
       "upper_limit": 1.45
     },
@@ -10064,58 +10884,58 @@
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.r",
       "component_index": 0,
       "id": "j.passenger_door.r.0",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.r",
       "component_index": 1,
       "id": "j.passenger_door.r.1",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.r",
       "component_index": 2,
       "id": "j.passenger_door.r.2",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
         0.0,
-        0.0,
-        1.0
+        1.0,
+        0.0
       ],
       "component_id": "fuselage.passenger_door.r",
       "component_index": 3,
       "id": "j.passenger_door.r.3",
       "lower_limit": 0.0,
       "parent_id": "fuselage.cabin",
-      "type": "revolute",
-      "upper_limit": 1.6
+      "type": "prismatic",
+      "upper_limit": 0.3
     },
     {
       "axis": [
@@ -10157,7 +10977,7 @@
       "lower_limit": 0.0,
       "parent_id": "landing_gear.nose_wheel",
       "type": "revolute",
-      "upper_limit": 1.45
+      "upper_limit": 0.45
     }
   ],
   "mass_budget_kg": 115680.0,

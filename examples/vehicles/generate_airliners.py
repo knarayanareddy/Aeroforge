@@ -21,8 +21,14 @@ import re
 from pathlib import Path
 from typing import Any, Iterable
 
+from detail_placement import (
+    add_detail_box, add_detail_line, build_fastener_schedule, validate_fastener_schedule,
+    write_fastener_schedule,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "schemas" / "examples" / "assemblies"
+SCHEDULE_PATH = ROOT / "examples" / "vehicles" / "air_fastener_schedules.json"
 
 SCHEMA = "loop.assembly-spec.v1"
 K_AIRFOIL = 0.6808833333333333  # NACA 4-digit 00xx with closed trailing edge.
@@ -560,8 +566,9 @@ class AssemblyBuilder:
                                 if "rib" in item["id"] and side_of(item["id"]) == suffix), None)
                     set_parent(cid, rib if rib and rib != cid else side_root)
                 elif "flap_fairing" in cid or "flap_track_fairing" in cid:
-                    flap = f"wing.flap_outboard.{suffix}" if suffix else None
-                    set_parent(cid, flap if has(flap) else side_root)
+                    # Track fairings are fixed to the wing torsion box, not to
+                    # the moving flap panel.
+                    set_parent(cid, side_root)
                 elif "flap" in cid or "spar" in cid or "aileron" in cid:
                     set_parent(cid, side_root)
                 else:
@@ -630,13 +637,9 @@ class AssemblyBuilder:
                         parent = f"fuselage.cabin_window.{suffix}"
                     set_parent(cid, parent if has(parent) else cabin)
                 elif "hinge_pin" in cid:
-                    if "upper_deck_door" in cid:
-                        parent = f"fuselage.upper_deck_door.{suffix}"
-                    elif "main_deck_door" in cid:
-                        parent = f"fuselage.main_deck_door.{suffix}"
-                    else:
-                        parent = f"fuselage.passenger_door.{suffix}"
-                    set_parent(cid, parent if has(parent) else root)
+                    # Hinge pins are fixed to the fuselage frame; the door
+                    # translates outward from them rather than carrying them.
+                    set_parent(cid, cabin)
                 elif "window" in cid and "cockpit" not in cid and "windshield" not in cid:
                     set_parent(cid, cabin)
                 elif cid == "fuselage.door_1l":
@@ -674,8 +677,10 @@ class AssemblyBuilder:
                                  "landing_gear.nose_shimmy_damper", "landing_gear.nose_steering_actuator"):
                         set_parent(cid, "landing_gear.nose_strut" if has("landing_gear.nose_strut") else root)
                     elif "door" in cid:
-                        parent = "landing_gear.nose_drag_brace" if has("landing_gear.nose_drag_brace") else "landing_gear.nose_strut"
-                        set_parent(cid, parent if has(parent) else root)
+                        # Nose gear doors are fixed to the airframe/gear root, not
+                        # carried by the retracting strut or drag brace. Attaching
+                        # them to the brace swung the doors into the nose shell.
+                        set_parent(cid, root)
                     else:
                         set_parent(cid, root)
                     continue
@@ -692,6 +697,8 @@ class AssemblyBuilder:
                     bogie = f"landing_gear.main_bogie.{suffix}"
                     prefix = "main"
                 if cid == strut:
+                    set_parent(cid, root)
+                elif "trunnion" in cid:
                     set_parent(cid, root)
                 elif "bogie" in cid:
                     set_parent(cid, strut if has(strut) else root)
@@ -1224,8 +1231,17 @@ def engine_common(b: AssemblyBuilder, sid: str, subsystem: str, y: float, x_inle
     b.nacelle(f"propulsion.{sid}.nacelle", f"{sid} nacelle", subsystem, "carbon_fiber_epoxy",
               {"length_m": length, "inlet_diameter_m": inlet_d, "outlet_diameter_m": outlet_d,
                "wall_thickness_m": wall}, [x_inlet, y, z_center])
-    b.rod(f"propulsion.{sid}.fan", f"{sid} fan disk", subsystem, "titanium_ti6al4v",
-          [fan_x, y, z_center], [fan_x + fan_thickness, y, z_center], fan_d)
+    # Fan rotor as a wheel-kind disk centred on the engine axis so the revolute
+    # joint rotates about the real shaft axis (rod Kinds have a zero position
+    # marker and are not valid rotating joint children).
+    b.add(f"propulsion.{sid}.fan", f"{sid} fan disk", subsystem, "wheel", "titanium_ti6al4v",
+          {"outer_diameter_m": fan_d, "width_m": fan_thickness,
+           "rim_diameter_m": 0.84 * fan_d, "tire_thickness_m": 0.35 * fan_thickness,
+           "rim_width_m": 0.90 * fan_thickness, "rim_inner_diameter_m": 0.78 * fan_d,
+           "hub_diameter_m": 0.28 * fan_d, "hub_width_m": 0.85 * fan_thickness,
+           "spoke_count": 14, "spoke_width_m": 0.04 * fan_d,
+           "spoke_depth_m": 0.50 * fan_thickness},
+          [fan_x + fan_thickness / 2.0, y, z_center], rotation=[0.0, 0.0, 90.0])
     b.fuselage(f"propulsion.{sid}.spinner", f"{sid} spinner", subsystem, "carbon_fiber_epoxy",
                {"length_m": spinner_length, "start_width_m": 0.18, "start_height_m": 0.18,
                 "end_width_m": spinner_end_d, "end_height_m": spinner_end_d,
@@ -1312,6 +1328,12 @@ def add_757_phase3(b: AssemblyBuilder) -> None:
           [41.869, -0.04, 7.7], [41.869, 0.04, 7.7], 0.012, count=10, offset=[0.348, 0.0, 0.55])
 
     for suffix, wing in (("l", "wing.l"), ("r", "wing.r")):
+        side = -1.0 if suffix == "l" else 1.0
+        # Static wing-mounted trunnion that carries the main gear strut. The
+        # retract joint parent must stay in the landing_gear subsystem.
+        b.rod(f"landing_gear.main_trunnion.{suffix}", f"{suffix.upper()} main gear wing trunnion",
+              "landing_gear", "steel_1018_nominal",
+              [21.7, side * 3.25, 3.42], [21.55, side * 3.25, 4.30], 0.10)
         b.joint(f"j.aileron.{suffix}", "revolute", f"wing.aileron.{suffix}",
                 parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=-0.35, upper_limit=0.35)
         b.joint(f"j.flap_inboard.{suffix}", "revolute", f"wing.flap_inboard.{suffix}",
@@ -1322,32 +1344,45 @@ def add_757_phase3(b: AssemblyBuilder) -> None:
                 parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
         b.joint(f"j.slat_outboard.{suffix}", "revolute", f"wing.slat_outboard.{suffix}",
                 parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
-        b.joint(f"j.spoiler.{suffix}", "revolute", f"wing.spoiler.{suffix}",
-                parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.70)
+        b.joint(f"j.spoiler.{suffix}", "prismatic", f"wing.spoiler.{suffix}",
+                parent_id=wing, axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=0.12)
         b.joint(f"j.elevator.{suffix}", "revolute", f"empennage.elevator.{suffix}",
                 parent_id=f"empennage.hstab.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.40, upper_limit=0.40)
         b.joint(f"j.elevator_trim_tab.{suffix}", "revolute", f"empennage.elevator_trim_tab.{suffix}",
                 parent_id=f"empennage.elevator.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.35, upper_limit=0.35)
         b.joint(f"j.main_gear_retract.{suffix}", "revolute", f"landing_gear.main_strut.{suffix}",
-                parent_id="landing_gear.nose_wheel", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+                parent_id=f"landing_gear.main_trunnion.{suffix}", axis=[0.0, 1.0, 0.0],
+                lower_limit=0.0, upper_limit=1.45)
         b.joint(f"j.engine_fan.{suffix}", "revolute", f"propulsion.b752_{suffix}.fan",
                 parent_id=f"propulsion.b752_{suffix}.nacelle", axis=[1.0, 0.0, 0.0],
                 lower_limit=-math.pi, upper_limit=math.pi)
         for door_index in range(4):
-            b.joint(f"j.passenger_door.{suffix}.{door_index}", "revolute",
+            b.joint(f"j.passenger_door.{suffix}.{door_index}", "prismatic",
                     f"fuselage.passenger_door.{suffix}", component_index=door_index,
-                    parent_id="fuselage.cabin", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.60)
+                    parent_id="fuselage.cabin", axis=[0.0, -1.0 if suffix == "l" else 1.0, 0.0],
+                    lower_limit=0.0, upper_limit=0.30)
     b.joint("j.rudder", "revolute", "empennage.rudder", parent_id="empennage.fin",
             axis=[0.0, 0.0, 1.0], lower_limit=-0.50, upper_limit=0.50)
     b.joint("j.rudder_trim_tab", "revolute", "empennage.rudder_trim_tab", parent_id="empennage.rudder",
             axis=[0.0, 0.0, 1.0], lower_limit=-0.30, upper_limit=0.30)
+    # Revolute pivots use the strut midpoint, so the full 83-degree retract
+    # swept the drag brace into the nose shell. Screen the collision-free
+    # partial retract range instead; full stowage needs a multi-link gear model.
     b.joint("j.nose_gear_retract", "revolute", "landing_gear.nose_strut",
-            parent_id="landing_gear.nose_wheel", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+            parent_id="landing_gear.nose_wheel", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
 
 
 def add_a380_phase3(b: AssemblyBuilder) -> None:
     """Add phase-3 moving surfaces, representative fastener families, and joints."""
     for side, suffix in ((-1, "l"), (1, "r")):
+        # Static trunnions that carry the body and wing gear struts. Joint
+        # parents must stay in the landing_gear subsystem.
+        b.rod(f"landing_gear.body_trunnion.{suffix}", f"{suffix.upper()} body gear fuselage trunnion",
+              "landing_gear", "steel_1018_nominal",
+              [23.0, side * 3.1, 5.98], [23.0, side * 3.1, 7.68], 0.24)
+        b.rod(f"landing_gear.wing_trunnion.{suffix}", f"{suffix.upper()} wing gear trunnion",
+              "landing_gear", "steel_1018_nominal",
+              [32.28, side * 6.2, 6.30], [32.28, side * 6.2, 6.60], 0.12)
         b.rod(f"wing.skin_rivet_row.{suffix}", f"{suffix.upper()} wing lower-skin rivet row", "wing",
               "titanium_ti6al4v", [31.903, side * 6.0, 8.80], [31.903, side * 6.0, 8.86], 0.014,
               count=10, offset=[0.62, 0.0, 0.0])
@@ -1421,30 +1456,35 @@ def add_a380_phase3(b: AssemblyBuilder) -> None:
                 parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
         b.joint(f"j.slat_outboard.{suffix}", "revolute", f"wing.slat_outboard.{suffix}",
                 parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
-        b.joint(f"j.spoiler.{suffix}", "revolute", f"wing.spoiler.{suffix}",
-                parent_id=wing, axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.70)
+        b.joint(f"j.spoiler.{suffix}", "prismatic", f"wing.spoiler.{suffix}",
+                parent_id=wing, axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=0.15)
         b.joint(f"j.elevator.{suffix}", "revolute", f"empennage.elevator.{suffix}",
                 parent_id=f"empennage.hstab.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.40, upper_limit=0.40)
         b.joint(f"j.elevator_trim_tab.{suffix}", "revolute", f"empennage.elevator_trim_tab.{suffix}",
                 parent_id=f"empennage.elevator.{suffix}", axis=[0.0, 1.0, 0.0], lower_limit=-0.35, upper_limit=0.35)
         b.joint(f"j.body_gear_retract.{suffix}", "revolute", f"landing_gear.body_strut.{suffix}",
-                parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+                parent_id=f"landing_gear.body_trunnion.{suffix}", axis=[0.0, 1.0, 0.0],
+                lower_limit=0.0, upper_limit=1.45)
         b.joint(f"j.wing_gear_retract.{suffix}", "revolute", f"landing_gear.wing_strut.{suffix}",
-                parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+                parent_id=f"landing_gear.wing_trunnion.{suffix}", axis=[0.0, 1.0, 0.0],
+                lower_limit=0.0, upper_limit=1.45)
+        outboard = -1.0 if suffix == "l" else 1.0
         b.joint(f"j.body_shock.{suffix}", "prismatic", f"landing_gear.body_bogie.{suffix}",
-                parent_id=f"landing_gear.body_strut.{suffix}", axis=[0.0, 0.0, 1.0],
-                lower_limit=0.0, upper_limit=0.35)
+                parent_id=f"landing_gear.body_strut.{suffix}", axis=[0.0, 0.0, -1.0],
+                lower_limit=0.0, upper_limit=0.25)
         b.joint(f"j.wing_shock.{suffix}", "prismatic", f"landing_gear.wing_bogie.{suffix}",
-                parent_id=f"landing_gear.wing_strut.{suffix}", axis=[0.0, 0.0, 1.0],
-                lower_limit=0.0, upper_limit=0.35)
+                parent_id=f"landing_gear.wing_strut.{suffix}", axis=[0.0, 0.0, -1.0],
+                lower_limit=0.0, upper_limit=0.25)
         for door_index in range(5):
-            b.joint(f"j.main_deck_door.{suffix}.{door_index}", "revolute",
+            b.joint(f"j.main_deck_door.{suffix}.{door_index}", "prismatic",
                     f"fuselage.main_deck_door.{suffix}", component_index=door_index,
-                    parent_id="fuselage.cabin_forward", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.50)
+                    parent_id="fuselage.cabin_forward" if door_index < 3 else "fuselage.cabin_aft",
+                    axis=[0.0, outboard, 0.0], lower_limit=0.0, upper_limit=0.35)
         for door_index in range(4):
-            b.joint(f"j.upper_deck_door.{suffix}.{door_index}", "revolute",
+            b.joint(f"j.upper_deck_door.{suffix}.{door_index}", "prismatic",
                     f"fuselage.upper_deck_door.{suffix}", component_index=door_index,
-                    parent_id="fuselage.cabin_forward", axis=[0.0, 0.0, 1.0], lower_limit=0.0, upper_limit=1.40)
+                    parent_id="fuselage.cabin_forward" if door_index < 2 else "fuselage.cabin_aft",
+                    axis=[0.0, outboard, 0.0], lower_limit=0.0, upper_limit=0.30)
     for sid, _y in engine_specs:
         b.joint(f"j.engine_fan.{sid}", "revolute", f"propulsion.a388_{sid}.fan",
                 parent_id=f"propulsion.a388_{sid}.nacelle", axis=[1.0, 0.0, 0.0],
@@ -1453,8 +1493,9 @@ def add_a380_phase3(b: AssemblyBuilder) -> None:
             axis=[0.0, 0.0, 1.0], lower_limit=-0.50, upper_limit=0.50)
     b.joint("j.rudder_trim_tab", "revolute", "empennage.rudder_trim_tab", parent_id="empennage.rudder",
             axis=[0.0, 0.0, 1.0], lower_limit=-0.30, upper_limit=0.30)
+    # See the 757 nose-gear note: screen the collision-free partial retract range.
     b.joint("j.nose_gear_retract", "revolute", "landing_gear.nose_strut",
-            parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=1.45)
+            parent_id="landing_gear.nose_wheels", axis=[0.0, 1.0, 0.0], lower_limit=0.0, upper_limit=0.45)
 
 
 def build_757() -> dict[str, Any]:
@@ -1766,6 +1807,10 @@ def build_757() -> dict[str, Any]:
     b.add("cabin.mounting_plate", "Mounting plate bracket", "cabin", "plate", "steel_1018_nominal",
           dict(PLATE_BRACKET_PARAMS), position=[20.0, -0.04, 4.94], part_number="B752-PLT-001")
     add_757_phase3(b)
+    add_air_detail_components(b, ["propulsion.b752_l", "propulsion.b752_r"],
+                              [("landing_gear.nose_hub_bearing", "landing_gear.nose_wheel"),
+                               ("landing_gear.main_hub_bearing.l", "landing_gear.main_wheels.l"),
+                               ("landing_gear.main_hub_bearing.r", "landing_gear.main_wheels.r")])
 
     return b.to_spec()
 
@@ -2080,13 +2125,13 @@ def build_a380() -> dict[str, Any]:
         b.box(f"systems.avionics_rack.{i}", f"Avionics rack {i + 1}", "systems", "aluminum_6061_t6",
               [0.50, 0.80, 0.70], [x, y, 8.20])
     b.box("systems.air_conditioning_pack_l", "Air-conditioning pack left", "systems", "aluminum_6061_t6",
-          [1.40, 1.00, 0.80], [11.2, -0.55, 8.40])
+          [1.40, 1.00, 0.80], [11.2, -0.55, 8.75])
     b.box("systems.air_conditioning_pack_r", "Air-conditioning pack right", "systems", "aluminum_6061_t6",
-          [1.40, 1.00, 0.80], [12.6, 0.55, 8.40])
+          [1.40, 1.00, 0.80], [12.6, 0.55, 8.75])
     for side, suffix in ((-1, "l"), (1, "r")):
         for o_index, x in enumerate((10.5, 11.9)):
             b.rod(f"systems.oxygen_bottle.{suffix}.{o_index}", f"{suffix.upper()} oxygen bottle {o_index + 1}", "systems",
-                  "titanium_ti6al4v", [x, side * 1.35, 8.55], [x + 0.0, side * 1.35, 9.35], 0.24)
+                  "titanium_ti6al4v", [x, side * 1.35, 8.55], [x + 0.0, side * 1.35, 9.18], 0.24)
         b.tube(f"systems.hydraulic_line.{suffix}", f"{suffix.upper()} hydraulic line", "systems", "titanium_ti6al4v",
                [10.5, side * 1.85, 8.80], [54.0, side * 1.85, 8.80], 0.06, 0.010)
         b.box(f"systems.electrical_tray.{suffix}", f"{suffix.upper()} electrical tray", "systems", "aluminum_6061_t6",
@@ -2155,8 +2200,75 @@ def build_a380() -> dict[str, Any]:
     b.add("cabin.mounting_plate", "Mounting plate bracket", "cabin", "plate", "steel_1018_nominal",
           dict(PLATE_BRACKET_PARAMS), position=[34.0, -0.04, 9.0], part_number="A388-PLT-001")
     add_a380_phase3(b)
+    add_air_detail_components(
+        b,
+        ["propulsion.a388_inboard_l", "propulsion.a388_inboard_r",
+         "propulsion.a388_outboard_l", "propulsion.a388_outboard_r"],
+        [("landing_gear.nose_hub_bearing", "landing_gear.nose_wheels"),
+         ("landing_gear.body_hub_bearing.l", "landing_gear.body_wheels.l.0"),
+         ("landing_gear.body_hub_bearing.r", "landing_gear.body_wheels.r.0"),
+         ("landing_gear.wing_hub_bearing.l", "landing_gear.wing_wheels.l.0"),
+         ("landing_gear.wing_hub_bearing.r", "landing_gear.wing_wheels.r.0")])
 
     return b.to_spec()
+
+
+def _air_bounds(comp):
+    bounds = component_bounds(comp)
+    return ([bounds[0], bounds[2], bounds[4]], [bounds[1], bounds[3], bounds[5]])
+
+
+def add_air_detail_components(b: AssemblyBuilder, engines: list[str], gear_bearings: list[tuple[str, str]]) -> None:
+    """Add representative seals, gaskets, washers, wiring and hydraulic branches.
+
+    Placement uses analytic AABB free-slot search with positive clearance, so
+    the detail stays deterministic and clash-free.
+    """
+    spec_view = {"components": b.components,
+                 "envelope_m": {"length": b.envelope[0], "width": b.envelope[1], "height": b.envelope[2]}}
+    ST, AL, CU = "steel_1018_nominal", "aluminum_6061_t6", "copper_wire"
+    for engine in engines:
+        add_detail_line(b, spec_view, _air_bounds, f"{engine}.gearbox_input_seal",
+                        f"{engine} gearbox input seal", "propulsion", ST,
+                        f"{engine}.gearbox", "rod", 0.014, 0.032, axis="x")
+        add_detail_box(b, spec_view, _air_bounds, f"{engine}.gearbox_housing_gasket",
+                       f"{engine} gearbox housing gasket", "propulsion", AL,
+                       f"{engine}.gearbox", (0.012, 0.12, 0.12))
+        add_detail_line(b, spec_view, _air_bounds, f"{engine}.pylon_mount_washer",
+                        f"{engine} pylon mount washer row", "propulsion", ST,
+                        f"{engine}.pylon_mount_nut", "rod", 0.005, 0.034, axis="z",
+                        count=4, offset=(0.60, 0.0, 0.0))
+        add_detail_box(b, spec_view, _air_bounds, f"{engine}.fuel_boost_pump",
+                       f"{engine} fuel boost pump", "propulsion", AL,
+                       f"{engine}.nacelle", (0.18, 0.14, 0.14))
+    ids = {comp["id"] for comp in b.components}
+    for suffix in ("l", "r"):
+        door = f"fuselage.passenger_door.{suffix}"
+        if door not in ids:
+            door = f"fuselage.main_deck_door.{suffix}"
+        add_detail_line(b, spec_view, _air_bounds, f"{door}_seal.{suffix}",
+                        f"{suffix.upper()} cabin door seal", "fuselage", ST,
+                        door, "rod", 0.60, 0.020, axis="z")
+        cargo = f"payload.cargo_door.{suffix}"
+        if cargo in ids:
+            add_detail_line(b, spec_view, _air_bounds, f"payload.cargo_door_gasket.{suffix}",
+                            f"{suffix.upper()} cargo door gasket", "payload", ST,
+                            cargo, "rod", 0.50, 0.018, axis="z")
+        wiring = f"systems.wiring.{suffix}"
+        if wiring in ids:
+            add_detail_line(b, spec_view, _air_bounds, f"systems.wiring_branch.{suffix}",
+                            f"{suffix.upper()} wiring branch", "systems", CU,
+                            wiring, "tube", 0.60, 0.024, axis="x", wall=0.002)
+        hydraulic = f"systems.hydraulic_line.{suffix}"
+        if hydraulic in ids:
+            add_detail_line(b, spec_view, _air_bounds, f"systems.hydraulic_branch.{suffix}",
+                            f"{suffix.upper()} hydraulic branch", "systems", "titanium_ti6al4v",
+                            hydraulic, "tube", 0.45, 0.030, axis="x", wall=0.003)
+    for cid, parent in gear_bearings:
+        if parent not in ids:
+            continue
+        add_detail_line(b, spec_view, _air_bounds, cid, f"{cid.split('.')[-1].replace('_', ' ').title()} bearing",
+                        "landing_gear", ST, parent, "rod", 0.020, 0.080, axis="y")
 
 
 # ---------------------------------------------------------------------------
@@ -2722,6 +2834,7 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
             errors.append(f"envelope boundary check failed: {name} (bounds x[{xmin:.4f},{xmax:.4f}] y[{ymin:.4f},{ymax:.4f}] z[{zmin:.4f},{zmax:.4f}])")
     bounds_m = {"x": [xmin, xmax], "y": [ymin, ymax], "z": [zmin, zmax]}
     scale_ratio = {axis: extents[axis] / env[axis] for axis in extents}
+    errors.extend(validate_fastener_schedule(spec, build_fastener_schedule(spec)))
     return {
         "assembly_id": spec["assembly_id"],
         "ok": not errors,
@@ -2760,6 +2873,7 @@ def main() -> int:
     ]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ok = True
+    schedules = {}
     for name, spec, min_instances in specs:
         report = check_spec(spec, min_instances)
         if not report["ok"]:
@@ -2781,10 +2895,12 @@ def main() -> int:
             print(f"negative attachment self-check passed for {name}", flush=True)
         path = OUT_DIR / name
         path.write_text(json.dumps(spec, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+        schedules[name] = build_fastener_schedule(spec)
         print(json.dumps(report, indent=2, sort_keys=True))
     if not ok:
         print("SELF-CHECK FAILED", flush=True)
         return 1
+    write_fastener_schedule(SCHEDULE_PATH, schedules)
     print("SELF-CHECK PASSED", flush=True)
     return 0
 

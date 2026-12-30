@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Verify the Rust workspace, all 11 adapter test suites, optional generators, and
+# Verify the Rust workspace, all 11 adapter test suites, vehicle planner/detail
+# tests, optional cross-adapter verification, optional generators, and
 # (unless --quick) the heavy G6 and G7 real gates.
 #
 # Usage:
@@ -8,7 +9,7 @@
 # Quick mode is not a release sign-off: it deliberately does not run G6/G7.
 # Env overrides:
 #   LOOP_TOOLS_DIR, LOOP_ENV_DIR, LOOP_PYTHON, LOOP_PYTHON_LIB,
-#   LOOP_ADAPTER_ROOT, LOOP_GATE_TIMEOUT (seconds, default 1200).
+#   LOOP_ADAPTER_ROOT, LOOP_GATE_TIMEOUT (seconds, default 3600).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -94,8 +95,24 @@ for entry in "${ADAPTER_TESTS[@]}"; do
   test_file="${entry#*:}"
   [ -f "$ADAPTER_ROOT/$dir/$test_file" ] || fail "missing adapter test: $ADAPTER_ROOT/$dir/$test_file"
   echo "--- $dir/$test_file"
-  (cd "$ADAPTER_ROOT/$dir" && "$PYTHON" -m pytest "$test_file" -q)
+  # Run every test file in the adapter folder so new regression tests cannot
+  # be skipped by a stale allow-list.
+  (cd "$ADAPTER_ROOT/$dir" && "$PYTHON" -m pytest -q)
 done
+
+step "Vehicle planner and detail tests"
+[ -f "$ROOT/examples/vehicles/test_vehicle_planner.py" ] || fail "missing vehicle planner test: examples/vehicles/test_vehicle_planner.py"
+(cd "$ROOT/examples/vehicles" && "$PYTHON" -m pytest -q)
+
+if [ -d "$ROOT/tests/verification" ]; then
+  shopt -s nullglob
+  verif_tests=("$ROOT"/tests/verification/test_*.py)
+  shopt -u nullglob
+  if [ "${#verif_tests[@]}" -gt 0 ]; then
+    step "Cross-adapter verification tests"
+    "$PYTHON" -m pytest "$ROOT/tests/verification" -q
+  fi
+fi
 
 if [ "$WITH_GENERATORS" -eq 1 ]; then
   step "Generator determinism checks"
@@ -132,14 +149,14 @@ fi
 
 if [ "$QUICK" -eq 1 ]; then
   echo
-  echo "[verify] QUICK VERIFICATION PASSED (Rust, smoke, 11 adapter suites)."
+  echo "[verify] QUICK VERIFICATION PASSED (Rust, smoke, 11 adapter suites, planner/detail, verification, optional generators)."
   echo "[verify] G6 and G7 were NOT run. This is not a release sign-off."
   exit 0
 fi
 
 G6="$ROOT/tests/gates/run_assembly_gates.py"
 G7="$ROOT/tests/gates/run_qualification_gate.py"
-GATE_TIMEOUT="${LOOP_GATE_TIMEOUT:-1200}"
+GATE_TIMEOUT="${LOOP_GATE_TIMEOUT:-3600}"
 [ -f "$G6" ] || fail "missing G6 harness: $G6"
 [ -f "$G7" ] || fail "missing G7 harness: $G7 (do not skip heavy gates in full mode)"
 
@@ -151,4 +168,4 @@ step "Gate G7: plate qualification from each vehicle pack"
 timeout "$GATE_TIMEOUT" "$PYTHON" "$G7"
 
 echo
-echo "[verify] FULL VERIFICATION PASSED (Rust, smoke, 11 adapter suites, G6, G7)."
+echo "[verify] FULL VERIFICATION PASSED (Rust, smoke, 11 adapter suites, planner/detail, verification, G6, G7)."

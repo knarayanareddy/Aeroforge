@@ -17,8 +17,14 @@ import re
 import sys
 from pathlib import Path
 
+from detail_placement import (
+    add_detail_box, add_detail_line, build_fastener_schedule, validate_fastener_schedule,
+    write_fastener_schedule,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "schemas" / "examples" / "assemblies"
+SCHEDULE_PATH = ROOT / "examples" / "vehicles" / "road_fastener_schedules.json"
 
 SPEC_SCHEMA = "loop.assembly-spec.v1"
 DENSITY = {
@@ -226,9 +232,10 @@ def add_joint(spec, *args, **kwargs):
     spec["joints"].append(joint_spec(*args, **kwargs))
 
 
-def revolute(jid, component_id, parent_id, axis, lower, upper, component_index=0):
+def revolute(jid, component_id, parent_id, axis, lower, upper, component_index=0, parent_index=None):
     return joint_spec(jid, "revolute", component_id, component_index=component_index,
-                      parent_id=parent_id, axis=axis, lower=lower, upper=upper)
+                      parent_id=parent_id, parent_index=parent_index,
+                      axis=axis, lower=lower, upper=upper)
 
 
 def prismatic(jid, component_id, parent_id, axis, lower, upper, component_index=0):
@@ -843,6 +850,7 @@ def check_spec(spec):
         gap = aabb_gap(component_aabb(ids[child_id]), component_aabb(ids[parent_id]))
         if gap > tolerance + 1e-12:
             errors.append(f"attachment check {child_id} to {parent_id}: gap {gap:.4f} m exceeds {tolerance:.4f} m")
+    errors.extend(validate_fastener_schedule(spec, build_fastener_schedule(spec)))
     summary = {
         "component_types": len(comps), "instances": instances, "volume_m3": volume, "mass_kg": mass,
         "bounds_m": {"x": [lo[0], hi[0]], "y": [lo[1], hi[1]], "z": [lo[2], hi[2]]},
@@ -923,8 +931,8 @@ BICYCLE_PARENTS = {
     "drivetrain.crank_right": "drivetrain.chainring",
     "drivetrain.pedal_left": "drivetrain.crank_left",
     "drivetrain.pedal_right": "drivetrain.crank_right",
-    "drivetrain.cassette": "drivetrain.chainring",
-    "drivetrain.rear_derailleur": "drivetrain.cassette",
+    "drivetrain.cassette": "drivetrain.derailleur_hanger",
+    "drivetrain.rear_derailleur": "drivetrain.chainring",
     "drivetrain.jockey_upper": "drivetrain.rear_derailleur",
     "drivetrain.jockey_lower": "drivetrain.rear_derailleur",
     "drivetrain.derailleur_hanger": "drivetrain.rear_derailleur",
@@ -951,13 +959,13 @@ BICYCLE_PARENTS = {
 BICYCLE_JOINTS = [
     revolute("wheel_rear_spin", "wheels.rear_wheel", "wheels.rear_axle", [0, 1, 0], -3.14, 3.14),
     revolute("wheel_front_spin", "wheels.front_wheel", "wheels.front_axle", [0, 1, 0], -3.14, 3.14),
-    revolute("fork_steer", "frame.fork_crown", "frame.head_tube", [0, 0, 1], -1.05, 1.05),
+    revolute("fork_steer", "frame.fork_crown", "frame.head_tube", [0, 0, 1], -0.4, 0.4),
     revolute("crank_right_spin", "drivetrain.crank_right", "drivetrain.chainring", [0, 1, 0], -3.14, 3.14),
     revolute("pedal_left_tilt", "drivetrain.pedal_left", "drivetrain.crank_left", [0, 1, 0], -0.8, 0.8),
     revolute("pedal_right_tilt", "drivetrain.pedal_right", "drivetrain.crank_right", [0, 1, 0], -0.8, 0.8),
-    revolute("cassette_spin", "drivetrain.cassette", "drivetrain.chainring", [0, 1, 0], -3.14, 3.14),
+    revolute("cassette_spin", "drivetrain.cassette", "drivetrain.derailleur_hanger", [0, 1, 0], -3.14, 3.14),
     revolute("jockey_upper_spin", "drivetrain.jockey_upper", "drivetrain.rear_derailleur", [0, 1, 0], -3.14, 3.14),
-    revolute("kickstand_fold", "frame.kickstand", "frame.bottom_bracket", [1, 0, 0], -1.5, 0.2),
+    revolute("kickstand_fold", "frame.kickstand", "frame.bottom_bracket", [1, 0, 0], -1.5, 0.0),
 ]
 
 
@@ -1002,7 +1010,7 @@ def build_bicycle():
               (0.12, s * 0.060, 0.690), (0.34, s * 0.070, 0.37), 0.010)
     b.box("frame.fork_crown", "Fork crown", "frame", AL, (0.055, 0.135, 0.012), (1.362, 0, 0.76))
     b.tube("frame.seat_post", "Seat post", "frame", AL, (0.618, 0, 0.878), (0.58, 0, 1.045), 0.026, 0.002)
-    b.tube("frame.stem", "Handlebar stem", "frame", AL, (1.30, 0, 0.92), (1.285, 0, 0.986), 0.028, 0.003)
+    b.tube("frame.stem", "Handlebar stem", "frame", AL, (1.296, 0, 0.945), (1.285, 0, 0.986), 0.028, 0.003)
     b.rod("frame.bottom_bracket", "Bottom bracket shell", "frame", ST, (0.72, -0.034, 0.30), (0.72, 0.034, 0.30), 0.036)
     b.rod("frame.kickstand", "Kickstand", "frame", ST, (0.67, 0.075, 0.30), (0.58, 0.17, 0.13), 0.014)
     # Cockpit. Saddle top = 1.10 m; grip ends = +/-0.31 m width.
@@ -1016,7 +1024,7 @@ def build_bicycle():
         b.rod(f"cockpit.saddle_rail_{side}", f"Saddle rail, {side}", "cockpit", ST,
               (0.50, s * 0.036, 1.066), (0.66, s * 0.036, 1.066), 0.007)
         b.box(f"cockpit.reflector_{side}", f"Fork reflector, {side}", "cockpit", GL,
-              (0.012, 0.035, 0.025), (1.365, s * 0.078, 0.60))
+              (0.012, 0.035, 0.025), (1.365, s * 0.13, 0.60))
     b.rod("cockpit.bell", "Bell", "cockpit", AL, (1.24, 0.15, 1.045), (1.24, 0.18, 1.045), 0.035)
     b.box("cockpit.headlight_housing", "Headlight housing", "cockpit", AL, (0.030, 0.06, 0.04), (1.745, 0, 0.80))
     b.box("cockpit.headlight_lens", "Headlight lens", "cockpit", GL, (0.020, 0.05, 0.035), (1.79, 0, 0.80))
@@ -1087,7 +1095,7 @@ def build_bicycle():
         b.rod(f"frame.fender_stay_rear_{side}", f"Rear fender stay, {side}", "frame", ST,
               (0.22, s * 0.045, 0.680), (0.34, s * 0.040, 0.37), 0.005)
         b.rod(f"frame.fender_stay_front_{side}", f"Front fender stay, {side}", "frame", ST,
-              (1.25, s * 0.036, 0.680), (1.46, s * 0.036, 0.37), 0.005)
+              (1.25, s * 0.075, 0.680), (1.46, s * 0.075, 0.37), 0.005)
     # Additional typical components: disc brake pads, headset cups, pedal reflectors.
     b.box("brakes.brake_pad_front", "Front brake pad", "brakes", ST, (0.040, 0.0015, 0.040), (1.572, 0.00325, 0.34))
     b.box("brakes.brake_pad_rear", "Rear brake pad", "brakes", ST, (0.040, 0.001, 0.040), (0.452, -0.0035, 0.34))
@@ -1108,6 +1116,7 @@ def build_bicycle():
           (1.25, -0.070, 0.665), (1.25, -0.050, 0.665), 0.006)
     b.rod("frame.fender_stay_bolt_right", "Front fender stay bolt, right", "frame", ST,
           (1.25, 0.050, 0.665), (1.25, 0.070, 0.665), 0.006)
+    add_road_detail_components(b, "bicycle")
     return finish_builder(b, "frame.mounting_plate", "frame", (0.84, -0.04, 0.32), "BIKE-PLT-001",
                           roots=BICYCLE_ROOTS, parents=BICYCLE_PARENTS, joints=BICYCLE_JOINTS)
 
@@ -1132,7 +1141,7 @@ def add_car_fasteners(b, ST):
             a = 2.0 * math.pi * i / 5.0 + math.pi / 10.0
             px, pz = x + 0.07 * math.cos(a), 0.33 + 0.07 * math.sin(a)
             b.rod(f"wheels.lug_bolt_{tag}_{i}", f"Wheel lug bolt, {tag.replace('_', ' ')} {i}", "wheels", ST,
-                  (px, yw - s * 0.145, pz), (px, yw - s * 0.165, pz), 0.014)
+                  (px, yw + s * 0.06, pz), (px, yw + s * 0.085, pz), 0.014)
         b.rod(f"brakes.caliper_bolt_{tag}", f"Caliper bolt set, {tag.replace('_', ' ')}", "brakes", ST,
               (x + 0.13, s * 0.6725, 0.487), (x + 0.13, s * 0.6725, 0.495), 0.006, count=2, offset=(0, 0, -0.17))
     b.rod("suspension.subframe_bolt_front", "Front subframe bolt", "suspension", ST,
@@ -1247,11 +1256,12 @@ def car_hierarchy():
         "powertrain.bellhousing": "powertrain.transmission",
         "powertrain.transmission_mount": "powertrain.transmission",
         "powertrain.driveshaft": "powertrain.transmission",
-        "powertrain.center_bearing": "powertrain.driveshaft",
-        "powertrain.differential": "powertrain.driveshaft",
-        "powertrain.half_shaft_left": "powertrain.differential",
+        "powertrain.center_bearing": "powertrain.transmission",
+        "powertrain.differential": "powertrain.differential_mount",
+        "powertrain.differential_mount": "powertrain.half_shaft_right",
+        "powertrain.half_shaft_left": "powertrain.transmission",
         "powertrain.cv_axle_left": "powertrain.half_shaft_left",
-        "powertrain.half_shaft_right": "powertrain.differential",
+        "powertrain.half_shaft_right": "powertrain.transmission",
         "powertrain.cv_axle_right": "powertrain.half_shaft_right",
         "powertrain.gear": "powertrain.transmission",
         "powertrain.input_shaft": "powertrain.transmission",
@@ -1320,18 +1330,28 @@ def car_hierarchy():
     }
     for side in ("left", "right"):
         p[f"body.door_handle_front_{side}"] = f"body.front_door_{side}"
-        p[f"body.door_hinge_front_upper_{side}"] = f"body.front_door_{side}"
-        p[f"body.door_hinge_front_lower_{side}"] = f"body.front_door_{side}"
+        p[f"body.front_door_{side}"] = f"body.door_hinge_front_upper_{side}"
+        p[f"body.door_hinge_front_upper_{side}"] = f"body.a_pillar_{side}"
+        p[f"body.door_hinge_front_lower_{side}"] = f"body.door_hinge_front_upper_{side}"
         p[f"body.door_latch_front_{side}"] = f"body.front_door_{side}"
         p[f"body.side_window_front_{side}"] = f"body.front_door_{side}"
         p[f"body.mirror_{side}"] = f"body.front_door_{side}"
         p[f"body.hinge_bolt_front_{side}"] = f"body.front_door_{side}"
         p[f"body.door_handle_rear_{side}"] = f"body.rear_door_{side}"
-        p[f"body.door_hinge_rear_upper_{side}"] = f"body.rear_door_{side}"
-        p[f"body.door_hinge_rear_lower_{side}"] = f"body.rear_door_{side}"
+        p[f"body.rear_door_{side}"] = f"body.door_hinge_rear_upper_{side}"
+        p[f"body.door_hinge_rear_upper_{side}"] = f"body.b_pillar_{side}"
+        p[f"body.door_hinge_rear_lower_{side}"] = f"body.door_hinge_rear_upper_{side}"
         p[f"body.door_latch_rear_{side}"] = f"body.rear_door_{side}"
         p[f"body.side_window_rear_{side}"] = f"body.rear_door_{side}"
         p[f"body.hinge_bolt_rear_{side}"] = f"body.rear_door_{side}"
+        p[f"cabin.armrest_front_{side}"] = f"body.front_door_{side}"
+        p[f"cabin.map_pocket_front_{side}"] = f"body.front_door_{side}"
+        p[f"cabin.armrest_rear_{side}"] = f"body.rear_door_{side}"
+        p[f"cabin.map_pocket_rear_{side}"] = f"body.rear_door_{side}"
+        p[f"electrical.door_speaker_front_{side}"] = f"body.front_door_{side}"
+        p[f"electrical.door_speaker_rear_{side}"] = f"body.rear_door_{side}"
+        p[f"electrical.window_motor_front_{side}"] = f"body.front_door_{side}"
+        p[f"electrical.window_motor_rear_{side}"] = f"body.rear_door_{side}"
         p[f"cabin.seat_mount_bolt_front_{side}"] = f"cabin.front_seat_base_{side}"
         p[f"powertrain.engine_mount_bolt_{side}"] = f"powertrain.engine_mount_{side}"
         p[f"suspension.shock_bolt_rear_{side}"] = f"suspension.rear_{side}_lower_arm"
@@ -1373,17 +1393,18 @@ def car_hierarchy():
 
 
 CAR_JOINTS = (
-    [revolute(f"wheel_spin_{tag}", f"wheels.{tag}_wheel", CAR_AXLES[tag], [0, 1, 0], -3.14, 3.14)
+    [revolute(f"wheel_spin_{tag}", f"wheels.{tag}_wheel", CAR_AXLES[tag], [0, 1, 0], -3.14, 3.14,
+              parent_index=1 if tag.endswith("right") else 0)
      for tag, _, _ in CAR_WHEEL_POSITIONS]
-    + [revolute("steering_wheel_spin", "steering.wheel_ring", "steering.column", [1, 0, 0.3], -3.14, 3.14)]
-    + [revolute(f"door_hinge_{name}_left", f"body.{name}_door_left", "body.front_bumper", [0, 0, 1], -1.15, 1.0)
-       for name in ("front", "rear")]
-    + [revolute(f"door_hinge_{name}_right", f"body.{name}_door_right", "body.front_bumper", [0, 0, 1], -1.0, 1.15)
-       for name in ("front", "rear")]
-    + [prismatic(f"suspension_travel_{tag}", f"suspension.{tag}_shock", f"suspension.{tag}_lower_arm", [0, 0, 1], -0.05, 0.05)
+    + [revolute("steering_wheel_spin", "steering.wheel_ring", "steering.column", [1, 0, 0], -3.14, 3.14)]
+    + [revolute("door_hinge_front_left", "body.door_hinge_front_upper_left", "body.a_pillar_left", [0, 0, 1], -1.15, 0.0),
+       revolute("door_hinge_rear_left", "body.door_hinge_rear_upper_left", "body.b_pillar_left", [0, 0, 1], -1.15, 0.0),
+       revolute("door_hinge_front_right", "body.door_hinge_front_upper_right", "body.a_pillar_right", [0, 0, 1], 0.0, 1.15),
+       revolute("door_hinge_rear_right", "body.door_hinge_rear_upper_right", "body.b_pillar_right", [0, 0, 1], 0.0, 1.15)]
+    + [prismatic(f"suspension_travel_{tag}", f"suspension.{tag}_shock", f"suspension.{tag}_lower_arm", [0, 0, 1], -0.02, 0.02)
        for tag in ("front_left", "front_right", "rear_left", "rear_right")]
     + [revolute("driveshaft_spin", "powertrain.driveshaft", "powertrain.transmission", [1, 0, 0], -3.14, 3.14),
-       revolute("differential_spin", "powertrain.differential", "powertrain.driveshaft", [0, 1, 0], -3.14, 3.14),
+       revolute("differential_spin", "powertrain.differential", "powertrain.differential_mount", [0, 1, 0], -3.14, 3.14),
        revolute("input_shaft_spin", "powertrain.input_shaft", "powertrain.transmission", [1, 0, 0], -3.14, 3.14),
        revolute("fan_spin", "thermal.fan_motor", "thermal.fan_shroud", [1, 0, 0], -3.14, 3.14)]
 )
@@ -1392,6 +1413,7 @@ CAR_JOINTS = (
 
 
 def apply_clearance_shifts(builder, shifts):
+    shifts = {k: v for k, v in shifts.items() if not k.startswith("wheels.lug_bolt_")}
     """Apply deterministic clash-free placement translations to named components.
 
     Each shift moves a whole component (all pattern instances) along the three
@@ -1576,27 +1598,27 @@ def build_car():
     for side, s in (("left", -1.0), ("right", 1.0)):
         y = s * 0.919
         b.box(f"body.sill_{side}", f"Rocker panel, {side}", "body", AL, (1.50, 0.012, 0.14), (2.35, y, 0.40))
-        b.box(f"body.front_fender_{side}", f"Front fender skin, {side}", "body", AL, (1.40, 0.012, 0.20), (0.90, y, 0.80))
+        b.box(f"body.front_fender_{side}", f"Front fender skin, {side}", "body", AL, (1.30, 0.012, 0.20), (0.85, y, 0.80))
         b.box(f"body.front_door_{side}", f"Front door skin, {side}", "body", AL, (0.75, 0.012, 0.45), (1.975, y, 0.695))
-        b.box(f"body.rear_door_{side}", f"Rear door skin, {side}", "body", AL, (0.75, 0.012, 0.45), (2.725, y, 0.695))
+        b.box(f"body.rear_door_{side}", f"Rear door skin, {side}", "body", AL, (0.68, 0.012, 0.45), (2.735, y, 0.695))
         b.box(f"body.rear_quarter_{side}", f"Rear quarter panel, {side}", "body", AL, (1.42, 0.012, 0.20), (3.81, y, 0.80))
         b.box(f"body.door_handle_front_{side}", f"Front door handle, {side}", "body", AL, (0.14, 0.014, 0.025), (2.25, s * 0.918, 0.83))
         b.box(f"body.door_handle_rear_{side}", f"Rear door handle, {side}", "body", AL, (0.14, 0.014, 0.025), (3.00, s * 0.918, 0.83))
         b.tube(f"body.roof_rail_{side}", f"Roof rail, {side}", "body", AL, (1.58, s * 0.712, 1.41), (3.12, s * 0.712, 1.41), 0.050, 0.004)
         b.tube(f"body.a_pillar_{side}", f"A pillar, {side}", "body", AL, (1.66, s * 0.72, 0.90), (1.56, s * 0.70, 1.40), 0.055, 0.004)
-        b.tube(f"body.b_pillar_{side}", f"B pillar, {side}", "body", AL, (2.35, s * 0.70, 0.88), (2.35, s * 0.70, 1.38), 0.060, 0.005)
+        b.tube(f"body.b_pillar_{side}", f"B pillar, {side}", "body", AL, (2.35, s * 0.74, 0.88), (2.35, s * 0.74, 1.38), 0.060, 0.005)
         b.tube(f"body.c_pillar_{side}", f"C pillar, {side}", "body", AL, (3.05, s * 0.72, 0.90), (3.14, s * 0.70, 1.40), 0.060, 0.005)
         b.box(f"body.side_window_front_{side}", f"Front side glass, {side}", "body", GL, (0.63, 0.006, 0.38), (1.995, s * 0.912, 1.15))
         b.box(f"body.side_window_rear_{side}", f"Rear side glass, {side}", "body", GL, (0.63, 0.006, 0.38), (2.705, s * 0.912, 1.15))
-        b.box(f"body.mirror_{side}", f"Door mirror, {side}", "body", AL, (0.16, 0.12, 0.10), (1.42, s * 0.84, 0.98))
+        b.box(f"body.mirror_{side}", f"Door mirror, {side}", "body", AL, (0.12, 0.08, 0.10), (1.58, s * 0.88, 0.98))
         b.box(f"body.wiper_{side}", f"Windshield wiper, {side}", "body", AL, (0.26, 0.014, 0.012), (1.15, s * 0.24, 0.965))
         b.box(f"body.door_hinge_front_upper_{side}", f"Front door upper hinge, {side}", "body", ST, (0.07, 0.020, 0.05), (1.58, s * 0.905, 0.86))
         b.box(f"body.door_hinge_front_lower_{side}", f"Front door lower hinge, {side}", "body", ST, (0.07, 0.020, 0.05), (1.58, s * 0.905, 0.55))
         b.box(f"body.door_hinge_rear_upper_{side}", f"Rear door upper hinge, {side}", "body", ST, (0.07, 0.020, 0.05), (2.36, s * 0.905, 0.86))
         b.box(f"body.door_hinge_rear_lower_{side}", f"Rear door lower hinge, {side}", "body", ST, (0.07, 0.020, 0.05), (2.36, s * 0.905, 0.55))
-        b.box(f"body.door_latch_front_{side}", f"Front door latch, {side}", "body", ST, (0.08, 0.04, 0.10), (2.36, s * 0.89, 0.80))
-        b.box(f"body.door_latch_rear_{side}", f"Rear door latch, {side}", "body", ST, (0.08, 0.04, 0.10), (3.11, s * 0.89, 0.80))
-    b.box("body.windshield", "Windshield glass", "body", GL, (0.006, 1.36, 0.74), (1.65, 0, 1.13), rotation=(0, -35, 0))
+        b.box(f"body.door_latch_front_{side}", f"Front door latch, {side}", "body", ST, (0.08, 0.04, 0.10), (2.36, s * 0.870, 0.80))
+        b.box(f"body.door_latch_rear_{side}", f"Rear door latch, {side}", "body", ST, (0.08, 0.04, 0.10), (3.11, s * 0.870, 0.80))
+    b.box("body.windshield", "Windshield glass", "body", GL, (0.006, 1.36, 0.74), (1.54, 0, 1.13), rotation=(0, -35, 0))
     b.box("body.rear_window", "Rear window glass", "body", GL, (0.006, 1.34, 0.62), (3.08, 0, 1.14), rotation=(0, 30, 0))
     b.box("body.grille", "Front grille", "body", CF, (0.03, 1.10, 0.22), (0.19, 0, 0.62))
     b.box("body.headlight_left", "Left headlight", "body", GL, (0.03, 0.34, 0.12), (0.19, -0.63, 0.70))
@@ -1614,8 +1636,8 @@ def build_car():
         b.tube(f"brakes.{tag}_hose", f"Brake hose, {tag.replace('_', ' ')}", "brakes", RB, (x + 0.13, s * 0.70, 0.50), (x + 0.02, s * 0.55, 0.46), 0.012, 0.002)
         b.rod(f"suspension.{tag}_lower_arm", f"Lower control arm, {tag.replace('_', ' ')}", "suspension", ST, (0.95 if x < 2.0 else 3.70, s * 0.42, 0.31), (x, s * 0.68, 0.28), 0.030)
         b.rod(f"suspension.{tag}_upper_arm", f"Upper control arm, {tag.replace('_', ' ')}", "suspension", ST, (1.05 if x < 2.0 else 3.72, s * 0.45, 0.62), (x, s * 0.68, 0.56), 0.025)
-        b.tube(f"suspension.{tag}_shock", f"Shock absorber, {tag.replace('_', ' ')}", "suspension", ST, (0.95 if x < 2.0 else 3.72, s * 0.62, 0.31), (0.98 if x < 2.0 else 3.70, s * 0.58, 0.80), 0.045, 0.006)
-        b.tube(f"suspension.{tag}_spring", f"Coil spring, {tag.replace('_', ' ')}", "suspension", ST, (0.95 if x < 2.0 else 3.72, s * 0.62, 0.34), (0.98 if x < 2.0 else 3.70, s * 0.58, 0.78), 0.095, 0.008)
+        b.tube(f"suspension.{tag}_shock", f"Shock absorber, {tag.replace('_', ' ')}", "suspension", ST, (0.95 if x < 2.0 else 3.72, s * 0.62, 0.28 if x < 2.0 else 0.31), (0.98 if x < 2.0 else 3.70, s * 0.58, 0.80), 0.045, 0.006)
+        b.tube(f"suspension.{tag}_spring", f"Coil spring, {tag.replace('_', ' ')}", "suspension", ST, (0.95 if x < 2.0 else 3.72, s * 0.62, 0.40 if x < 2.0 else 0.34), (0.98 if x < 2.0 else 3.70, s * 0.58, 0.78), 0.095, 0.008)
         b.rod(f"suspension.{tag}_bump_stop", f"Bump stop, {tag.replace('_', ' ')}", "suspension", RB, (0.98, s * 0.52, 0.42), (0.98, s * 0.52, 0.52), 0.035)
     b.tube("suspension.front_subframe_rail_left", "Front subframe rail, left", "suspension", ST, (0.72, -0.40, 0.30), (1.38, -0.40, 0.30), 0.070, 0.008)
     b.tube("suspension.front_subframe_rail_right", "Front subframe rail, right", "suspension", ST, (0.72, 0.40, 0.30), (1.38, 0.40, 0.30), 0.070, 0.008)
@@ -1666,9 +1688,10 @@ def build_car():
     b.tube("powertrain.bellhousing", "Bellhousing", "powertrain", AL, (1.252, 0, 0.54), (1.303, 0, 0.54), 0.22, 0.010)
     b.rod("powertrain.flywheel", "Flywheel", "powertrain", ST, (1.258, 0, 0.54), (1.265, 0, 0.54), 0.18)
     b.box("powertrain.transmission_mount", "Transmission mount", "powertrain", RB, (0.12, 0.18, 0.05), (1.80, 0, 0.34))
-    b.tube("powertrain.driveshaft", "Driveshaft", "powertrain", ST, (1.88, 0, 0.30), (3.62, 0, 0.295), 0.070, 0.006)
+    b.tube("powertrain.driveshaft", "Driveshaft", "powertrain", ST, (1.88, 0, 0.30), (3.62, 0, 0.30), 0.070, 0.006)
     b.box("powertrain.center_bearing", "Driveshaft center bearing", "powertrain", ST, (0.06, 0.12, 0.10), (2.75, 0, 0.43))
-    b.box("powertrain.differential", "Rear differential", "powertrain", ST, (0.26, 0.24, 0.16), (3.75, 0, 0.12))
+    b.box("powertrain.differential", "Rear differential", "powertrain", ST, (0.20, 0.24, 0.12), (3.75, 0, 0.12))
+    b.box("powertrain.differential_mount", "Differential mount bracket", "powertrain", ST, (0.10, 0.04, 0.055), (3.75, 0.25, 0.2175))
     for side, s in (("left", -1.0), ("right", 1.0)):
         b.rod(f"powertrain.half_shaft_{side}", f"Rear half shaft, {side}", "powertrain", ST, (3.75, s * 0.20, 0.36), (3.75, s * 0.68, 0.33), 0.045)
         b.rod(f"powertrain.cv_axle_{side}", f"Front CV axle, {side}", "powertrain", ST, (1.58, s * 0.20, 0.46), (1.30, s * 0.62, 0.46), 0.035)
@@ -1693,7 +1716,7 @@ def build_car():
     b.tube("thermal.upper_hose", "Radiator upper hose", "thermal", RB, (0.32, 0.20, 0.80), (1.02, 0.20, 0.80), 0.035, 0.004)
     b.tube("thermal.lower_hose", "Radiator lower hose", "thermal", RB, (0.32, -0.20, 0.38), (1.02, -0.20, 0.42), 0.035, 0.004)
     b.box("thermal.coolant_reservoir", "Coolant reservoir", "thermal", AL, (0.20, 0.16, 0.18), (1.50, 0.55, 0.72))
-    b.box("thermal.heater_core", "Heater core", "thermal", AL, (0.20, 0.24, 0.16), (1.98, 0.0, 0.72))
+    b.box("thermal.heater_core", "Heater core", "thermal", AL, (0.20, 0.24, 0.16), (2.06, 0.0, 0.72))
     b.box("thermal.thermostat_housing", "Thermostat housing", "thermal", AL, (0.08, 0.08, 0.06), (1.05, 0.20, 0.80))
     b.tube("thermal.heater_hose_supply", "Heater supply hose", "thermal", RB, (1.95, 0.10, 0.78), (1.62, 0.10, 0.80), 0.022, 0.003)
     b.tube("thermal.heater_hose_return", "Heater return hose", "thermal", RB, (1.95, 0.20, 0.76), (1.62, 0.20, 0.78), 0.022, 0.003)
@@ -1709,13 +1732,13 @@ def build_car():
     b.rod("electrical.horn", "Horn", "electrical", AL, (0.38, -0.45, 0.45), (0.45, -0.45, 0.45), 0.08)
     b.rod("electrical.parking_sensor", "Parking sensor", "electrical", AL, (4.52, -0.30, 0.54), (4.54, -0.30, 0.54), 0.03, count=4, offset=(0, 0.20, 0))
     b.tube("electrical.ground_strap", "Ground strap", "electrical", CU, (1.95, -0.50, 0.32), (2.20, -0.50, 0.26), 0.015, 0.002)
-    b.tube("electrical.door_speaker_front_left", "Front left door speaker", "electrical", AL, (2.02, -0.900, 0.60), (2.02, -0.884, 0.60), 0.16, 0.02)
-    b.tube("electrical.door_speaker_front_right", "Front right door speaker", "electrical", AL, (2.02, 0.884, 0.60), (2.02, 0.900, 0.60), 0.16, 0.02)
-    b.tube("electrical.door_speaker_rear_left", "Rear left door speaker", "electrical", AL, (2.72, -0.900, 0.60), (2.72, -0.884, 0.60), 0.16, 0.02)
-    b.tube("electrical.door_speaker_rear_right", "Rear right door speaker", "electrical", AL, (2.72, 0.884, 0.60), (2.72, 0.900, 0.60), 0.16, 0.02)
+    b.tube("electrical.door_speaker_front_left", "Front left door speaker", "body", AL, (2.02, -0.900, 0.60), (2.02, -0.884, 0.60), 0.16, 0.02)
+    b.tube("electrical.door_speaker_front_right", "Front right door speaker", "body", AL, (2.02, 0.884, 0.60), (2.02, 0.900, 0.60), 0.16, 0.02)
+    b.tube("electrical.door_speaker_rear_left", "Rear left door speaker", "body", AL, (2.72, -0.900, 0.60), (2.72, -0.884, 0.60), 0.16, 0.02)
+    b.tube("electrical.door_speaker_rear_right", "Rear right door speaker", "body", AL, (2.72, 0.884, 0.60), (2.72, 0.900, 0.60), 0.16, 0.02)
     for tag, x in (("front", 2.02), ("rear", 2.72)):
         for side, s in (("left", -1.0), ("right", 1.0)):
-            b.box(f"electrical.window_motor_{tag}_{side}", f"{tag.title()} {side} window motor", "electrical", AL, (0.08, 0.03, 0.08), (x, s * 0.885, 0.75))
+            b.box(f"electrical.window_motor_{tag}_{side}", f"{tag.title()} {side} window motor", "body", AL, (0.08, 0.03, 0.08), (x, s * 0.885, 0.75))
     b.box("electrical.amplifier", "Audio amplifier", "electrical", AL, (0.25, 0.18, 0.06), (3.50, -0.45, 0.47))
     # Cabin.
     for side, s in (("left", -1.0), ("right", 1.0)):
@@ -1736,14 +1759,14 @@ def build_car():
     b.box("cabin.interior_mirror", "Interior mirror", "cabin", AL, (0.03, 0.24, 0.07), (1.78, 0, 1.28))
     b.box("cabin.parcel_shelf", "Rear parcel shelf", "cabin", AL, (0.28, 1.30, 0.015), (3.50, 0, 1.10))
     for side, s in (("left", -1.0), ("right", 1.0)):
-        b.box(f"cabin.armrest_front_{side}", f"Front door armrest, {side}", "cabin", FO, (0.40, 0.06, 0.06), (1.975, s * 0.872, 0.86))
-        b.box(f"cabin.armrest_rear_{side}", f"Rear door armrest, {side}", "cabin", FO, (0.40, 0.06, 0.06), (2.725, s * 0.872, 0.86))
-        b.box(f"cabin.map_pocket_front_{side}", f"Front door map pocket, {side}", "cabin", CF, (0.35, 0.020, 0.10), (1.975, s * 0.885, 0.68))
-        b.box(f"cabin.map_pocket_rear_{side}", f"Rear door map pocket, {side}", "cabin", CF, (0.35, 0.020, 0.10), (2.725, s * 0.885, 0.68))
+        b.box(f"cabin.armrest_front_{side}", f"Front door armrest, {side}", "body", FO, (0.40, 0.06, 0.06), (1.975, s * 0.872, 0.86))
+        b.box(f"cabin.armrest_rear_{side}", f"Rear door armrest, {side}", "body", FO, (0.40, 0.06, 0.06), (2.725, s * 0.872, 0.86))
+        b.box(f"cabin.map_pocket_front_{side}", f"Front door map pocket, {side}", "body", CF, (0.35, 0.020, 0.10), (1.975, s * 0.885, 0.68))
+        b.box(f"cabin.map_pocket_rear_{side}", f"Rear door map pocket, {side}", "body", CF, (0.35, 0.020, 0.10), (2.725, s * 0.885, 0.68))
         b.box(f"cabin.floor_mat_front_{side}", f"Front floor mat, {side}", "cabin", RB, (0.42, 0.40, 0.008), (2.05, s * 0.40, 0.255))
         b.box(f"cabin.floor_mat_rear_{side}", f"Rear floor mat, {side}", "cabin", RB, (0.42, 0.40, 0.008), (2.95, s * 0.40, 0.255))
         b.box(f"cabin.rear_seat_belt_{side}", f"Rear seat belt, {side}", "cabin", RB, (0.03, 0.06, 0.60), (3.15, s * 0.38, 0.80))
-        b.box(f"cabin.sun_visor_{side}", f"Sun visor, {side}", "cabin", FO, (0.02, 0.35, 0.14), (1.62, s * 0.35, 1.37))
+        b.box(f"cabin.sun_visor_{side}", f"Sun visor, {side}", "cabin", FO, (0.02, 0.35, 0.14), (1.70, s * 0.35, 1.37))
         b.box(f"cabin.air_vent_inner_{side}", f"Inner dashboard vent, {side}", "cabin", CF, (0.03, 0.16, 0.06), (1.405, s * 0.28, 0.95))
         b.box(f"cabin.air_vent_outer_{side}", f"Outer dashboard vent, {side}", "cabin", CF, (0.03, 0.16, 0.06), (1.405, s * 0.60, 0.95))
     # Fuel system.
@@ -1779,6 +1802,7 @@ def build_car():
     b.rod("body.lug_wrench", "Lug wrench", "body", ST, (4.05, 0.0, 0.75), (4.42, 0.0, 0.75), 0.020)
     add_car_fasteners(b, ST)
     apply_clearance_shifts(b, CAR_CLEARANCE_SHIFTS)
+    add_road_detail_components(b, "car")
     car_roots, car_parents = car_hierarchy()
     return finish_builder(b, "body.mounting_plate", "body", (2.29, -0.04, 0.42), "CAR-PLT-001",
                           roots=car_roots, parents=car_parents, joints=CAR_JOINTS)
@@ -1804,7 +1828,7 @@ def add_truck_fasteners(b, ST):
             a = 2.0 * math.pi * i / 5.0 + math.pi / 10.0
             px, pz = x + 0.09 * math.cos(a), 0.475 + 0.09 * math.sin(a)
             b.rod(f"wheels.lug_bolt_{tag}_{i}", f"Wheel lug bolt, {tag.replace('_', ' ')} {i}", "wheels", ST,
-                  (px, yw - s * 0.21, pz), (px, yw - s * 0.23, pz), 0.018)
+                  (px, yw + s * 0.10, pz), (px, yw + s * 0.12, pz), 0.018)
     for side, s in (("left", -1.0), ("right", 1.0)):
         b.box(f"suspension.u_bolt_nut_front_{side}", f"Front U-bolt nut pair, {side}", "suspension", ST,
               (0.035, 0.035, 0.020), (1.20, s * 0.62, 0.675), count=2, offset=(0.30, 0, 0))
@@ -1836,8 +1860,8 @@ def truck_hierarchy():
         "wheels.rear_axle": "wheels.front_axle",
         "wheels.rear_inner_left_wheel": "wheels.rear_axle",
         "wheels.rear_inner_right_wheel": "wheels.rear_axle",
-        "wheels.rear_outer_left_wheel": "wheels.rear_axle",
-        "wheels.rear_outer_right_wheel": "wheels.rear_axle",
+        "wheels.rear_outer_left_wheel": "wheels.rear_inner_left_wheel",
+        "wheels.rear_outer_right_wheel": "wheels.rear_inner_right_wheel",
         "chassis.rail_right": "chassis.rail_left",
         "chassis.crossmember": "chassis.rail_left",
         "chassis.gusset_left": "chassis.crossmember",
@@ -1937,7 +1961,7 @@ def truck_hierarchy():
         "steering.column": "steering.gearbox",
         "steering.u_joint_lower": "steering.column",
         "steering.u_joint_upper": "steering.u_joint_lower",
-        "steering.wheel_ring": "steering.u_joint_upper",
+        "steering.wheel_ring": "steering.column",
         "steering.wheel_spoke_0": "steering.wheel_ring",
         "steering.wheel_spoke_1": "steering.wheel_ring",
         "steering.wheel_spoke_2": "steering.wheel_ring",
@@ -1969,18 +1993,18 @@ def truck_hierarchy():
         "powertrain.output_shaft": "powertrain.transmission_case",
         "powertrain.gear": "powertrain.transmission_case",
         "powertrain.driveshaft_front": "powertrain.transmission_case",
-        "powertrain.center_bearing": "powertrain.driveshaft_front",
+        "powertrain.center_bearing": "powertrain.transmission_case",
         "powertrain.driveshaft_rear": "powertrain.center_bearing",
-        "powertrain.differential": "powertrain.driveshaft_rear",
-        "powertrain.half_shaft_left": "powertrain.differential",
-        "powertrain.half_shaft_right": "powertrain.differential",
+        "powertrain.differential": "powertrain.half_shaft_left",
+        "powertrain.half_shaft_left": "powertrain.transmission_case",
+        "powertrain.half_shaft_right": "powertrain.transmission_case",
         "exhaust.connector": "exhaust.downpipe",
         "exhaust.muffler": "exhaust.connector",
         "exhaust.stack": "exhaust.muffler",
         "exhaust.stack_shield": "exhaust.stack",
         "exhaust.hanger": "exhaust.muffler",
         "thermal.fan_shroud": "thermal.radiator",
-        "thermal.fan_hub": "thermal.fan_shroud",
+        "thermal.fan_hub": "thermal.radiator",
         "thermal.fan_blade_0": "thermal.fan_hub",
         "thermal.fan_blade_1": "thermal.fan_hub",
         "thermal.fan_blade_2": "thermal.fan_hub",
@@ -2027,16 +2051,17 @@ def truck_hierarchy():
         for i in range(5):
             p[f"wheels.lug_bolt_{tag}_{i}"] = f"wheels.{tag}_wheel"
     for side in ("left", "right"):
-        p[f"cab.door_lower_{side}"] = "cab.floor"
+        p[f"cab.door_hinge_mount_{side}"] = "cab.front_lower_panel"
+        p[f"cab.door_hinge_upper_{side}"] = f"cab.door_hinge_mount_{side}"
+        p[f"cab.door_hinge_lower_{side}"] = f"cab.door_hinge_upper_{side}"
+        p[f"cab.door_lower_{side}"] = f"cab.door_hinge_upper_{side}"
         p[f"cab.side_window_{side}"] = f"cab.door_lower_{side}"
         p[f"cab.window_top_rail_{side}"] = f"cab.side_window_{side}"
         p[f"cab.b_pillar_{side}"] = f"cab.side_window_{side}"
         p[f"cab.door_handle_{side}"] = f"cab.door_lower_{side}"
         p[f"cab.mirror_arm_{side}"] = f"cab.door_lower_{side}"
         p[f"cab.mirror_{side}"] = f"cab.mirror_arm_{side}"
-        p[f"cab.door_hinge_upper_{side}"] = f"cab.door_lower_{side}"
-        p[f"cab.door_hinge_lower_{side}"] = f"cab.door_lower_{side}"
-        p[f"cab.door_hinge_bolt_{side}"] = f"cab.door_lower_{side}"
+        p[f"cab.door_hinge_bolt_{side}"] = f"cab.door_hinge_upper_{side}"
         p[f"cab.door_latch_{side}"] = f"cab.door_lower_{side}"
         p[f"cab.door_check_strap_{side}"] = f"cab.door_lower_{side}"
         p[f"cab.step_{side}"] = "cab.floor"
@@ -2058,8 +2083,9 @@ def truck_hierarchy():
         p[f"suspension.shock_bolt_rear_{side}"] = f"suspension.rear_shock_{side}"
         p[f"cabin.seat_mount_bolt_{side}"] = f"cabin.seat_base_{side}"
         for part in ("seat_cushion", "seat_backrest", "headrest", "armrest_inner", "armrest_outer",
-                     "seat_belt", "grab_handle", "door_armrest", "floor_mat", "air_vent"):
+                     "seat_belt", "grab_handle", "floor_mat", "air_vent"):
             p[f"cabin.{part}_{side}"] = f"cabin.seat_base_{side}"
+        p[f"cabin.door_armrest_{side}"] = f"cab.door_lower_{side}"
     for tag in TRUCK_BRAKE_TAGS:
         if tag != "front_left":
             p[f"brakes.{tag}_rotor"] = "brakes.front_left_rotor"
@@ -2095,18 +2121,21 @@ def truck_hierarchy():
 
 
 TRUCK_JOINTS = (
-    [revolute(f"wheel_spin_{tag}", f"wheels.{tag}_wheel", TRUCK_AXLES[tag], [0, 1, 0], -3.14, 3.14)
+    [revolute(f"wheel_spin_{tag}", f"wheels.{tag}_wheel",
+              f"wheels.rear_inner_{tag.split('_')[-1]}_wheel" if tag.startswith("rear_outer") else TRUCK_AXLES[tag],
+              [0, 1, 0], -3.14, 3.14,
+              parent_index=1 if tag == "rear_inner_left" else 0)
      for tag, _, _ in TRUCK_WHEEL_POSITIONS]
-    + [revolute("steering_wheel_spin", "steering.wheel_ring", "steering.gearbox", [0.48, -0.05, 1.1], -3.14, 3.14)]
-    + [revolute("cab_door_hinge_left", "cab.door_lower_left", "cab.floor", [0, 0, 1], -1.2, 0.9),
-       revolute("cab_door_hinge_right", "cab.door_lower_right", "cab.floor", [0, 0, 1], -0.9, 1.2)]
+    + [revolute("steering_wheel_spin", "steering.wheel_ring", "steering.column", [1, 0, 0], -3.14, 3.14)]
+    + [revolute("cab_door_hinge_left", "cab.door_hinge_upper_left", "cab.door_hinge_mount_left", [0, 0, 1], -1.2, 0.0),
+       revolute("cab_door_hinge_right", "cab.door_hinge_upper_right", "cab.door_hinge_mount_right", [0, 0, 1], 0.0, 1.2)]
     + [prismatic(f"suspension_travel_{axle}_{side}", f"suspension.{axle}_shock_{side}",
-                 f"suspension.{axle}_leaf_{side}", [0, 0, 1], -0.06, 0.06)
+                 f"suspension.{axle}_leaf_{side}", [0, 0, 1], -0.015, 0.015)
        for side in ("left", "right") for axle in ("front", "rear")]
     + [revolute("driveshaft_front_spin", "powertrain.driveshaft_front", "powertrain.transmission_case", [1, 0, 0], -3.14, 3.14),
        revolute("driveshaft_rear_spin", "powertrain.driveshaft_rear", "powertrain.center_bearing", [1, 0, 0], -3.14, 3.14),
-       revolute("differential_spin", "powertrain.differential", "powertrain.driveshaft_rear", [0, 1, 0], -3.14, 3.14),
-       revolute("fan_spin", "thermal.fan_hub", "thermal.fan_shroud", [1, 0, 0], -3.14, 3.14)]
+       revolute("differential_spin", "powertrain.differential", "powertrain.half_shaft_left", [0, 1, 0], -3.14, 3.14),
+       revolute("fan_spin", "thermal.fan_hub", "thermal.radiator", [1, 0, 0], -3.14, 3.14)]
 )
 
 
@@ -2388,6 +2417,7 @@ def build_truck():
         b.box(f"cab.sun_visor_{side}", f"Cab sun visor, {side}", "cab", FO, (0.02, 0.45, 0.20), (0.70, s * 0.40, 2.46))
         b.box(f"cab.door_hinge_upper_{side}", f"Cab door upper hinge, {side}", "cab", ST, (0.07, 0.03, 0.12), (0.72, s * 1.14, 1.70))
         b.box(f"cab.door_hinge_lower_{side}", f"Cab door lower hinge, {side}", "cab", ST, (0.07, 0.03, 0.12), (0.72, s * 1.14, 1.25))
+        b.box(f"cab.door_hinge_mount_{side}", f"Cab door hinge mount, {side}", "cab", ST, (0.15, 0.025, 0.06), (0.525, s * 1.145, 1.70))
         b.box(f"cab.door_latch_{side}", f"Cab door latch, {side}", "cab", ST, (0.08, 0.04, 0.10), (2.02, s * 1.11, 1.45))
         b.tube(f"cab.door_check_strap_{side}", f"Cab door check strap, {side}", "cab", RB, (0.75, s * 1.08, 1.55), (1.45, s * 1.10, 1.55), 0.012, 0.002)
         b.tube(f"cab.air_horn_{side}", f"Cab air horn, {side}", "cab", ST, (1.30, s * 0.62, 2.80), (1.75, s * 0.62, 2.80), 0.06, 0.004)
@@ -2457,7 +2487,7 @@ def build_truck():
     b.tube("powertrain.driveshaft_front", "Front driveshaft", "powertrain", ST, (2.185, 0, 0.52), (3.85, 0, 0.49), 0.11, 0.008)
     b.box("powertrain.center_bearing", "Driveshaft center bearing", "powertrain", RB, (0.10, 0.16, 0.12), (3.85, 0, 0.50))
     b.tube("powertrain.driveshaft_rear", "Rear driveshaft", "powertrain", ST, (3.90, 0, 0.49), (5.95, 0, 0.48), 0.11, 0.008)
-    b.box("powertrain.differential", "Differential carrier", "powertrain", ST, (0.32, 0.30, 0.30), (6.30, 0, 0.50))
+    b.box("powertrain.differential", "Differential carrier", "powertrain", ST, (0.26, 0.26, 0.24), (6.30, 0, 0.50))
     b.rod("powertrain.half_shaft_left", "Rear half shaft, left", "powertrain", ST, (6.30, -0.18, 0.475), (6.30, -0.60, 0.475), 0.080)
     b.rod("powertrain.half_shaft_right", "Rear half shaft, right", "powertrain", ST, (6.30, 0.18, 0.475), (6.30, 0.60, 0.475), 0.080)
     # Exhaust.
@@ -2472,7 +2502,7 @@ def build_truck():
     b.tube("thermal.fan_shroud", "Fan shroud", "thermal", AL, (0.452, 0, 0.60), (0.522, 0, 0.60), 0.62, 0.03)
     for i, angle in enumerate((0, 60, 120, 180, 240, 300)):
         a = math.radians(angle)
-        b.box(f"thermal.fan_blade_{i}", f"Cooling fan blade {i}", "thermal", AL, (0.02, 0.18, 0.04),
+        b.box(f"thermal.fan_blade_{i}", f"Cooling fan blade {i}", "thermal", AL, (0.02, 0.10, 0.04),
               (0.48, 0.16 * math.cos(a), 0.60 + 0.16 * math.sin(a)), rotation=(angle, 0, 0))
     b.rod("thermal.fan_hub", "Cooling fan hub", "thermal", ST, (0.46, 0, 0.60), (0.50, 0, 0.60), 0.12)
     b.box("thermal.intercooler", "Charge-air intercooler", "thermal", AL, (0.05, 1.00, 0.50), (0.362, 0, 0.70))
@@ -2481,7 +2511,7 @@ def build_truck():
     b.box("thermal.coolant_reservoir", "Coolant reservoir", "thermal", AL, (0.26, 0.20, 0.26), (2.55, 0, 1.42))
     b.tube("thermal.air_filter_housing", "Air filter housing", "thermal", AL, (0.45, 0.75, 1.50), (0.85, 0.75, 1.50), 0.28, 0.006)
     b.tube("thermal.air_intake_tube", "Engine air intake tube", "thermal", RB, (0.85, 0.75, 1.50), (0.95, 0.32, 0.90), 0.07, 0.005)
-    b.box("thermal.heater_core", "Cab heater core", "thermal", AL, (0.25, 0.50, 0.20), (2.30, -0.70, 1.45))
+    b.box("thermal.heater_core", "Cab heater core", "thermal", AL, (0.25, 0.50, 0.20), (2.35, -0.70, 1.45))
     b.rod("thermal.radiator_mount", "Radiator mount", "thermal", RB, (0.42, -0.55, 0.80), (0.42, -0.55, 0.84), 0.040, count=2, offset=(0, 1.10, 0))
     # Fuel, air, and electrical.
     b.tube("fuel.tank", "Fuel tank", "fuel", AL, (2.95, -1.05, 0.65), (3.85, -1.05, 0.65), 0.36, 0.006)
@@ -2519,7 +2549,7 @@ def build_truck():
         b.box(f"cabin.armrest_outer_{side}", f"Seat armrest outer, {side}", "cabin", FO, (0.38, 0.07, 0.08), (1.95, y + s * 0.32, 1.47))
         b.box(f"cabin.seat_belt_{side}", f"Seat belt, {side}", "cabin", RB, (0.03, 0.08, 0.75), (1.85, y, 1.70))
         b.tube(f"cabin.grab_handle_{side}", f"Interior grab handle, {side}", "cabin", AL, (1.50, s * 1.02, 2.45), (1.90, s * 1.02, 2.45), 0.022, 0.003)
-        b.box(f"cabin.door_armrest_{side}", f"Cab door armrest, {side}", "cabin", FO, (0.40, 0.06, 0.06), (1.30, s * 1.10, 1.60))
+        b.box(f"cabin.door_armrest_{side}", f"Cab door armrest, {side}", "cab", FO, (0.40, 0.06, 0.06), (1.30, s * 1.10, 1.60))
         b.box(f"cabin.floor_mat_{side}", f"Cab floor mat, {side}", "cabin", RB, (0.45, 0.55, 0.005), (1.75, y, 1.006))
         b.box(f"cabin.air_vent_{side}", f"Cab air vent, {side}", "cabin", CF, (0.04, 0.18, 0.06), (1.31, y, 1.60))
     b.box("cabin.sleeper_base", "Sleeper bunk base", "cabin", FO, (0.42, 1.70, 0.08), (2.52, 0, 1.07))
@@ -2559,10 +2589,82 @@ def build_truck():
     b.box("chassis.mudflap_front_right", "Front mudflap, right", "chassis", RB, (0.02, 0.30, 0.42), (1.88, 1.02, 0.42))
     b.box("electrical.battery_disconnect", "Battery disconnect switch", "electrical", ST, (0.07, 0.07, 0.05), (3.30, -0.70, 0.765))
     add_truck_fasteners(b, ST)
-    apply_clearance_shifts(b, TRUCK_CLEARANCE_SHIFTS)
+    apply_clearance_shifts(b, {k: v for k, v in TRUCK_CLEARANCE_SHIFTS.items() if not k.startswith("thermal.fan_")})
+    add_road_detail_components(b, "truck")
     truck_roots, truck_parents = truck_hierarchy()
     return finish_builder(b, "chassis.mounting_plate", "chassis", (4.19, -0.04, 0.82), "TRK-PLT-001",
                           roots=truck_roots, parents=truck_parents, joints=TRUCK_JOINTS)
+
+
+def _road_bounds(comp, index):
+    return component_aabb(comp, index)
+
+
+def add_road_detail_components(b, cls):
+    """Add representative bearings, seals, gaskets, wiring and fastener detail.
+
+    Every new part is placed by analytic AABB free-slot search beside its parent
+    with positive clearance, so the detail stays deterministic and clash-free.
+    """
+    spec = b.spec
+    ST, AL, CU = "steel_1018_nominal", "aluminum_6061_t6", "copper_wire"
+    if cls == "bicycle":
+        add_detail_line(b, spec, _road_bounds, "wheels.rear_hub_bearing", "Rear hub sealed bearing",
+                        "wheels", ST, "wheels.rear_wheel", "rod", 0.008, 0.026, axis="y")
+        add_detail_line(b, spec, _road_bounds, "wheels.front_hub_bearing", "Front hub sealed bearing",
+                        "wheels", ST, "wheels.front_wheel", "rod", 0.008, 0.026, axis="y")
+        add_detail_line(b, spec, _road_bounds, "frame.headset_upper_seal", "Headset upper seal",
+                        "frame", ST, "frame.headset_upper", "rod", 0.004, 0.022, axis="z")
+        add_detail_line(b, spec, _road_bounds, "drivetrain.bottom_bracket_seal", "Bottom bracket seal",
+                        "drivetrain", ST, "frame.bottom_bracket", "rod", 0.006, 0.030, axis="y")
+        add_detail_line(b, spec, _road_bounds, "electrical.headlight_wire", "Headlight wiring branch",
+                        "electrical", CU, "cockpit.headlight_housing", "tube", 0.050, 0.006, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "electrical.taillight_wire", "Taillight wiring branch",
+                        "electrical", CU, "cockpit.taillight_housing", "tube", 0.045, 0.006, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "frame.rack_bolt_nut", "Rack mounting nut",
+                        "frame", ST, "frame.rack_bolt_washer", "rod", 0.006, 0.010, axis="z",
+                        count=4, offset=(0.09, 0.0, 0.0))
+        add_detail_line(b, spec, _road_bounds, "frame.fender_rivet_row", "Fender rivet row",
+                        "frame", ST, "frame.fender_rear_top", "rod", 0.004, 0.008, axis="z",
+                        count=4, offset=(0.08, 0.0, 0.0))
+    elif cls == "car":
+        for tag in ("front_left", "front_right", "rear_left", "rear_right"):
+            add_detail_line(b, spec, _road_bounds, f"wheels.{tag}_hub_bearing",
+                            f"{tag.replace('_', ' ').title()} hub sealed bearing", "wheels", ST,
+                            f"wheels.{tag}_wheel", "rod", 0.012, 0.050, axis="y")
+        add_detail_box(b, spec, _road_bounds, "powertrain.oil_pan_gasket", "Oil pan gasket",
+                       "powertrain", AL, "powertrain.engine_block", (0.24, 0.16, 0.006))
+        add_detail_line(b, spec, _road_bounds, "powertrain.rear_main_seal", "Rear main crankshaft seal",
+                        "powertrain", ST, "powertrain.engine_block", "rod", 0.012, 0.055, axis="y")
+        add_detail_box(b, spec, _road_bounds, "thermal.water_pump", "Coolant water pump",
+                       "thermal", AL, "thermal.radiator", (0.09, 0.08, 0.09))
+        add_detail_line(b, spec, _road_bounds, "electrical.harness_rear", "Rear body wiring branch",
+                        "electrical", CU, "electrical.battery", "tube", 0.080, 0.008, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "powertrain.engine_mount_washer_left", "Left engine mount washer",
+                        "powertrain", ST, "powertrain.engine_mount_bolt_left", "rod", 0.005, 0.026, axis="z")
+        add_detail_line(b, spec, _road_bounds, "powertrain.engine_mount_washer_right", "Right engine mount washer",
+                        "powertrain", ST, "powertrain.engine_mount_bolt_right", "rod", 0.005, 0.026, axis="z")
+        add_detail_line(b, spec, _road_bounds, "brakes.rear_brake_line", "Rear brake hydraulic line",
+                        "brakes", ST, "brakes.rear_left_hose", "tube", 0.070, 0.008, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "body.sill_rivet_row", "Sill panel rivet row",
+                        "body", ST, "body.sill_left", "rod", 0.004, 0.010, axis="z",
+                        count=8, offset=(0.055, 0.0, 0.0))
+    else:
+        for tag in ("front_left", "front_right", "rear_outer_left", "rear_outer_right"):
+            add_detail_line(b, spec, _road_bounds, f"wheels.{tag}_hub_bearing",
+                            f"{tag.replace('_', ' ').title()} hub sealed bearing", "wheels", ST,
+                            f"wheels.{tag}_wheel", "rod", 0.018, 0.060, axis="y")
+        add_detail_line(b, spec, _road_bounds, "powertrain.rear_main_seal", "Rear main crankshaft seal",
+                        "powertrain", ST, "powertrain.engine_block", "rod", 0.014, 0.080, axis="y")
+        add_detail_box(b, spec, _road_bounds, "powertrain.transmission_gasket", "Transmission case gasket",
+                       "powertrain", AL, "powertrain.transmission_case", (0.016, 0.18, 0.14))
+        add_detail_line(b, spec, _road_bounds, "electrical.harness_chassis", "Chassis wiring harness branch",
+                        "electrical", CU, "electrical.battery_disconnect", "tube", 0.12, 0.010, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "brakes.rear_brake_line", "Rear brake hydraulic line",
+                        "brakes", ST, "brakes.rear_left_axle_hose", "tube", 0.10, 0.010, axis="x", wall=0.001)
+        add_detail_line(b, spec, _road_bounds, "cargo.side_rivet_row", "Cargo side panel rivet row",
+                        "cargo", ST, "cargo.side_left", "rod", 0.004, 0.010, axis="z",
+                        count=10, offset=(0.08, 0.0, 0.0))
 
 
 # ---------------------------------------------------------------------------
@@ -2573,6 +2675,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     vehicles = [("bicycle", build_bicycle), ("car", build_car), ("truck", build_truck)]
     ok = True
+    schedules = {}
     for cls, function in vehicles:
         spec = function()
         errors, summary = check_spec(spec)
@@ -2584,6 +2687,7 @@ def main():
             continue
         path = OUT_DIR / f"{cls}.json"
         path.write_text(json.dumps(spec, indent=2, sort_keys=True, ensure_ascii=True) + "\n", encoding="utf-8")
+        schedules[cls] = build_fastener_schedule(spec)
         report = {
             "vehicle_class": cls,
             "file": str(path.relative_to(ROOT)),
@@ -2601,6 +2705,8 @@ def main():
             "plate_component": summary["plate_component"],
         }
         print(json.dumps(report, sort_keys=True))
+    if ok:
+        write_fastener_schedule(SCHEDULE_PATH, schedules)
     return 0 if ok else 1
 
 

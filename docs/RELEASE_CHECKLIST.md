@@ -12,9 +12,10 @@ publish unless the owner asks.
       target container was built and started).
 - [ ] `bash scripts/smoke_test.sh` passes.
 - [ ] `bash scripts/verify_all.sh --quick` passes (Rust workspace, release
-      build, 11 adapter suites, smoke).
-- [ ] `bash scripts/verify_all.sh --with-generators` passes; generators match
-      checked-in pack JSON byte-for-byte.
+      build, 11 adapter suites, smoke, planner/detail tests).
+- [ ] `bash scripts/verify_all.sh --quick --with-generators` passes; generators
+      match checked-in pack JSON byte-for-byte. (Without `--quick` this command
+      also runs heavy G6/G7.)
 - [ ] `bash scripts/verify_all.sh` (full G6 + G7) passes, or the release record
       states exactly which heavy gate could not run and why.
 - [ ] Plate loop gates G0–G5 and the 10-plate MCP loop are current if those
@@ -39,10 +40,13 @@ publish unless the owner asks.
       deliberate-overlap negative still fails closed); strict mode passed on all
       five final packs (zero pairs/zero volume, `full_exact_scan=true`);
       evidence is in `tests/gates/STRICT_INTERFERENCE.md`;
-      kinematics is topology/ROM only; whole-vehicle FEA is coarse frame
-      screening only; no full-vehicle CAM; representative fasteners only; concept
-      GA drawings with reference annotations; no human checker approval and no
-      certification; CAM requires human review before cutting metal.
+      kinematics is 5-sample travel screening with an 8-candidate clearance
+      estimate; whole-vehicle FEA is STEP-derived coarse frame screening with
+      static load cases, spring compliance, Euler buckling and modal screening;
+      no full-vehicle CAM; representative fasteners and coarse detail parts only;
+      concept GA drawings with reference annotations and one section view; no
+      human checker approval and no certification; CAM requires human review
+      before cutting metal.
 - [ ] `.runs/` evidence is not committed; saved gate JSON/Markdown in
       `tests/gates/` is.
 - [ ] Third-party reuse is recorded in `THIRD_PARTY_NOTICES.md`.
@@ -51,11 +55,14 @@ publish unless the owner asks.
 
 - [ ] `docker build -t loop-engine:release .` succeeds on the target platform.
 - [ ] `docker run --rm loop-engine:release --help` succeeds as UID 10001.
-- [ ] `docker run --rm loop-engine:release` smoke/full verification was run and
-      recorded (at minimum `verify_all.sh --quick`; full G6/G7 if claiming it).
-- [ ] `.github/workflows/ci.yml` ran green for Rust and quick Python adapter
-      jobs on GitHub; heavy-gate job was exercised via `workflow_dispatch` if
-      claiming it works.
+- [ ] Inside the runtime image, `scripts/smoke_test.sh` plus adapter and
+      `examples/vehicles` pytest suites were run and recorded. The runtime image
+      has no Cargo toolchain, so it cannot run `verify_all.sh`; the Docker build
+      stage runs the quick verification.
+- [ ] `.github/workflows/ci.yml` ran green for the Rust, quick Python,
+      Docker, and heavy-gate jobs on GitHub. Heavy gates run automatically on
+      pushes to `main` and can also be started with `workflow_dispatch`; the
+      strict interference job is `workflow_dispatch` only.
 - [ ] Base images/actions/tool downloads are pinned by digest or checksum, or
       the remaining unpinned supply-chain risk is accepted and recorded.
 

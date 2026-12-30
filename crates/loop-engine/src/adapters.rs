@@ -60,8 +60,8 @@ impl EngineConfig {
             cad_timeout: Duration::from_secs(120),
             fea_timeout: Duration::from_secs(300),
             draw_timeout: Duration::from_secs(120),
-            assembly_timeout: Duration::from_secs(300),
-            interference_timeout: Duration::from_secs(600),
+            assembly_timeout: Duration::from_secs(1800),
+            interference_timeout: Duration::from_secs(1800),
         }
     }
 

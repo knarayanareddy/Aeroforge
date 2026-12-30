@@ -68,8 +68,9 @@ Stages: `assembly_build`, `assembly_check`, `assembly_integrity`,
 `assembly_drawing.{svg,pdf,json}` under `jobs/`.
 
 A positive solid overlap fails `assembly_interference` and fails the manifest.
-All five 2026-12-28 packs pass all seven stages with zero interference pairs and
-zero overlap volume in default mode; touching contacts are reported separately.
+All five 2026-12-30 packs pass all seven stages with zero interference pairs,
+zero overlap volume, and zero missing required mates in default mode; touching
+contacts are classified and reported separately.
 Strict mode also passed on all five final packs, with zero interference pairs
 and zero overlap volume. `assembly_draw` is still produced after a failed interference
 stage when QA passed. Drawing is a concept general-arrangement
@@ -101,18 +102,22 @@ target/release/loop-engine mcp [--sessions-dir DIR]
 
 Serves newline-delimited JSON-RPC 2.0 over stdin/stdout (`initialize`, `ping`,
 `tools/list`, `tools/call`). Tools: `start_session`, `evaluate_design`,
-`get_session`, `finalize_design`, `evaluate_assembly`. Plate runs use durable
-sessions with cache and attempt budgets; `finalize_design` re-verifies a passing
-manifest on disk. `evaluate_assembly` is stateless and writes under
-`sessions/assemblies/<uuid>`. See `examples/closed_loop_agent.py` and
-`examples/assembly_loop_agent.py`.
+`get_session`, `finalize_design`, `start_assembly_session`,
+`evaluate_assembly_design`, `get_assembly_session`, `finalize_assembly`, and
+`evaluate_assembly` (the one-shot stateless form). Plate and assembly runs use
+durable sessions with cache and attempt budgets; `finalize_design` and
+`finalize_assembly` re-verify a passing manifest on disk (the assembly finalize
+checks all seven stages, checks, input hash, and every hashed artifact).
+Stateless `evaluate_assembly` writes under `sessions/assemblies/<uuid>`. See
+`examples/closed_loop_agent.py` and `examples/assembly_loop_agent.py`.
 
 ### Verification scripts
 
 - `bash scripts/smoke_test.sh` — under ~30 s: binary help, imports, `gmsh`/`ccx`
   presence, and five fast fail-closed adapter tests.
 - `bash scripts/verify_all.sh --quick` — smoke, Rust tests, release build, all
-  11 adapter suites. Does **not** run G6/G7; not a release sign-off.
+  11 adapter suites, and `examples/vehicles` planner/BOM tests. Does **not** run
+  G6/G7; not a release sign-off.
 - `bash scripts/verify_all.sh` — the above plus G6 (`run_assembly_gates.py`) and
   G7 (`run_qualification_gate.py`). Add `--with-generators` to confirm pack
   generators reproduce checked-in JSON byte-for-byte.
@@ -126,8 +131,10 @@ manifest on disk. `evaluate_assembly` is stateless and writes under
   per-pack jobs, `result.json` traces, and saved gate reports in `tests/gates/`.
   `.runs/` is gitignored and safe to delete.
 - Adapter defaults: CAD 120 s, FEA 300 s, plate drawing 120 s, assembly stages
-  300 s, and assembly interference 600 s (A380 takes about 4 minutes alone). A
-  timeout is a hard failure; the process is killed.
+  1800 s (A380 motion/FEA/drawing screening is slow), and assembly interference
+  1800 s. A timeout is a hard failure; the process is killed. Full G6 takes
+  about 25-40 minutes on a 2-CPU host; `verify_all.sh` allows 3600 s per heavy
+  gate (`LOOP_GATE_TIMEOUT`).
 - Reference timing on the authoring VM: a plate qualification is roughly 10–25 s;
   full assembly packs range from under a minute (bicycle/car/truck) to several
   minutes (A380 interference scan), so full G6 + G7 can take roughly 10 minutes.

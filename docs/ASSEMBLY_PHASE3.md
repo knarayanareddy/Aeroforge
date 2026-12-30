@@ -1,6 +1,6 @@
 # Assembly phase 3 addendum
 
-Status date: 2026-12-28. This addendum extends
+Status date: 2026-12-30. This addendum extends
 [`ASSEMBLY_PHASE2.md`](ASSEMBLY_PHASE2.md) and does not replace the base
 contract in [`ASSEMBLY_CONTRACTS.md`](ASSEMBLY_CONTRACTS.md).
 
@@ -63,12 +63,17 @@ one exact child instance. Roots link to ground. A moving joint on a root needs
 `parent_id`. The resolved instance tree must be connected and acyclic.
 
 `adapters/assembly_kinematics` is a separate-process topology and
-range-of-motion screen. It samples five positions for each moving joint and
-transforms descendant instances. It is not dynamics, contact, swept-volume, or
-occupant-clearance analysis. Cylindrical translation and spherical axes are not
-sampled.
+range-of-motion screen. It samples five positions for each moving joint,
+transforms descendant instances, and re-imports the STEP solids to check travel
+collisions and clearance against non-descendant parts. VTK triangle contact plus
+explicit nested-AABB containment precede exact OCC boolean common volume on
+suspected overlaps; clearance inside the 0.02 m horizon is a deterministic
+estimate from the eight closest tessellated candidates with exact OCC distance.
+It is 5-sample travel screening, not dynamics, contact stress, continuous
+swept-volume proof, or occupant-clearance analysis. Cylindrical translation and
+spherical axes are not sampled.
 
-All five packs now have multi-level hierarchy (depth 3 to 8) and explicit
+All five packs now have multi-level hierarchy (reported `max_depth` 6 to 8) and explicit
 revolute/prismatic joints for wheels, steering, doors, pedals, control
 surfaces, landing gear, engine fans, and related mechanisms. Exact counts are
 in each manifest and in the pack source notes.
@@ -76,16 +81,27 @@ in each manifest and in the pack source notes.
 ## Whole-vehicle FEA
 
 `adapters/vehicle_fea` builds a reduced-order 3-D Euler-Bernoulli frame model
-from the assembly spec and solves four static cases per pack. It verifies the
-element against an analytic cantilever and checks reaction balance, solver
-residuals, finite results, and a nominal-yield stress screen.
+from re-imported STEP solids plus the assembly spec and solves class-appropriate
+static load cases per pack (road: vertical, bump, cornering, braking/traction,
+towing at the rear hitch node; airliner: ground, hard landing with firmer gear
+springs and spin-up, lateral, braking, wing lift, gust). Members and sections
+come from measured solid geometry and connectivity; moving-mechanism parts and
+non-frame solids are excluded by topology/dimension/material rules, not by part
+names. Per-node support springs come from wheel/tire geometry and material.
+The adapter checks reaction balance, residuals, finite results, nominal-yield
+stress, Euler buckling (no-compression cases pass with utilization 0), and
+lumped-mass modal frequencies, and reports connector load/stress share. A
+separate cross-check script compares a small beam frame against a full 3-D
+CalculiX solid solve.
 
 This is **coarse global screening only**. It uses equivalent beam sections and
-lumped masses. It omits panels, suspension and landing-gear compliance, spars,
-fasteners, local stress concentrations, contact, buckling, fatigue, modal, and
-crash behavior. The reported 1-2 m airliner displacements reflect the coarse
-thin-wing equivalent sections and are not a validated stiffness prediction.
-The result is not a certification or design-allowable analysis.
+lumped masses. It omits detailed panels, spars, fasteners, local stress
+concentrations, contact, fatigue, crash, thermal, and aerodynamic behavior, and
+its spring/load cases are static screening idealizations, not multibody
+dynamics or tire-contact models. The reported 1-2 m airliner displacements
+reflect the coarse thin-wing equivalent sections and are not a validated
+stiffness prediction. The result is not a certification or design-allowable
+analysis.
 
 ## Drawing annotations and approval
 
@@ -93,23 +109,32 @@ The result is not a certification or design-allowable analysis.
 `CONCEPT - NOT FOR MANUFACTURE`. It now adds:
 
 - three measured STEP reference dimensions (overall L/W/H in mm) with dimension
-  lines on the sheet;
-- reference-only datum and feature-control callouts;
+  lines on the sheet, re-measured by a separate fresh Python subprocess that
+  re-imports the STEP and fails closed on mismatch or hash change;
+- a real centre-plane section view generated from STEP/plane intersection;
+- boxed datum feature symbols and structured reference-only feature-control
+  frames;
 - a deterministic reference tolerance stack-up using an assumed 0.5 mm per
   hierarchy link and a 0.5% envelope limit;
 - a checker approval block that always says `PENDING`.
 
-The GD&T-style frames are not ASME Y14.5 or ISO 1101 compliant. The tolerance
-stack is not a production tolerance analysis. No human checker reviewed the
-sheets, and `drawing_spec` cannot mark approval.
+The GD&T-style frames are not ASME Y14.5 or ISO 1101 compliant, and there is
+one section plane per sheet. The tolerance stack is not a production tolerance
+analysis. No human checker reviewed the sheets, and `drawing_spec` cannot mark
+approval.
 
 ## Pack updates
 
 The road and airliner generators now add multi-level parent chains,
 representative fastener families (bolts, nuts, washers, rivets, lockbolts,
-hinge pins, clamps), and explicit joints. Fasteners are representative, not a
-complete OEM fastener schedule. The deterministic generator self-checks now
-validate joints as well as volume, mass budget, envelope, and hierarchy.
+hinge pins, clamps), detail parts (hub bearings, seals, gaskets, wiring and
+hydraulic branches, pumps), and explicit joints. Fastener schedules are
+written next to the generators and tested against the real builder metadata/BOM
+and solid counts. Fasteners are representative, not a complete OEM fastener
+schedule. The deterministic generator self-checks validate joints, fastener
+counts, volume, mass budget, envelope, and hierarchy. A reusable
+`vehicle_planner.py` builds a valid starter spec from class, envelope, and
+subsystem list; all four classes pass the real seven-stage engine in tests.
 
 ## Environment lock and packaging
 
@@ -143,12 +168,22 @@ machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
 ## Known limits after phase 3
 
 - The five benchmark packs pass default and strict `assembly_interference`
-  with zero interference pairs and zero overlap volume. Touching contacts are
-  reported separately. Strict mode (`LOOP_INTERFERENCE_STRICT=1`) passed on all
-  five final packs with `full_exact_scan=true`; see
-  `tests/gates/STRICT_INTERFERENCE.md`. Clearance came from moving, resizing, or
-  segmenting parts; some concept families moved by up to about 0.45 m. Default
-  mode is not a full pairwise clearance proof.
+  with zero interference pairs, zero overlap volume, and zero missing required
+  mates. Touching contacts are reported and classified as intended or flagged
+  unexpected warnings; direct hierarchy pairing uses index modulo parent count.
+  Strict mode (`LOOP_INTERFERENCE_STRICT=1`) passed on all five packs with
+  `full_exact_scan=true`; see `tests/gates/STRICT_INTERFERENCE.md`. Clearance
+  came from moving, resizing, or segmenting parts; some concept families moved
+  by up to about 0.45 m. Default mode is not a full pairwise clearance proof.
+- Motion screening checks five samples per moving joint for STEP collisions and
+  estimates clearance from the eight closest tessellated candidates inside a
+  0.02 m horizon. Joint origins are child solid centres, not modelled hinge
+  lines, and the estimate is not a global-minimum proof.
+- Whole-vehicle FEA is STEP-derived reduced-order frame screening with class
+  load cases, spring compliance, Euler buckling and lumped-mass modal results.
+  The solid cross-check covers one rectangular cantilever; connector links are
+  not fully stress-screened. It is not detailed, fatigue, crash, thermal,
+  aerodynamic, or certification analysis.
 - No full-vehicle CAM plan or post-processor exists. CAM remains 2.5D plate
   planning with simulation checks.
 - No OEM-level detail, complete fastener schedule, certification, road

@@ -14,6 +14,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -30,8 +31,8 @@ INPUT_KEYS = {"assembly_spec", "drawing_spec"}
 MAX_STEP_BYTES = 96_000_000
 MAX_ARTIFACT_BYTES = 5_000_000
 SHEETS: dict[str, tuple[float, float]] = {"A3": (420.0, 297.0), "A4": (297.0, 210.0)}
-FOOTER_H: dict[str, float] = {"A3": 72.0, "A4": 60.0}
-NOTES_H: dict[str, float] = {"A3": 22.0, "A4": 19.0}
+FOOTER_H: dict[str, float] = {"A3": 77.0, "A4": 64.0}
+NOTES_H: dict[str, float] = {"A3": 27.0, "A4": 23.0}
 BORDER = 10.0
 COL_GAP = 34.0
 ROW_GAP = 10.0
@@ -80,6 +81,12 @@ VIEW_DEFS: tuple[tuple[str, str, tuple[float, float, float], tuple[float, float,
     ("isometric", "ISOMETRIC VIEW", (1.0, -1.0, 1.0), (1.0, 1.0, 0.0)),
 )
 REQUIRED_VIEWS = ("top", "side", "front")
+SECTION_LABEL = "SECTION A-A (LONGITUDINAL CENTRE PLANE)"
+MEASUREMENT_TOLERANCE_FRACTION = 1e-5
+MEASUREMENT_TOLERANCE_FLOOR_M = 1e-6
+REMEASURE_HELPER = Path(__file__).resolve().with_name("remeasure_step.py")
+REMEASURE_TIMEOUT_S = 90.0
+REMEASURE_MAX_OUTPUT_BYTES = 65_536
 WARNING_TEXT = "CONCEPT - NOT FOR MANUFACTURE"
 OUTPUT_NAMES = ("assembly_drawing.svg", "assembly_drawing.pdf", "assembly_drawing.json")
 WARNING_LONG = (
@@ -354,7 +361,91 @@ def _project_views(shape: Any, include_iso: bool) -> dict[str, dict[str, Any]]:
             "visible": visible,
             "bounds": (min(xs), min(ys), max(xs), max(ys)),
         }
+    raw["section"] = _section_view(shape, deflection)
     return raw
+
+
+def _section_view(shape: Any, deflection: float) -> dict[str, Any]:
+    """Project the real STEP/plane intersection as a centre-plane section view."""
+    import cadquery as cq
+    from OCP.BRepAdaptor import BRepAdaptor_Curve
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
+    from OCP.GCPnts import GCPnts_QuasiUniformDeflection
+
+    box = shape.BoundingBox()
+    span = max(float(box.xlen), float(box.ylen), float(box.zlen), 1e-6)
+    plane_y = 0.5 * (float(box.ymin) + float(box.ymax))
+    cx = 0.5 * (float(box.xmin) + float(box.xmax))
+    cz = 0.5 * (float(box.zmin) + float(box.zmax))
+    plane_size = 2.0 * span + 10.0
+    try:
+        face = cq.Face.makePlane(plane_size, plane_size, cq.Vector(cx, plane_y, cz), cq.Vector(0.0, 1.0, 0.0))
+        algorithm = BRepAlgoAPI_Section(shape.wrapped, face.wrapped)
+        algorithm.Build()
+        if not algorithm.IsDone():
+            raise AdapterError("section_failed", "STEP section plane boolean did not complete")
+        section_shape = cq.Shape.cast(algorithm.Shape())
+        edges = section_shape.Edges()
+    except AdapterError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - fail closed with a stable error code
+        raise AdapterError("section_failed", f"STEP section plane intersection failed: {exc}") from exc
+
+    polylines: list[list[tuple[float, float]]] = []
+    seen: set[tuple[tuple[float, float], ...]] = set()
+    for edge in edges:
+        try:
+            curve = BRepAdaptor_Curve(edge.wrapped)
+            discretizer = GCPnts_QuasiUniformDeflection(curve, deflection)
+            if not discretizer.IsDone():
+                continue
+            points: list[tuple[float, float]] = []
+            for index in range(1, discretizer.NbPoints() + 1):
+                point = discretizer.Value(index)
+                # Section plane is Y = constant, viewed from -Y toward +Y:
+                # paper right is +X and paper up is +Z.
+                x, z = float(point.X()), float(point.Z())
+                if not (math.isfinite(x) and math.isfinite(z)):
+                    raise AdapterError("section_failed", "section projection produced a non-finite point")
+                if not points or math.hypot(x - points[-1][0], z - points[-1][1]) > 1e-12:
+                    points.append((x, z))
+            if len(points) >= 2:
+                key = _polyline_key(points)
+                if key not in seen:
+                    seen.add(key)
+                    polylines.append(points)
+        except AdapterError:
+            raise
+        except Exception:  # noqa: BLE001 - skip one degenerate section edge
+            continue
+    if not polylines:
+        raise AdapterError("section_failed", "STEP section through the centre plane produced no curves")
+    xs = [x for line in polylines for x, _ in line]
+    ys = [y for line in polylines for _, y in line]
+    return {
+        "name": "section",
+        "label": SECTION_LABEL,
+        "visible": polylines,
+        "bounds": (min(xs), min(ys), max(xs), max(ys)),
+        "section": {
+            "name": "A-A",
+            "label": SECTION_LABEL,
+            "plane_axis": "y",
+            "plane_offset_mm": round(plane_y, 6),
+            "plane_offset_m": round(plane_y / 1000.0, 9),
+            "kept_view_direction": "-Y",
+            "view_right_axis": "x",
+            "view_up_axis": "z",
+            "method": "BRepAlgoAPI_Section of the imported STEP shape with a plane through the bounding-box Y centre; cut curves projected to X-Z",
+            "edge_count": len(edges),
+            "visible_paths": len(polylines),
+            "section_extents_m": {
+                "length": round((max(xs) - min(xs)) / 1000.0, 6),
+                "height": round((max(ys) - min(ys)) / 1000.0, 6),
+            },
+            "source": "assembly.step",
+        },
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -365,53 +456,37 @@ def _try_layout(
     sheet_size: str,
     scale: float,
     scale_label: str,
-    four: bool,
+    names: list[str],
     region: tuple[float, float, float, float],
 ) -> dict[str, Any] | None:
     rx0, ry0, rw, rh = region
-    if four and "isometric" not in raw:
+    if any(name not in raw for name in names):
         return None
 
     def dims(name: str) -> tuple[float, float]:
         minx, miny, maxx, maxy = raw[name]["bounds"]
         return (maxx - minx) * scale, (maxy - miny) * scale
 
-    top_w, top_h = dims("top")
-    side_w, side_h = dims("side")
-    front_w, front_h = dims("front")
-    if four:
-        iso_w, iso_h = dims("isometric")
-        col1 = max(top_w, front_w)
-        col2 = max(side_w, iso_w)
-        row_top = max(top_h, side_h)
-        row_bottom = max(front_h, iso_h)
-        names = ("top", "side", "front", "isometric")
-    else:
-        col1 = top_w
-        col2 = max(side_w, front_w)
-        row_top = max(top_h, side_h)
-        row_bottom = front_h
-        names = ("top", "side", "front")
-    total_w = col1 + COL_GAP + col2
-    content_h = row_top + ROW_GAP + row_bottom + LABEL_SPACE + DIM_TOP_MARGIN
+    rows = [names[i:i + 2] for i in range(0, len(names), 2)]
+    col_w = [0.0, 0.0]
+    row_h: list[float] = []
+    for pair in rows:
+        row_h.append(max(dims(name)[1] for name in pair))
+        for col, name in enumerate(pair):
+            col_w[col] = max(col_w[col], dims(name)[0])
+    total_w = col_w[0] + (COL_GAP + col_w[1] if len(rows[0]) == 2 or any(len(r) == 2 for r in rows) else 0.0)
+    content_h = sum(row_h) + ROW_GAP * (len(rows) - 1) + LABEL_SPACE + DIM_TOP_MARGIN
     if total_w > rw + 1e-6 or content_h > rh + 1e-6:
         return None
     ox = rx0 + (rw - total_w) / 2.0
     oy = ry0 + (rh - content_h) / 2.0
-    bottom_y = oy + LABEL_SPACE
-    top_y = bottom_y + row_bottom + ROW_GAP
-    col2_x = ox + col1 + COL_GAP
-    cell: dict[str, tuple[float, float]] = {
-        "top": (ox + (col1 - top_w) / 2.0, top_y + (row_top - top_h) / 2.0),
-        "side": (col2_x + (col2 - side_w) / 2.0, top_y + (row_top - side_h) / 2.0),
-        "front": (col2_x + (col2 - front_w) / 2.0, bottom_y + (row_bottom - front_h) / 2.0),
-    }
-    if four:
-        cell["front"] = (ox + (col1 - front_w) / 2.0, bottom_y + (row_bottom - front_h) / 2.0)
-        cell["isometric"] = (
-            col2_x + (col2 - iso_w) / 2.0,
-            bottom_y + (row_bottom - iso_h) / 2.0,
-        )
+    cell: dict[str, tuple[float, float]] = {}
+    for row_index, pair in enumerate(rows):
+        bottom_y = oy + LABEL_SPACE + sum(row_h[k] + ROW_GAP for k in range(row_index + 1, len(rows)))
+        for col, name in enumerate(pair):
+            x0 = ox + (0.0 if col == 0 else col_w[0] + COL_GAP)
+            width, height = dims(name)
+            cell[name] = (x0 + (col_w[col] - width) / 2.0, bottom_y + (row_h[row_index] - height) / 2.0)
     placed: dict[str, dict[str, Any]] = {}
     for name in names:
         view = raw[name]
@@ -430,6 +505,7 @@ def _try_layout(
             "outline": outline,
             "hidden": [],
             "bounds": (cx, cy, cx + width, cy + height),
+            "section": view.get("section"),
         }
     return {
         "sheet_w": SHEETS[sheet_size][0],
@@ -448,14 +524,15 @@ def _layout_views(raw: dict[str, dict[str, Any]], sheet_size: str) -> dict[str, 
     W, H = SHEETS[sheet_size]
     footer_h = FOOTER_H[sheet_size]
     region = (BORDER + 2.0, BORDER + footer_h + 4.0, W - 2.0 * BORDER - 4.0, H - BORDER - (BORDER + footer_h + 4.0))
-    for scale, label in SCALE_CANDIDATES:
-        if "isometric" in raw:
-            layout = _try_layout(raw, sheet_size, scale, label, True, region)
+    candidates: list[list[str]] = []
+    if "isometric" in raw:
+        candidates.append(["top", "side", "front", "isometric", "section"])
+    candidates.append(["top", "side", "front", "section"])
+    for names in candidates:
+        for scale, label in SCALE_CANDIDATES:
+            layout = _try_layout(raw, sheet_size, scale, label, names, region)
             if layout is not None:
                 return layout
-        layout = _try_layout(raw, sheet_size, scale, label, False, region)
-        if layout is not None:
-            return layout
     raise AdapterError("layout_failed", "drawing views do not fit on the selected sheet at any standard scale")
 
 
@@ -581,33 +658,227 @@ def _tolerance_stack(spec: dict[str, Any]) -> dict[str, Any]:
 def _gdt(extents: dict[str, float], tolerance_stack: dict[str, Any]) -> dict[str, Any]:
     worst_mm = round(max(float(axis["worst_case_m"]) for axis in tolerance_stack["axes"].values()) * 1000.0, 2)
     rss_mm = round(max(float(axis["rss_m"]) for axis in tolerance_stack["axes"].values()) * 1000.0, 2)
+    datums = [
+        {
+            "label": "A", "axis": "x", "role": "primary", "feature_type": "planar datum feature",
+            "description": "X-normal reference plane at x = 0 (primary datum feature, rear-facing envelope plane)",
+            "reference_plane_m": 0.0, "material_condition": "RFS",
+            "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line",
+            "reference_only": True,
+        },
+        {
+            "label": "B", "axis": "y", "role": "secondary", "feature_type": "planar datum feature",
+            "description": "Y-normal centre reference plane at y = 0 (secondary datum feature, longitudinal centre plane)",
+            "reference_plane_m": 0.0, "material_condition": "RFS",
+            "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line",
+            "reference_only": True,
+        },
+        {
+            "label": "C", "axis": "z", "role": "tertiary", "feature_type": "planar datum feature",
+            "description": "Z-normal ground reference plane at z = 0 (tertiary datum feature, ground plane)",
+            "reference_plane_m": 0.0, "material_condition": "RFS",
+            "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line",
+            "reference_only": True,
+        },
+    ]
     return {
         "reference_only": True,
         "standard_compliance": "none - concept reference callouts only; not ASME Y14.5 or ISO 1101 certified",
-        "datums": [
-            {"label": "A", "axis": "x", "description": "X-normal reference plane at x = 0", "reference_plane_m": 0.0},
-            {"label": "B", "axis": "y", "description": "Y-normal centre reference plane at y = 0", "reference_plane_m": 0.0},
-            {"label": "C", "axis": "z", "description": "Z-normal ground reference plane at z = 0", "reference_plane_m": 0.0},
-        ],
+        "datum_reference_frame": {
+            "primary": "A", "secondary": "B", "tertiary": "C",
+            "structure": "three orthogonal planar datum features A (primary) -> B (secondary) -> C (tertiary)",
+            "note": "concept feature-based datum reference frame; not a certified datum scheme",
+        },
+        "datums": datums,
         "frames": [
             {
                 "feature": "overall envelope profile",
                 "control": "profile of a surface (reference)",
+                "control_symbol": "PROFILE",
                 "tolerance_mm": worst_mm,
+                "tolerance_zone": "total (equally disposed about the true profile, reference)",
+                "material_condition": "RFS",
                 "datums": ["A", "B", "C"],
+                "datum_references": [
+                    {"label": "A", "role": "primary"},
+                    {"label": "B", "role": "secondary"},
+                    {"label": "C", "role": "tertiary"},
+                ],
                 "text": f"[PROFILE | {worst_mm:.2f} mm | A | B | C] REFERENCE ONLY",
                 "reference_only": True,
             },
             {
                 "feature": "datum C reference plane flatness",
                 "control": "flatness (reference)",
+                "control_symbol": "FLATNESS",
                 "tolerance_mm": rss_mm,
+                "tolerance_zone": "two parallel planes (reference)",
+                "material_condition": "RFS",
                 "datums": [],
+                "datum_references": [],
                 "text": f"[FLATNESS | {rss_mm:.2f} mm | C] REFERENCE ONLY",
                 "reference_only": True,
             },
+            {
+                "feature": "datum B centre plane orientation to datum A",
+                "control": "perpendicularity (reference)",
+                "control_symbol": "PERPENDICULARITY",
+                "tolerance_mm": rss_mm,
+                "tolerance_zone": "two parallel planes normal to datum A (reference)",
+                "material_condition": "RFS",
+                "datums": ["A"],
+                "datum_references": [{"label": "A", "role": "primary"}],
+                "text": f"[PERPENDICULARITY | {rss_mm:.2f} mm | A] REFERENCE ONLY",
+                "reference_only": True,
+            },
         ],
-        "note": "REFERENCE ONLY - not ASME Y14.5 or ISO 1101 compliant; not for manufacture.",
+        "note": "REFERENCE ONLY - structured concept datum and feature-control callouts; not ASME Y14.5 or ISO 1101 compliant; not for manufacture.",
+    }
+
+
+def _remeasure_step_subprocess(step_path: Path, spec: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Measure STEP extents in a fresh Python process, independent of this one."""
+    if not step_path.is_file() or step_path.is_symlink():
+        raise AdapterError("missing_step", "assembly.step is missing for the independent dimension re-measurement")
+    helper = REMEASURE_HELPER
+    if not helper.is_file() or helper.is_symlink():
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            "separate-process STEP re-measurement helper is missing",
+        )
+    source_sha_before = _sha256_file(step_path)
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(helper), "--step", str(step_path.resolve())],
+            cwd=str(step_path.parent),
+            capture_output=True,
+            text=True,
+            timeout=REMEASURE_TIMEOUT_S,
+            env=env,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            f"separate-process STEP re-measurement timed out after {REMEASURE_TIMEOUT_S:.0f} s",
+        ) from exc
+    except OSError as exc:
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            f"cannot start separate-process STEP re-measurement: {exc}",
+        ) from exc
+    stderr_tail = (proc.stderr or "")[-500:].strip()
+    if proc.returncode != 0:
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            f"separate-process STEP re-measurement exited {proc.returncode}: {stderr_tail}",
+        )
+    stdout = proc.stdout or ""
+    if len(stdout.encode("utf-8")) > REMEASURE_MAX_OUTPUT_BYTES:
+        raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement output is too large")
+    try:
+        record = json.loads(stdout)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            f"STEP re-measurement returned malformed JSON: {exc}",
+        ) from exc
+    if not isinstance(record, dict) or record.get("schema") != "loop.step-remeasurement.v1":
+        raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement returned an unexpected schema")
+    extents_raw = record.get("extents_m")
+    if not isinstance(extents_raw, dict) or set(extents_raw) != {"length", "width", "height"}:
+        raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement is missing extents")
+    extents: dict[str, float] = {}
+    for key in ("length", "width", "height"):
+        value = extents_raw.get(key)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)) or float(value) <= 0.0:
+            raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement produced invalid extents")
+        extents[key] = float(value)
+    child_pid = record.get("child_pid")
+    if not isinstance(child_pid, int) or isinstance(child_pid, bool) or child_pid <= 0 or child_pid == os.getpid():
+        raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement did not run in a separate process")
+    solid_count = record.get("solid_count")
+    if not isinstance(solid_count, int) or isinstance(solid_count, bool) or solid_count <= 0:
+        raise AdapterError("dimension_remeasurement_failed", "STEP re-measurement returned an invalid solid count")
+    if spec is not None:
+        expected_solids = sum(int(comp["pattern"]["count"]) for comp in spec["components"])
+        if solid_count != expected_solids:
+            raise AdapterError(
+                "dimension_remeasurement_failed",
+                f"STEP re-measurement found {solid_count} solids, expected {expected_solids} instances",
+            )
+    source_sha_after = _sha256_file(step_path)
+    reported_sha = record.get("sha256")
+    if not isinstance(reported_sha, str) or reported_sha != source_sha_before or source_sha_after != source_sha_before:
+        raise AdapterError(
+            "dimension_remeasurement_failed",
+            "STEP file changed during separate-process re-measurement or its hash does not match",
+        )
+    return {
+        "extents": extents,
+        "source_sha256": source_sha_before,
+        "solid_count": solid_count,
+        "child_pid": child_pid,
+        "execution": "separate_process",
+        "helper": helper.name,
+    }
+
+
+def _remeasure_step_extents(step_path: Path, spec: dict[str, Any] | None = None) -> dict[str, float]:
+    """Return extents measured by a fresh independent Python process."""
+    return _remeasure_step_subprocess(step_path, spec)["extents"]
+
+
+def _check_dimension_remeasurement(
+    dimensions: list[dict[str, Any]],
+    remeasured_extents: dict[str, float],
+) -> dict[str, Any]:
+    """Compare reported overall dimensions with a fresh STEP measurement; fail closed."""
+    expected = {
+        "overall_length": "length",
+        "overall_width": "width",
+        "overall_height": "height",
+    }
+    reported = {str(item.get("name")): item for item in dimensions}
+    if set(reported) != set(expected):
+        raise AdapterError(
+            "dimension_mismatch",
+            f"reported dimensions {sorted(reported)} do not match required overall dimensions {sorted(expected)}",
+        )
+    max_error = 0.0
+    comparisons: list[dict[str, Any]] = []
+    for name, axis in expected.items():
+        value = reported[name].get("value_m")
+        if not isinstance(value, (int, float)) or not math.isfinite(float(value)) or float(value) <= 0.0:
+            raise AdapterError("dimension_mismatch", f"dimension {name} has no finite positive value_m")
+        remeasured = float(remeasured_extents.get(axis, float("nan")))
+        if not math.isfinite(remeasured) or remeasured <= 0.0:
+            raise AdapterError("dimension_mismatch", f"re-measured {axis} extent is invalid")
+        error = abs(float(value) - remeasured)
+        tolerance = max(MEASUREMENT_TOLERANCE_FLOOR_M, MEASUREMENT_TOLERANCE_FRACTION * max(abs(float(value)), remeasured))
+        max_error = max(max_error, error)
+        comparison = {
+            "name": name, "axis": axis, "reported_m": round(float(value), 9),
+            "remeasured_m": round(remeasured, 9), "error_m": round(error, 12),
+            "tolerance_m": round(tolerance, 12), "passed": bool(error <= tolerance),
+        }
+        comparisons.append(comparison)
+        if error > tolerance:
+            raise AdapterError(
+                "dimension_mismatch",
+                f"{name} reported {value:.6f} m differs from independent STEP re-measurement {remeasured:.6f} m by {error:.6f} m (tolerance {tolerance:.6f} m)",
+            )
+    return {
+        "verified": True,
+        "execution": "separate_process",
+        "method": "separate fresh Python process imports CadQuery/OCC, re-imports STEP, checks its SHA-256, and re-measures bounding-box extents against reported overall dimensions",
+        "tolerance_fraction": MEASUREMENT_TOLERANCE_FRACTION,
+        "tolerance_floor_m": MEASUREMENT_TOLERANCE_FLOOR_M,
+        "max_error_m": round(max_error, 12),
+        "remeasured_extents_m": {key: round(float(value), 9) for key, value in remeasured_extents.items()},
+        "comparisons": comparisons,
     }
 
 
@@ -779,21 +1050,35 @@ def _build_sheet(
     add_arrow(hdim_x, sy1, 0.0, -1.0)
     _fit_text_record(texts, height_text, hdim_x - 1.6, sy0 + 3.0, max((hdim_x - tx1) - 2.2, 12.0), 2.4, anchor="end")
 
+    measurement = annotations.get("measurement", {})
+
+    def provenance(axis: str) -> dict[str, Any]:
+        return {
+            "source": "assembly.step",
+            "source_sha256": measurement.get("source_sha256"),
+            "method": "CadQuery/OCC STEP re-import bounding-box extent along " + axis,
+            "axis": axis,
+            "verified_by_independent_remeasurement": bool(measurement.get("remeasurement_verified", False)),
+        }
+
     dimensions = [
         {
             "name": "overall_length", "value_m": round(float(extents["length"]), 6),
             "value_mm": round(length_mm, 3), "view": "top", "placement": "above_top_view",
             "text": length_text, "unit": "mm", "reference_only": True,
+            "provenance": provenance("x"),
         },
         {
             "name": "overall_width", "value_m": round(float(extents["width"]), 6),
             "value_mm": round(width_mm, 3), "view": "top", "placement": "right_of_top_view",
             "text": width_text, "unit": "mm", "reference_only": True,
+            "provenance": provenance("y"),
         },
         {
             "name": "overall_height", "value_m": round(float(extents["height"]), 6),
             "value_mm": round(height_mm, 3), "view": "side", "placement": "left_of_side_view",
             "text": height_text, "unit": "mm", "reference_only": True,
+            "provenance": provenance("z"),
         },
     ]
 
@@ -812,33 +1097,50 @@ def _build_sheet(
     stack = annotations["tolerance_stack"]
     review = annotations["review"]
     review_label = str(review["checker_approval"]).upper()
-    top_line = notes_y1 - notes_h * 0.19
-    mid_line = notes_y1 - notes_h * 0.40
-    low_line = notes_y1 - notes_h * 0.62
-    fine_line = notes_y1 - notes_h * 0.83
+    top_line = notes_y1 - notes_h * 0.14
+    mid_line = notes_y1 - notes_h * 0.34
+    low_line = notes_y1 - notes_h * 0.58
+    fine_line = notes_y1 - notes_h * 0.82
 
     def note_text(text: str, x: float, y: float, max_w: float, base_h: float, *, anchor: str = "start", bold: bool = False, color: str = "#000000") -> None:
         _fit_text_record(texts, text, x, y, max_w, base_h, anchor=anchor, bold=bold, color=color)
 
-    # Column 1: datum reference frame and feature control frames.
-    note_text("DATUM FRAME / GD&T (REFERENCE ONLY)", c1_x + npad, top_line, c1_w - 2.0 * npad, 2.3, bold=True)
+    # Column 1: datum reference frame, datum feature symbols, and feature control frames.
+    note_text("DATUM FRAME / GD&T / DATUM SYMBOLS (REFERENCE ONLY)", c1_x + npad, top_line, c1_w - 2.0 * npad, 2.3, bold=True)
     datums = gdt["datums"]
     note_text(
         "DATUMS: " + "  ".join(f"{d['label']}={d['axis'].upper()}-normal" for d in datums),
-        c1_x + npad, mid_line, c1_w - 2.0 * npad, 2.1,
+        c1_x + npad, mid_line, c1_w - 2.0 * npad, 2.0,
     )
+    symbol_slot = (c1_w - 2.0 * npad) / 3.0
+    symbol_y = notes_y1 - notes_h * 0.46
+    symbol_w, symbol_h = 4.2, notes_h * 0.125
+    for index, datum in enumerate(datums):
+        bx = c1_x + npad + index * symbol_slot
+        # Boxed datum letter with a filled datum-feature triangle below the box.
+        lines.append({"points": [(bx, symbol_y), (bx + symbol_w, symbol_y), (bx + symbol_w, symbol_y + symbol_h), (bx, symbol_y + symbol_h)], "layer": "NOTES", "closed": True})
+        cx_tri = bx + symbol_w / 2.0
+        tri = [(cx_tri, symbol_y), (cx_tri - 1.35, symbol_y - 1.55), (cx_tri + 1.35, symbol_y - 1.55)]
+        lines.append({"points": [tri[0], tri[1], tri[2]], "layer": "NOTES", "closed": True})
+        lines.append({"points": [tri[1], tri[2]], "layer": "NOTES", "closed": False})
+        note_text(str(datum["label"]), cx_tri, symbol_y + symbol_h * 0.28, symbol_w * 0.8, 2.2, anchor="middle", bold=True)
+        note_text(
+            f"DATUM {datum['label']} ({str(datum.get('role', '')).upper()})",
+            bx + symbol_w + 1.0, symbol_y + symbol_h * 0.30, symbol_slot - symbol_w - 1.6, 1.8,
+        )
     fcf_text = gdt["frames"][0]["text"]
-    fcf_h = notes_h * 0.22
-    fcf_y0 = notes_y1 - notes_h * 0.68
+    fcf_h = notes_h * 0.15
+    fcf_y0 = notes_y1 - notes_h * 0.70
     lines.append({"points": [(c1_x + npad, fcf_y0), (c1_x + npad, fcf_y0 + fcf_h), (c1_x + c1_w - npad, fcf_y0 + fcf_h), (c1_x + c1_w - npad, fcf_y0)], "layer": "NOTES", "closed": False})
     note_text(fcf_text, c1_x + npad + 1.0, fcf_y0 + fcf_h * 0.31, c1_w - 2.0 * npad - 2.0, 2.0, bold=True)
-    note_text(gdt["frames"][1]["text"], c1_x + npad, fine_line, c1_w - 2.0 * npad, 2.0)
-    note_text("NOT ASME Y14.5 / ISO 1101 COMPLIANT", c1_x + npad, fine_line - notes_h * 0.13, c1_w - 2.0 * npad, 1.8, color="#8b0000")
+    frame_lines = [gdt["frames"][1]["text"], gdt["frames"][2]["text"]]
+    note_text("  ".join(frame_lines), c1_x + npad, notes_y1 - notes_h * 0.80, c1_w - 2.0 * npad, 1.9)
+    note_text("STRUCTURED REFERENCE CALL-OUTS; NO INSPECTION AUTHORITY", c1_x + npad, notes_y1 - notes_h * 0.91, c1_w - 2.0 * npad, 1.75)
 
     # Column 2: tolerance stack-up table (worst-case and RSS by axis).
-    stack_top = notes_y1 - notes_h * 0.15
-    stack_header = notes_y1 - notes_h * 0.33
-    stack_note = notes_y1 - notes_h * 0.93
+    stack_top = notes_y1 - notes_h * 0.14
+    stack_header = notes_y1 - notes_h * 0.32
+    stack_note = notes_y1 - notes_h * 0.90
     note_text("TOLERANCE STACK-UP (REFERENCE ONLY)", c2_x + npad, stack_top, c2_w - 2.0 * npad, 2.3, bold=True)
     col_axis = c2_x + npad
     col_wc = c2_x + c2_w * 0.28
@@ -851,19 +1153,20 @@ def _build_sheet(
     axes_order = ("length", "width", "height")
     for row, axis_name in enumerate(axes_order):
         axis = stack["axes"][axis_name]
-        yy = notes_y1 - notes_h * (0.47 + 0.15 * row)
+        yy = notes_y1 - notes_h * (0.46 + 0.15 * row)
         note_text(axis_name.upper(), col_axis, yy, c2_w * 0.25, 2.0)
         note_text(f"{float(axis['worst_case_m']) * 1000.0:.2f}", col_wc, yy, c2_w * 0.23, 2.0)
         note_text(f"{float(axis['rss_m']) * 1000.0:.2f}", col_rss, yy, c2_w * 0.23, 2.0)
         note_text(f"{float(axis['limit_m']) * 1000.0:.2f}", col_lim, yy, c2_w - (col_lim - c2_x) - npad, 2.0)
     note_text("ASSUMED +/-0.5 mm/LINK; LIMIT 0.5% ENVELOPE", c2_x + npad, stack_note, c2_w - 2.0 * npad, 1.75)
+    note_text("NOT ASME Y14.5 / ISO 1101 COMPLIANT", c2_x + npad, notes_y1 - notes_h * 0.96, c2_w - 2.0 * npad, 1.75, color="#8b0000")
 
     # Column 3: checker approval block, always pending.
     note_text(f"CHECKER APPROVAL: {review_label}", c3_x + npad, top_line, c3_w - 2.0 * npad, 2.4, bold=True, color="#8b0000")
     note_text("NAME: ______________________", c3_x + npad, mid_line, c3_w - 2.0 * npad, 2.1)
     note_text("DATE: ______________________", c3_x + npad, low_line, c3_w - 2.0 * npad, 2.1)
     note_text("SIGNATURE: _________________", c3_x + npad, fine_line, c3_w - 2.0 * npad, 2.1)
-    note_text("HUMAN SIGN-OFF REQUIRED - NOT FOR MANUFACTURE", c3_x + npad, fine_line - notes_h * 0.14, c3_w - 2.0 * npad, 1.75, bold=True, color="#8b0000")
+    note_text("HUMAN SIGN-OFF REQUIRED - NOT FOR MANUFACTURE", c3_x + npad, notes_y1 - notes_h * 0.96, c3_w - 2.0 * npad, 1.75, bold=True, color="#8b0000")
 
     return {"lines": lines, "views": placed_views, "texts": texts, "dimensions": dimensions}
 
@@ -988,6 +1291,7 @@ def _validate_outputs(
     spec: dict[str, Any],
     scale_label: str,
     dimensions: list[dict[str, Any]],
+    step_path: Path,
 ) -> dict[str, Any]:
     from pypdf import PdfReader
 
@@ -1011,6 +1315,7 @@ def _validate_outputs(
         cfg["title"], cfg["drawing_number"], scale_label, WARNING_TEXT,
         spec["assembly_id"], spec["vehicle_class"], "REFERENCE ONLY",
         "CHECKER APPROVAL: PENDING", "TOLERANCE STACK-UP", "DATUM FRAME",
+        "DATUM SYMBOLS", "SECTION A-A", "PERPENDICULARITY",
         "NOT ASME Y14.5 / ISO 1101 COMPLIANT", *dimension_texts,
     ]
     for needle in required_texts:
@@ -1032,7 +1337,21 @@ def _validate_outputs(
     for needle in required_texts:
         if needle.upper() not in upper:
             raise AdapterError("output_invalid", f"assembly_drawing.pdf is missing extractable text: {needle!r}")
-    return {"pdf_pages": pages, "svg_paths": paths, "pdf_text_chars": len(text)}
+    fresh = _remeasure_step_subprocess(step_path, spec)
+    remeasurement = _check_dimension_remeasurement(dimensions, fresh["extents"])
+    remeasurement.update(
+        {
+            "execution": fresh["execution"],
+            "helper": fresh["helper"],
+            "child_pid": fresh["child_pid"],
+            "remeasured_source_sha256": fresh["source_sha256"],
+            "remeasured_solid_count": fresh["solid_count"],
+        }
+    )
+    return {
+        "pdf_pages": pages, "svg_paths": paths, "pdf_text_chars": len(text),
+        "remeasurement": remeasurement,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1073,7 +1392,9 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001
             raise AdapterError("engine_missing", f"ReportLab is not available: {exc}") from exc
 
-        shape = _load_step_shape(out_dir / "assembly.step")
+        step_path = out_dir / "assembly.step"
+        shape = _load_step_shape(step_path)
+        step_sha = _sha256_file(step_path)
         box = shape.BoundingBox()
         extents = {
             "length": round(float(box.xlen) / 1000.0, 6),
@@ -1082,13 +1403,27 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
         }
         span_mm = max(float(box.xlen), float(box.ylen), float(box.zlen), 1e-6)
         raw_views = _project_views(shape, include_iso=span_mm <= ISO_SPAN_LIMIT_MM)
+        section_meta = raw_views["section"]["section"]
         layout = _layout_views(raw_views, cfg["sheet_size"])
         tolerance_stack = _tolerance_stack(spec)
+        measurement = {
+            "source": "assembly.step",
+            "source_sha256": step_sha,
+            "method": "CadQuery/OCC re-import of the STEP compound and bounding-box extents (model mm converted to m)",
+            "independent_remeasurement": {
+                "method": "separate fresh Python process imports CadQuery/OCC, re-imports STEP, checks its SHA-256, and re-measures bounding-box extents against reported overall dimensions",
+                "tolerance_rule": "abs(reported - remeasured) <= max(1e-6 m, 1e-5 * max(reported, remeasured))",
+                "tolerance_fraction": MEASUREMENT_TOLERANCE_FRACTION,
+                "tolerance_floor_m": MEASUREMENT_TOLERANCE_FLOOR_M,
+            },
+            "remeasurement_verified": False,
+        }
         annotations = {
             "extents": extents,
             "gdt": _gdt(extents, tolerance_stack),
             "tolerance_stack": tolerance_stack,
             "review": _review_record(),
+            "measurement": measurement,
         }
         sheet = _build_sheet(layout, spec, totals, cfg, annotations)
 
@@ -1097,7 +1432,14 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
         drawing_json_path = out_dir / "assembly_drawing.json"
         _render_svg(sheet, layout, svg_path)
         _render_pdf(sheet, layout, cfg, pdf_path)
-        checks = _validate_outputs(out_dir, cfg, spec, layout["scale_label"], sheet["dimensions"])
+        checks = _validate_outputs(out_dir, cfg, spec, layout["scale_label"], sheet["dimensions"], step_path)
+        remeasurement = checks["remeasurement"]
+        measurement["remeasurement_verified"] = bool(remeasurement["verified"])
+        measurement["max_error_m"] = remeasurement["max_error_m"]
+        measurement["remeasured_extents_m"] = remeasurement["remeasured_extents_m"]
+        measurement["comparisons"] = remeasurement["comparisons"]
+        for item in sheet["dimensions"]:
+            item["provenance"]["verified_by_independent_remeasurement"] = bool(remeasurement["verified"])
 
         files = {
             "svg": _artifact(svg_path, out_dir, "image/svg+xml"),
@@ -1129,10 +1471,19 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
             "scale_factor": layout["scale"],
             "units": {"model": "m", "sheet": "mm", "step": "mm"},
             "extents_m": extents,
+            "measurement": measurement,
             "dimensions": sheet["dimensions"],
             "gdt": annotations["gdt"],
             "tolerance_stack": annotations["tolerance_stack"],
             "review": annotations["review"],
+            "sections": [
+                {
+                    **section_meta,
+                    "view": "section",
+                    "visible_paths": len(layout["views"]["section"]["outline"]),
+                    "bounds_mm": [round(float(value), 4) for value in layout["views"]["section"]["bounds"]],
+                }
+            ],
             "views": [
                 {
                     "name": view["name"],
@@ -1140,6 +1491,7 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
                     "visible_paths": len(view["outline"]),
                     "hidden_paths": len(view["hidden"]),
                     "bounds_mm": [round(float(value), 4) for value in view["bounds"]],
+                    "is_section": view["name"] == "section",
                 }
                 for view in sheet["views"]
             ],
@@ -1160,15 +1512,21 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
                 "pdf_pages": checks["pdf_pages"],
                 "pdf_text_readable": True,
                 "dimensions_annotated": len(sheet["dimensions"]) == 3,
+                "dimension_remeasurement": bool(remeasurement["verified"]),
                 "tolerance_stack_computed": bool(annotations["tolerance_stack"]["axes"]),
                 "checker_approval_pending": annotations["review"]["checker_approval"] == "pending",
+                "section_views": len(layout["views"].get("section", {}).get("outline", [])) > 0,
+                "section_paths": len(layout["views"]["section"]["outline"]),
+                "datum_symbols": len(annotations["gdt"]["datums"]),
+                "gdt_frame_count": len(annotations["gdt"]["frames"]),
             },
             "warning": WARNING_LONG,
             "limits": [
                 "Concept general-arrangement drawing from simplified vehicle geometry; not an OEM drawing or manufacturing release.",
-                "Overall L/W/H and tolerance values are REFERENCE ONLY. GD&T-style datum and feature control frames are concept callouts, not ASME Y14.5 or ISO 1101 compliant.",
+                "Overall L/W/H values are measured from the imported STEP and verified by a fresh independent re-import in a separate Python process; they are reference dimensions, not a dimensional inspection.",
+                "Datum feature symbols, datum references, and feature-control frames are structured REFERENCE-ONLY concept callouts, not ASME Y14.5 or ISO 1101 compliant and not an inspection or acceptance requirement.",
+                "The section view is the real STEP intersection with one longitudinal centre plane (Y at the bounding-box centre); it is one section only, not a full section schedule, welding symbol set, assembly process, or full GD&T definition.",
                 "Tolerance stack-up uses assumed concept position tolerances (0.5 mm per hierarchy link) and a 0.5% envelope limit; it is not measured production capability or a certified tolerance analysis.",
-                "Visible-edge hidden-line-removal views only; no section views, welding symbols, assembly process instructions, or full GD&T definition.",
                 "Checker approval is PENDING and requires separate human sign-off; no human checker or stress authority has approved this sheet.",
                 "BOM summary and net mass come from the validated AssemblySpec component list and nominal material densities, not from weighed parts.",
             ],
@@ -1197,6 +1555,11 @@ def run_adapter(request_path: Path, out_dir: Path) -> dict[str, Any]:
                 "instance_count": int(totals["instance_count"]),
                 "mass_kg": round(float(totals["mass_kg"]), 6),
                 "dimensions": len(sheet["dimensions"]),
+                "dimension_remeasurement_verified": bool(remeasurement["verified"]),
+                "section_views": 1,
+                "section_paths": section_meta["visible_paths"],
+                "datum_symbols": len(annotations["gdt"]["datums"]),
+                "gdt_frame_count": len(annotations["gdt"]["frames"]),
                 "tolerance_stack_passed": annotations["tolerance_stack"]["passed"],
                 "checker_approval": annotations["review"]["checker_approval"],
                 "warning": WARNING_LONG,

@@ -46,13 +46,13 @@ includes no cargo or occupants and is not a legal weight rating.
   and one steel mounting plate bracket (`chassis.mounting_plate`) for
   qualification.
 
-## Current pack totals (2026-12-28, phase 3)
+## Current pack totals (2026-12-30, phase 3)
 
 | Pack | Component types | Instances | Extents L x W x H (m) | BOM mass (kg) | Budget (kg) | Roots / parent links / max depth | Joints | Qualification plate |
 | --- | ---: | ---: | --- | ---: | ---: | --- | --- | --- |
-| Bicycle | 89 | 101 | 1.80 x 0.62 x 1.10 | 14.395 | 20 | 5 / 84 / 8 | 9 revolute | `frame.mounting_plate` (`BIKE-PLT-001`) |
-| Car | 299 | 341 | 4.70 x 1.85 x 1.45 | 1,626.642 | 2,000 | 11 / 288 / 5 | 13 revolute, 4 prismatic | `body.mounting_plate` (`CAR-PLT-001`) |
-| Truck | 366 | 533 | 8.50 x 2.50 x 3.40 | 10,515.422 | 12,000 | 14 / 352 / 6 | 13 revolute, 4 prismatic | `chassis.mounting_plate` (`TRK-PLT-001`) |
+| Bicycle | 97 | 115 | 1.80 x 0.62 x 1.10 | 14.525 | 20 | 6 / 91 / 8 | 9 revolute | `frame.mounting_plate` (`BIKE-PLT-001`) |
+| Car | 312 | 361 | 4.70 x 1.85 x 1.45 | 1,588.535 | 2000 | 11 / 301 / 6 | 4 prismatic, 13 revolute | `body.mounting_plate` (`CAR-PLT-001`) |
+| Truck | 377 | 553 | 8.50 x 2.50 x 3.40 | 10,422.513 | 12000 | 14 / 363 / 7 | 4 prismatic, 13 revolute | `chassis.mounting_plate` (`TRK-PLT-001`) |
 
 ## Hierarchy, joints, and qualification bracket
 
@@ -60,7 +60,7 @@ includes no cargo or occupants and is not a legal weight rating.
   subsystem root is the designated component in the generator (for wheels, the
   axle beam) and all other components form a multi-level tree inside that
   subsystem. Parent links stay inside one subsystem and are acyclic. Maximum
-  depth is 8 (bicycle), 5 (car), and 6 (truck). New parts use functional
+  depth is 8 (bicycle), 6 (car), and 7 (truck). New parts use functional
   parents: bicycle pedal reflectors attach to their pedals, the car brake
   booster/master cylinder/reservoir sit in `body` under the floor pan, and the
   truck air dryer sits in `chassis` under the left frame rail.
@@ -71,8 +71,9 @@ includes no cargo or occupants and is not a legal weight rating.
   driveshaft, differential, transmission input shaft and cooling fan, and truck
   steering wheel, two cab door hinges, four suspension travel joints,
   driveshaft sections, differential and cooling fan. These are topological
-  links and single-joint range-of-motion inputs for the kinematics adapter; no
-  dynamics, clearances, or swept-volume checks are included.
+  links for the kinematics adapter, which screens 5 travel samples per joint
+  for STEP collisions and an 8-candidate clearance estimate; no dynamics or
+  continuous swept-volume checks are included.
 - Each pack has exactly one `plate` bracket, made of `steel_1018_nominal`, with
   the contract plate dimensions 0.12 x 0.08 x 0.012 m and four 8 mm through
   holes. Its position is inside the existing envelope, so it does not change
@@ -107,6 +108,29 @@ includes no cargo or occupants and is not a legal weight rating.
   dual wheels and the leaf spring). The car bellhousing is also an on-axis tube
   with the flywheel inside. The layouts remain concept-level, and the air-brake
   chambers and slack adjusters stay inboard on the axle to clear the frame.
+- The 2026-12-30 follow-up fixed motion collisions without zeroing joint travel:
+  bicycle front fender stays moved outboard (y +/-0.075 m) and fork steer set to
+  +/-0.40 rad; kickstand fold limited to -1.50..0.00 rad to clear the rear tyre;
+  car steering-wheel spin axis aligned with the rim tube (x); front and rear
+  door joints now pivot at front-edge hinge solids, door trim/speakers/window
+  motors move with their doors, the front fender was shortened to clear the
+  hinge swing, rear doors shortened 20 mm, latches moved inboard, driveshaft
+  levelled, differential detached from the driveshaft subtree, front springs
+  raised and rear springs kept at base height with +/-0.02 m suspension travel;
+  car heater core moved to x=2.06 m to clear the input shaft. Truck
+  steering-wheel spin axis aligned with the rim tube, cab doors now pivot at
+  front-edge hinge solids with armrests parented to the doors, half shafts and
+  centre bearing fixed to the transmission case, suspension travel set to
+  +/-0.015 m, fan blades shortened to 0.10 m to clear the shroud, and cab
+  heater core moved to x=2.35 m to clear the seat cushion.
+  Measured in the 2026-12-30 Gate G6 run: bicycle joints 9, touching contacts
+  5, unexpected-contact warnings 3; car joints 17, touching contacts 14,
+  unexpected-contact warnings 13; truck joints 17, touching contacts 22,
+  unexpected-contact warnings 15. Default interference has 0 overlap pairs and
+  0 missing required mates for all three packs. The STEP motion screen passes
+  all three with 0 collision pairs and clearance estimates 0.002986 m
+  (bicycle), 0.0 m (car, touching-only closest approach) and 0.002010 m
+  (truck). Rod/tube joint origins use the member midpoint.
 - The generator self-check now includes attachment regression checks (AABB gap
   limits of 0.01 m for pedals, brake pads, headset cups, steering ring/column
   and spokes, rear links, calipers/rotors, brake booster/master cylinder,
@@ -147,3 +171,63 @@ python3 examples/vehicles/generate_road_vehicles.py
 
 The script is deterministic and uses only the Python standard library. The
 three JSON files regenerate byte-for-byte from the same script.
+
+## Planner and detail additions
+
+`examples/vehicles/vehicle_planner.py` is a deterministic starter planner. It
+takes a vehicle class, optional envelope, optional subsystem list, and mass
+budget, then emits a minimal valid `loop.assembly-spec.v1` JSON with required
+subsystems, one qualification plate bracket, hierarchy, joints, and geometry
+that reaches the declared envelope. Template defaults live in
+`examples/vehicles/vehicle_planner_template.json`. Extra subsystems are allowed
+for road classes only. Generated starter packs are concept geometry for the
+loop gates, not release data. Example:
+
+```bash
+python3 examples/vehicles/vehicle_planner.py --class car \
+  --envelope 5.2 2.0 1.6 --out .runs/planner/car.json
+```
+
+The road generators now add representative hub bearings, headset and crank
+seals, an oil-pan gasket, a coolant pump, extra wiring branches, hydraulic
+brake lines, and rack/cargo/body fastener rows. Each new part is placed by an
+analytic AABB free-slot search with positive clearance, so the output stays
+clash-free without widened tolerances. The generators also write
+`examples/vehicles/road_fastener_schedules.json` with bolt, nut, washer, rivet,
+and lockbolt counts derived from the component pattern counts, and the self-check
+rejects any schedule whose quantities or totals differ from the BOM/geometry
+instances. Fastener schedules remain representative only; they are not a
+complete OEM schedule, preload, or thread-engagement model.
+
+## Joint-mate mounts and motion clearance cleanup (2026-12-30)
+
+The interference adapter now ties every required mate to the resolved joint
+parent using exact solid distance. Joint parents must stay in the same
+subsystem, so the road generators add or redirect real same-subsystem mounts:
+
+- Bicycle: the cassette is parented to the derailleur hanger (same drivetrain
+  subsystem), and the rear derailleur hangs from the chainring.
+- Car: front door hinges attach to the A-pillar, rear hinges to the B-pillar
+  (B-pillar moved 40 mm to meet the hinge), and the differential has a
+  dedicated mount bracket below the floor pan. Front shock lower points were
+  raised slightly to clear the floor pan while meeting the lower arm. The
+  windshield and sun visors were moved clear of the steering-wheel and
+  hand-wheel sweep. Rear doors and mirrors were shortened/placed to clear
+  adjacent parts through travel.
+- Truck: cab door hinges attach to new static hinge-mount brackets on the
+  front lower panel; outer dual wheels are jointed to the inner dual wheel
+  (which is jointed to the axle); the steering wheel is jointed to the column;
+  the differential is jointed to the left half shaft; the fan hub is jointed
+  to the radiator and its clearance shifts were removed. Lug bolts on all
+  wheels were moved to the outer wheel face and their old clearance shifts
+  removed, so wheel spin no longer sweeps bolts through suspension and brake
+  parts.
+
+Verified on the final regenerated packs with the current adapters (2026-12-30):
+default interference passes for bicycle, car and truck with 0 overlaps,
+0 missing required mates. Touching pairs are 5 / 14 / 22. Unexpected contacts are flagged as
+warnings: 3 / 13 / 15. The STEP motion screen passes all three with
+0 collision pairs and 5-sample travel screening (45 / 85 / 85 samples).
+Clearance estimates are 0.002986 m (bicycle), 0.0 m (car, touching-only
+closest approach), and 0.002010 m (truck).
+These remain concept screens, not mechanism dynamics or road-legality data.

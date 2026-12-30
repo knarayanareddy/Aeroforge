@@ -1,19 +1,30 @@
 # vehicle_fea adapter
 
-Reduced-order whole-vehicle global structural screening with a real 3-D
+Reduced-order whole-vehicle structural screening with a real 3-D
 Euler-Bernoulli frame finite-element solve. It reads an `AssemblySpec` and
-writes `vehicle-fea.json` (`loop.vehicle-fea.v1`).
+optional STEP geometry, and writes `vehicle-fea.json` (`loop.vehicle-fea.v1`).
 
-> **Scope:** this is coarse global screening from a reduced stick/frame model.
-> It is not detailed shell/solid FEA, not a certification model, and not a
-> design-allowable analysis. See the limits below.
+> **Scope:** coarse global screening from a geometry-derived reduced frame
+> model. It is not detailed shell/solid FEA, not a certification model, and not
+> a design-allowable analysis. See the limits below.
 
 ## Input and output
 
 Request: `request.input.assembly_spec` (a `loop.assembly-spec.v1` object; the
 self-contained `spec_contract.py` copy validates it and accepts the optional
-phase-3 `joints` array). The adapter does not need STEP, does not import the
-builder, and never reads builder metadata or the BOM. No network.
+phase-3 `joints` array). The Rust controller passes the optional
+`request.input.source_step` plain filename (for example `"assembly.step"`) and
+copies the built STEP into the job directory. A passing artifact requires
+`source_step`: the adapter re-imports the STEP solids and derives member
+geometry and sections from them.
+When it is absent (standalone adapter requests and unit tests), the adapter
+uses the same geometric rules on spec primitive dimensions and records
+`summary.geometry_source = "spec_primitives"`, but that fallback is test-only
+and cannot pass: `model_valid` stays false because a passing artifact requires
+re-imported STEP geometry.
+
+The adapter does not import the builder and never reads builder metadata or
+the BOM. No network.
 
 Artifact (exact set): `vehicle-fea.json`, schema `loop.vehicle-fea.v1`.
 
@@ -26,7 +37,9 @@ Artifact (exact set): `vehicle-fea.json`, schema `loop.vehicle-fea.v1`.
     "solved_all_cases": true,
     "reaction_balance": true,
     "finite_results": true,
-    "stress_screen": true
+    "stress_screen": true,
+    "buckling_screen": true,
+    "modal_results": true
   },
   "load_cases": [
     {
@@ -40,15 +53,20 @@ Artifact (exact set): `vehicle-fea.json`, schema `loop.vehicle-fea.v1`.
       "max_stress_element": "id",
       "min_yield_safety_factor": 0.0,
       "stress_screen_ok": true,
+      "min_buckling_safety_factor": 0.0,
+      "max_buckling_utilization": 0.0,
+      "max_buckling_element": "id",
+      "buckling_screen_ok": true,
       "reaction_balance_error_pct": 0.0,
       "reaction_force_sum_n": [0.0, 0.0, 0.0],
       "applied_force_sum_n": [0.0, 0.0, 0.0],
-      "solver": {"method": "...", "dof_count": 0, "free_dof_count": 0, "residual_relative": 0.0}
+      "solver": {"method": "...", "dof_count": 0, "free_dof_count": 0, "residual_relative": 0.0, "support_springs": {}}
     }
   ],
   "summary": {
     "assembly_id": "...",
     "vehicle_class": "...",
+    "geometry_source": "step",
     "node_count": 0,
     "beam_count": 0,
     "component_beam_count": 0,
@@ -59,6 +77,12 @@ Artifact (exact set): `vehicle-fea.json`, schema `loop.vehicle-fea.v1`.
     "mass_relative_error": 0.0,
     "boundary_conditions": "...",
     "material_assumptions": "...",
+    "gravity_m_s2": 9.80665,
+    "stress_screen_factor": 1.0,
+    "buckling_sf_limit": 1.0,
+    "stress_metric": "...",
+    "buckling_metric": "...",
+    "modal": {"method": "...", "mode_count": 6, "frequencies_hz": [], "limits": "..."},
     "node_selection": {},
     "limits": []
   },
@@ -72,9 +96,10 @@ case's compact metrics. Valid domain failures (failed checks) exit 0 with
 `status: "failed"`, error code `vehicle_fea_failed`, and the artifact still
 declared and hashed. Invalid AssemblySpec exits 0 with
 `invalid_assembly_spec`, failed result, and no artifact. Malformed request
-envelope or missing NumPy exits 2 with `malformed_request` or
-`engine_unavailable`. JSON is deterministic, sorted, finite-only, and written
-atomically.
+envelope (including a path-like `source_step`) or missing NumPy exits 2 with
+`malformed_request` or `engine_unavailable`. A missing or mismatched STEP file
+is a domain model-build failure: exit 0, failed artifact. JSON is
+deterministic, sorted, finite-only, and written atomically.
 
 ## Method
 
@@ -86,8 +111,8 @@ atomically.
   a dense global stiffness matrix).
 - A dense direct solve (`numpy.linalg.solve`) with constrained DOFs eliminated
   and prescribed values moved to the right-hand side. Reaction forces are
-  recovered from `K u - F`. Residual relative is
-  `||K u - F||_free / ||rhs||` and must be <= 1e-6.
+  recovered from `K u - F`, plus grounded spring reactions. Residual relative
+  is `||K u - F||_free / ||rhs||` and must be <= 1e-6.
 - Section properties: `A`, `Iy`, `Iz`, `J`, extreme-fibre distances `cy`, `cz`,
   torsion radius `rt`, `E`, `G`, and nominal yield. `G = E / (2(1 + nu))`.
   Material values come from the pack's material ids and `spec_contract.py`.
@@ -95,73 +120,129 @@ atomically.
   end forces. Normal stress = `|N|/A + |My|*cz/Iy + |Mz|*cy/Iz` (conservative
   extreme-fibre sum). Torsional shear = `|T|*rt/J`. Combined stress uses
   `sigma_vm = sqrt(sigma^2 + 3*tau^2)`. Transverse shear is ignored.
+- Euler buckling: pinned-pinned critical load
+  `Pcr = pi^2 * E * min(Iy, Iz) / L^2` against the axial compression at each
+  beam end; the minimum buckling safety factor must be >= 1.0.
+- Modal screening: lumped diagonal mass matrix (nodal translational mass plus
+  rotary inertia `m * L_char^2 / 12` using the median component-beam length),
+  grounded vertical support springs, Cholesky reduction of the generalized
+  eigenproblem. The six lowest undamped frequencies are reported.
 - The same closed-form element is validated against the analytic cantilever
   beam for tip deflection and bending stress, and for horizontal and vertical
   beam orientations, including a two-element cantilever.
+- `crosscheck_solid.py` builds a two-element rectangular cantilever as STEP
+  solids, runs the structural member selector on the STEP, solves the reduced
+  frame, and compares tip deflection, root reaction and peak root stress with
+  a full 3-D C3D8I CalculiX solid mesh. It also checks a spring-supported tip
+  against the closed-form beam-plus-spring deflection. Measured: deflection
+  **1.214%** difference (reduced -1.5119 mm vs solid -1.4937 mm, limit 5%),
+  reaction **0.0007%** (100.000 N vs 100.001 N, limit 2%), peak von Mises
+  stress **15.4%** (6.250 MPa extreme-fibre vs 5.415 MPa solid, limit 20%),
+  and spring-supported deflection error **<1e-6%**. The pytest suite runs this
+  check when `ccx` is available.
 
-### Node, beam and mass selection
+### Geometry-derived nodes, members, and masses
 
 The reduction is deterministic and documented in `summary.node_selection`:
 
-1. **Mandatory primary members:** all airframe `wing`, `fuselage` and `nacelle`
-   instances in the wing, fuselage and propulsion subsystems respectively
-   (wings split into 4 segments, fuselage into 2, nacelle into 1). Engine
-   accessories such as spinners, pylons, reversers, fairings and exhausts are
-   not primary beams; their mass is lumped and connected to the frame.
-   `wing` uses a thin-walled equivalent box section from chord, thickness
-   ratio and shell area derived from the analytic wing volume. `fuselage` and
-   `nacelle` use thin-walled equivalent elliptical tube sections from mean
-   dimensions, wall thickness, analytic shell area, and a closed-cell torsion
-   constant. A `wing` beam also records root..tip stations for lift loading.
-2. **Wheel supports:** one support node per wheel instance at its centre. Close
-   centres (within 0.05 m) merge. Every pure wheel node attaches to a strong
-   nearby structural node (minimum `distance / area^0.25`).
-3. **Line members:** top `length * sqrt(area)` tube/rod instances in selected
-   structural subsystems, with length >= 0.15 m. Caps: bicycle 10, car 30,
-   truck 30, airliner 24. Fastener-like ids (`bolt`, `screw`, `stud`, `nut`,
-   `washer`, `rivet`, `clip`), suspension/steering links and springs/shocks,
-   thin wing/empennage spars, and landing-gear members are excluded. Line
-   sections are exact rods (solid circle) or tubes (hollow circle).
-4. **Box members:** top unit-mass ductile boxes in structural subsystems (first
-   instance of each type; cap 10). Glass, foam, rubber, trim-like ids, and thin
-   panels with a cross-section dimension below 0.08 m are excluded. A closed
-   deep sill-like member is allowed. Boxes use solid rectangular sections
-   aligned to the local beam axes.
-5. **Car equivalent unibody:** the car pack has no ladder frame and relies on
-   thin sheet body panels that are very poor beam elements. For the car class
-   only, a documented equivalent closed-box unibody beam is added from the
-   envelope: width `0.8*W`, height `0.3*H`, 12 mm aluminum 6061 wall,
-   `z = 0.38*H`, five stations along X including the axle stations. It is not
-   a pack component; its mass is not added (component masses already sum to
-   the BOM), and it is included in stress screening.
-6. **Connectors:** all nodes are joined into one connected graph by rigid-link
-   connector beams. Pure wheel nodes first attach to the best strong node.
-   Remaining disconnected parts attach by minimum
-   `distance / (area_i + area_j)^0.25`. Connector sections are the average of
-   incident component sections with E/G taken from the stiffer side. Connectors
-   carry load but are **excluded from stress screening** because they are
-   numerical links, not pack parts.
-7. **Mass lumping:** every expanded component instance's analytic mass is
+1. **Geometry source:** with `source_step`, CadQuery/OCP re-imports the STEP
+   compound, checks the solid count equals the expanded spec instance count,
+   checks each solid volume against the analytic spec volume within 0.5%, and
+   measures each solid's oriented bounding box (OBB), volume, and centre. Solid
+   order is mapped to spec component instances. The adapter never reads builder
+   metadata or BOM.
+2. **Beam-like solids:** only ductile materials (`E >= 20 GPa`,
+   `yield >= 100 MPa`) and beam/shell kinds (`tube`, `rod`, `box`, `wing`,
+   `fuselage`, `nacelle`) are candidates. A candidate needs a minimum length
+   `0.06 * envelope diagonal`, axis aspect ratio at least 3 for tubes/rods, 4
+   for boxes, and 1.5 for shells, and a minimum cross-section dimension
+   `max(0.02 m, 0.012 * envelope height)`. No component-id tokens or subsystem
+   whitelists are used.
+3. **Mechanism and load-path filter:** components moved by an explicit
+   non-fixed joint and all their descendants are treated as mechanisms, not
+   primary frame members. Lifting/shell surfaces (`wing`, `fuselage`,
+   `nacelle`) define the frame when present. Otherwise solid rods are excluded
+   as mechanism links/axles, tubes need aspect ratio >= 5.5 and measured
+   section fill >= 0.12 (excluding thin-walled tanks, cans and exhaust
+   shields), low-density composite boxes are excluded as panels, and the
+   remaining members must frame into connected endpoint-to-segment load-path
+   groups of at least two members (using XY projection for horizontal pairs).
+   Bumpers, grilles, dashboards, tanks, exhaust stacks, shafts and fairings
+   are excluded by these geometric/topological rules.
+4. **Family filter:** thin secondary members are dropped when their area is
+   below 25% (tube/rod) or 15% (box) of the largest area in the same geometry
+   family. Members with an endpoint inside a rubber-tired wheel attachment
+   zone (`0.95 * measured wheel radius`) are treated as suspension/landing-gear
+   compliance instead of primary frame members. Wheel-kind solids that are not
+   rubber-tired (for example engine fans) are lumped mass, not supports.
+5. **Sections from measured geometry:** section area is measured solid volume
+   divided by member length. OBB extents projected on the solver's local axes
+   give cross-section dimensions. Tubes/rods use exact annulus properties from
+   measured outer radius and area; wings use an equivalent thin-walled box;
+   fuselage/nacelle use an equivalent thin-walled elliptical shell; boxes use a
+   rectangular section scaled by measured fill. Wing solids split into 4
+   segments, fuselage into 2, nacelle into 1. A node budget of 200 and a
+   component-beam budget of 160 cap the model.
+6. **Lifting surfaces:** wing-like solids whose span is at least half the
+   largest wing-like span become lifting-surface stations for lift/gust loads.
+   This includes the horizontal stabilizer when its span passes that threshold;
+   the shell-dominant rule can also keep nacelles as primary beams. All such
+   solids enter the frame and, where applicable, the lift cases. Chord
+   distribution uses spec chord parameters when present, otherwise the measured
+   OBB mean chord with an assumed taper. It weights stations by local chord and
+   drops the root station, so it is a coarse trapezoidal approximation. Each
+   station carries the measured beam span axis; lift acts at 25% chord forward
+   of the beam axis, so the applied torque is the `r x F` component along that
+   axis (`r = (-0.25 c, 0, 0)`, `F = (0, 0, lift)`).
+7. **Wheel supports:** one support node per rubber-tired wheel instance at its
+   measured solid centre. Close centres (within 0.05 m) merge. Each support
+   gets a vertical spring stiffness derived from its wheel geometry and rubber
+   material (`k = 0.001 * E_rubber * pi * D * width / tire_thickness`).
+8. **Car equivalent body:** the car class adds a 4-segment equivalent
+   closed-box body beam whose width/height come from the STEP extent
+   (`0.8*width x 0.3*height`, 12 mm aluminum wall) and whose stations include
+   the measured axle positions. It carries no lumped mass and is included in
+   stress screening.
+9. **Connectors and routing:** all nodes are joined into one connected graph by
+   numerical connector beams. Pure wheel nodes first attach to the strongest
+   nearby member node. Remaining disconnected parts attach by minimum
+   `distance / (strength_i + strength_j)`. Node strength is the largest
+   incident geometric member rank `L*sqrt(A)`, so long primary members attract
+   supports and lumped masses ahead of short deep boxes or thin shafts.
+   Connector sections average incident component sections; connectors carry
+   load and are **not stress or buckling screened**, but each case reports the
+   connector peak von Mises stress and strain-energy share so connector-
+   dominated results are visible.
+10. **Mass lumping:** every expanded component instance's analytic mass is
    assigned once, preserving total BOM mass exactly:
    - wheel mass -> its support node;
    - selected beam component mass -> split equally over that component's beam
      nodes;
-   - all other components -> nearest strong node by `distance / area^0.25`.
+   - all other components -> nearest strong node by `distance / strength`.
    The lumped total is checked against the BOM mass within 1e-6 relative.
 
-The node cap is 200. Actual node counts are 14 (bicycle), 37 (car), 26
-(truck), 73 (757-200), 108 (A380-800).
+The node cap is 200. Actual node counts are 9 (bicycle), 35 (car), 38 (truck),
+40 (757-200), and 62 (A380-800).
 
 ## Boundary conditions and load cases
 
-All wheel support nodes are restrained: `UX = UY = UZ = 0` and `RX = 0`
-(rotation about global X, an anti-roll restraint). This avoids rigid-body
-mechanisms and gives a statically indeterminate conservative wheel/ground
-idealization. No suspension compliance, tyre stiffness, or landing-gear
-flexibility is modelled; wheels attach to strong primary nodes.
+Rubber-tired wheel support nodes restrain `UX = UY = 0` and `RX = 0` (wheel
+spin). Vertical `UZ` is carried by a grounded spring per support, derived from
+that wheel's tire geometry and rubber material. Built packs measure 186,925
+N/m (bicycle), 380,133 N/m (car), 334,265 N/m (truck), 247,737–311,018 N/m
+(757-200), and 422,230–549,779 N/m (A380-800). This is a thin-ring screening
+idealization, not measured tire or strut stiffness.
 
 All loads use `g = 9.80665 m/s^2` and the pack's lumped mass. Payload/cabin
 mass is already inside the pack total; no extra payload factor is added.
+Cornering and lateral cases add left/right roll load transfer
+(`F_lat * CG_height / track`); braking adds front/rear pitch load transfer
+(`F_long * CG_height / wheelbase`). Front/rear groups split at the mid-point of
+support x extent, left/right groups at the mid-point of support y extent;
+centerline supports get no roll transfer. Transfer is shared equally among
+supports in each group, so multi-wheel bogies are treated as equal-load nodes.
+Towing is a point drawbar force at the rear-most structural node, not a uniform
+body load.
 
 **Bicycle, car, truck:**
 
@@ -169,8 +250,11 @@ mass is already inside the pack total; no extra payload factor is added.
 | --- | --- |
 | `vertical_1g` | 1g downward (-Z) gravity on all nodes |
 | `vertical_2g` | 2g downward gravity |
-| `lateral_1g` | 1g downward gravity + 1g lateral (+Y) inertial load |
-| `one_wheel_bump` | 1g gravity + prescribed `UZ = +0.02 m` (road) or `+0.01 m` (bicycle) at the front-left support node |
+| `lateral_1g` | 1g downward gravity + 1g lateral (+Y) body inertia + roll load transfer |
+| `cornering_1g` | 1g downward gravity + 0.3g/0.7g/0.5g lateral (+Y) body inertia + roll load transfer (bicycle/car/truck) |
+| `braking_1g` | 1g downward gravity + 0.5g/0.8g/0.6g longitudinal (+X) body inertia + pitch load transfer (bicycle/car/truck) |
+| `towing_0p3g` (car, truck only) | 1g downward gravity + 0.3g drawbar pull at the rear-most structural node in -X; no uniform body inertia |
+| `one_wheel_bump` | 1g gravity + prescribed `UZ = +0.02 m` (road) or `+0.01 m` (bicycle) at the front-left support; other supports keep vertical springs |
 
 **Airliner:**
 
@@ -178,52 +262,81 @@ mass is already inside the pack total; no extra payload factor is added.
 | --- | --- |
 | `ground_1g` | 1g downward gravity on all nodes |
 | `ground_2g` | 2g downward gravity |
-| `lateral_1g` | 1g downward gravity + 1g lateral (+Y) inertial load |
-| `wing_lift_1g` | 1g downward gravity + total-weight lift distributed to non-root wing stations weighted by local chord; lift is offset by `0.25 * local_chord` to apply torsion about global Y |
+| `landing_hard_2p5g` | 2.5g vertical hard-landing inertia + 0.5g longitudinal wheel spin-up inertia with pitch load transfer, using 1.5x firmed gear springs |
+| `lateral_1g` | 1g downward gravity + 1g lateral (+Y) body inertia + roll load transfer |
+| `ground_handling_1g` | 1g gravity + 0.5g lateral (+Y) and 0.3g longitudinal (+X) body inertia + roll and pitch load transfer |
+| `braking_0p6g` | 1g gravity + 0.6g longitudinal (+X) body inertia + pitch load transfer |
+| `wing_lift_1g` | 1g gravity + total-weight lift distributed to non-root lifting-surface stations weighted by local chord; lift offset by `0.25 * local_chord` for torsion about the measured wing span axis |
+| `gust_wing_lift_1p5g` | 1g gravity + 1.5g total-weight gust lift with the same chord distribution and span-axis torsion |
 
-The wing-lift case is an equivalent load, not an aeroelastic or certified
-flight-envelope calculation.
+The lift, gust, braking, towing, cornering, and hard-landing cases are
+equivalent static screening loads, not multibody dynamics, tire-contact,
+drop/oleo-stroke, certified flight-envelope, or manoeuvre-envelope calculations.
 
 ## Checks and pass criteria
 
-`passed` is true only when all five checks are true and `errors` is empty:
+`passed` is true only when all seven checks are true and `errors` is empty:
 
-- `model_valid`: nodes in `[1, 200]`; at least one component beam; at least two
-  wheel support nodes; connected frame; finite positive section properties;
-  lumped mass matches BOM mass within 1e-6 relative.
+- `model_valid`: `source_step` is present and maps to the spec; nodes in
+  `[1, 200]`; at least one component beam; at least two rubber-tired wheel
+  support nodes; finite positive section properties; lumped mass matches the
+  analytic BOM roll-up within 1e-6 relative (an internal consistency check;
+  `assembly_integrity` independently measures STEP mass). Spec-primitive
+  fallback is test-only and fails.
 - `solved_all_cases`: every load case has a finite solution with linear-solve
   residual <= 1e-6.
 - `reaction_balance`: every load case has
-  `100 * ||sum(reaction forces) + sum(applied forces)|| / sum(||applied nodal forces||) <= 2%`.
+  `100 * ||sum(reaction forces) + sum(applied forces)|| / sum(||applied nodal forces||) <= 2%`,
+  including spring support reactions.
 - `finite_results`: all displacements, stresses, reactions and solver residuals
   are finite.
 - `stress_screen`: for every case, the minimum over component beams of
   `nominal material yield / combined von Mises stress` is >= 1.0.
-  The factor 1.0 and nominal yields are **coarse screening only**; they are not
-  design allowables. Connector beams are excluded from this stress check.
-  Failure adds a descriptive error, so the artifact fails closed.
+- `buckling_screen`: for every case, the minimum Euler buckling safety factor
+  over component beams is >= 1.0. A case with no axial compression passes with
+  utilization 0 and a large finite sentinel SF plus an explicit
+  `buckling_no_compression` note.
+- `modal_results`: at least one positive finite modal frequency from the
+  reduced-frame eigenproblem.
 
-## Real pack results (2026-12-28)
+The yield factor 1.0, nominal yields, buckling limit 1.0, support springs, and
+modal mass assumptions are **coarse screening only**; they are not design
+allowables. Connector beams are excluded from stress and buckling checks; the
+reported connector peak stress and strain-energy share expose when they carry
+substantial load. Failures add descriptive errors, so the artifact fails closed.
 
-Measured with the pinned environment; command line adapter runs. All five
-packs pass all five checks. Times include Python/NumPy startup.
+## Real pack results (2026-12-30, current packs with STEP)
 
-| Pack | Nodes | Beams / connectors | Supports | Mass (kg) | 1g max disp (m) | 2g max stress (MPa) | Worst SF (all cases) | Worst stress element | Time (s) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| bicycle | 14 | 15 / 5 | 2 | 15.25 | 0.00416 | 19.63 | 8.06 | `frame.chain_stay_left` | 0.15 |
-| car | 37 | 36 / 16 | 4 | 1,702.55 | 0.0166 | 41.75 | 1.34 | `equivalent:unibody:seg1` | 0.20 |
-| truck | 26 | 25 / 15 | 6 | 10,951.28 | 0.0355 | 74.55 | 1.36 | `wheels.front_axle` | 0.31 |
-| Boeing 757-200 | 73 | 72 / 24 | 6 | 88,640.51 | 1.039 | 330.13 | 1.82 | `fuselage.belly_fairing` | 0.49 |
-| Airbus A380-800 | 108 | 107 / 45 | 22 | 321,021.01 | 1.019 | 109.58 | 2.25 | `wing.l:seg0` | 0.44 |
+Measured with the pinned environment from the 2026-12-30 G6 STEP artifacts.
+All five packs pass all seven checks.
 
-Per-case details for the 757-200: `ground_1g` 165.1 MPa, disp 1.039 m;
-`ground_2g` 330.1 MPa, disp 2.077 m; `lateral_1g` 204.1 MPa, disp 1.167 m;
-`wing_lift_1g` 281.2 MPa, disp 2.175 m. For the A380-800: `ground_1g`
-54.8 MPa, disp 1.019 m; `ground_2g` 109.6 MPa, disp 2.039 m; `lateral_1g`
-153.4 MPa, disp 1.139 m; `wing_lift_1g` 122.2 MPa, disp 1.790 m. Reaction
-balance error is <= 5.3e-7% on every case. The 1-2 m airliner displacements are
-large and reflect the coarse thin-wing equivalent section; treat them as a
-relative screening indication, not a validated wing-stiffness prediction.
+| Pack | Nodes | Beams / connectors | Supports | Worst yield SF (case) | Max displacement (m, case) | Peak stress MPa (element) | Worst buckling SF | First mode Hz |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bicycle | 9 | 5 / 3 | 2 | 10.54 (`lateral_1g`) | 0.011 (`one_wheel_bump`) | 26.2 (`frame.down_tube`) | 1100.7 | 7.57 |
+| car | 35 | 18 / 16 | 4 | 27.04 (`lateral_1g`) | 0.031 (`vertical_2g`) | 10.2 (`body.roof_rail_left`) | 2631.9 | 4.40 |
+| truck | 38 | 16 / 21 | 6 | 1.21 (`vertical_2g`) | 0.459 (`vertical_2g`) | 304.9 (`chassis.rail_left`) | 4.9 | 1.10 |
+| Boeing 757-200 | 40 | 26 / 13 | 6 | 6.41 (`gust_wing_lift_1p5g`) | 4.595 (`landing_hard_2p5g`) | 93.7 (`wing.r:seg0`) | 12106.7 | 0.38 |
+| Airbus A380-800 | 62 | 30 / 31 | 22 | 4.65 (`gust_wing_lift_1p5g`) | 7.281 (`landing_hard_2p5g`) | 129.0 (`wing.r:seg0`) | 5348.3 | 0.31 |
+
+The flexible airliner displacements reflect the coarse thin-wing equivalent
+sections and soft equivalent landing-gear springs; treat them as a relative
+screening indication, not a validated stiffness prediction.
+
+Cross-check (`crosscheck_solid.py`, C3D8I solid mesh, 576 elements):
+reduced tip deflection -1.5119 mm vs solid -1.4937 mm, **1.214% difference**;
+root vertical reaction 100.000 N vs 100.001 N (**0.0007%**); peak root von
+Mises stress 6.250 MPa extreme-fibre vs 5.415 MPa solid (**15.4%**);
+spring-supported tip deflection error **<1e-6%**. Connector strain-energy share
+peaks at 0.34 (bicycle), 0.64 (car), 0.39 (truck), 0.15 (757), 0.09 (A380).
+
+## Cross-check and model caveats
+
+The separate `crosscheck_solid.py` compares one rectangular cantilever frame
+model with a full 3-D CalculiX solid solve (one mesh, one geometry); deflection
+agreement is about 1.2%, while the stress comparison tolerance is coarse (20%).
+It does not validate torsion, buckling, modal behavior, or other geometries.
+STEP mapping is assumed to follow solid order plus volume checks; a correctly
+sized solid in a wrong position is not independently detected here.
 
 ## Tests
 
@@ -231,38 +344,53 @@ relative screening indication, not a validated wing-stiffness prediction.
 cd adapters/vehicle_fea
 LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
   /tmp/loop-tools/gate0-env/bin/python -m pytest test_adapter.py -q
+LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
+  /tmp/loop-tools/gate0-env/bin/python crosscheck_solid.py
 ```
 
-8 tests pass: cantilever deflection/stress against analytic values (1 and 2
-elements, horizontal and vertical beams), singular rigid-body rejection,
-end-to-end fixture pass with all checks and artifact hash, deterministic
-rebuild, malformed request exit 2, invalid spec exit 0 with no artifact,
-no-component-beam model fails closed with artifact, and the checked-in
-Boeing 757 pack exercises the airliner load cases, node cap and wing-lift
-description.
+22 tests pass: analytic cantilever deflection/stress (1 and 2 elements,
+horizontal and vertical beams), rigid-body rejection, end-to-end STEP fixture
+pass with all seven checks, artifact hash, deterministic rebuild, malformed
+request exit 2, invalid spec exit 0 with no artifact, no-component-beam failure
+with artifact, 757 airliner load cases, wing-sweep sign, short spinner
+exclusion, geometry selection independent of component ids and subsystem names,
+nonstructural member exclusion on real packs, no-compression buckling pass, axial-compression buckling utilization/failure,
+single-mass-spring modal frequency, local wing-span torsion, hitch-point
+towing and axle-level pitch/roll transfer, per-node tire-geometry spring
+stiffness, missing STEP fail-closed, path-traversal rejection, and the solid
+CalculiX cross-check with deflection, reaction, stress and spring verification.
 
 ## Limits and honest notes
 
 - **Not detailed FEA:** equivalent beam sections and lumped masses; no shell or
   solid elements, no local stress concentrations, joints, welds, cutouts,
   contact, preload, or load introduction details.
-- **Coarse section assumptions:** wing, fuselage and nacelle stiffness use
-  equivalent thin-walled sections derived from pack dimensions and analytic
-  shell volumes. The car unibody beam is an envelope-derived equivalent, not
-  a real body section. 1-2 m airliner tip displacements show the model is
-  flexible and useful for screening, not for stiffness sign-off.
-- **Omitted members:** thin body panels, suspension/steering links, landing
-  gear struts, wing/empennage spars, fasteners, and trim are not beams. Wheel
-  supports are effectively rigid; suspension and landing-gear compliance are
-  not modelled.
-- **Loads:** only the listed static cases. No braking-specific longitudinal
-  case, manoeuvre envelope, gusts, aeroelasticity, thermal, modal, buckling,
-  fatigue, crash, or nonlinear analysis. The 1g lateral case is an extreme
-  inertial idealization.
-- **Stress check:** coarse factor 1.0 against nominal yield; ignores
-  transverse shear, stress concentrations, stability, and material factors of
-  safety. It is not a certification or design-allowable check.
-- **Connectors:** numerical rigid links carry load but are excluded from
-  reported stress; their stiffness is an averaging choice.
+- **Equivalent sections:** wing, fuselage, nacelle, tube, and box stiffnesses
+  use equivalent sections from measured STEP volume/OBB extents. The car body
+  beam is an extent-derived equivalent, not a real body section. 1-3 m airliner
+  displacements show the model is flexible and useful for screening, not for
+  stiffness sign-off.
+- **Omitted members:** thin body panels, secondary links, landing-gear struts,
+  and parts inside the rubber-tired wheel attachment zone are not primary
+  beams. Moving joint subtrees, solid rods, thin cans and composite panels are
+  lumped mass. Selection is a transparent geometric/topological screening rule,
+  not a full load-path optimization. Wheel supports use tire-geometry-derived
+  vertical springs; suspension/landing-gear compliance is not a measured or
+  validated model.
+- **Loads:** only the listed static equivalent cases with body inertia plus
+  axle/lateral load transfer and a hitch point load. No manoeuvre envelope,
+  multibody dynamics, tire-contact model, drop/oleo-stroke simulation,
+  aeroelasticity, thermal, fatigue, crash, contact, or nonlinear analysis.
+- **Stress and buckling checks:** coarse factor 1.0 against nominal yield and
+  Euler pinned-pinned buckling only; ignore transverse shear, stress
+  concentrations, lateral-torsional/local buckling, and material factors of
+  safety. They are not certification or design-allowable checks.
+- **Modal results:** undamped linear modes of the reduced frame with a lumped
+  diagonal mass matrix and grounded springs; no aerodynamic, damping, or
+  certification use.
+- **Connectors:** numerical links carry load but are excluded from stress and
+  buckling; their peak stress and strain-energy share are reported, and their
+  stiffness is an averaging choice. Connector-dominated stress results are a
+  known screening limitation, not a validated local stress prediction.
 - **Not a full-vehicle CAM or certification tool;** results have no
   airworthiness, road-legality, or certification value.

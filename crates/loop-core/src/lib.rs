@@ -400,6 +400,9 @@ pub struct AdapterInput {
     pub drawing_spec: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assembly_spec: Option<Value>,
+    /// Optional plain file name of a copied STEP input in the job directory.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_step: Option<String>,
 }
 
 impl Default for AdapterInput {
@@ -411,6 +414,7 @@ impl Default for AdapterInput {
             mesh_level: None,
             drawing_spec: None,
             assembly_spec: None,
+            source_step: None,
         }
     }
 }
