@@ -69,10 +69,11 @@ checks, or the independent checker; never from an LLM.
 - Docker base images (`rust:1.101-bookworm`, `debian:bookworm-slim`) are pinned
   by tag, not digest. GitHub Actions are pinned by full commit SHA. Pin base
   image digests and verify checksums before regulated or high-assurance use.
-  GitHub Actions run `52284974468` passed required jobs for commit `7e87d51`;
-  the current tree's Actions run is recorded in the release notes once
-  observed. The Docker image is not built on the authoring host (no engine);
-  CI builds it and runs smoke, adapter, and planner tests inside it.
+  GitHub Actions run `52828665763` for commit `56ddb9e` passed Rust, quick,
+  and heavy G6/G7. Its Docker job failed on the missing `gate0/examples.json`
+  context file; commit `26d9837` fixes the Docker context and runtime copy.
+  The next run verifies the image and runs smoke, adapter, and planner tests
+  as a non-root user. The Docker image is not built on the authoring host.
 - Report suspected vulnerabilities privately to the repository owner (for
   example through the repository's private security advisory channel). Do not
   include exploit details in a public issue. No bug-bounty or response SLA is

@@ -664,9 +664,10 @@ def check_motion_geometry(
         if _aabb_strict_overlap(moved_box, rest_boxes[other_index]) and not moved_obb.IsOut(rest_obb(other_index)):
             # Cheap exact-geometry prefilters before the expensive boolean:
             # 1) triangle surface contact (VTK), or 2) explicit full-containment
-            # test using OCC point-in-solid classification. A triangle-only
-            # prefilter misses a solid wholly inside another solid; running a
-            # boolean for every OBB candidate is far too slow on the A380.
+            # test using nested AABBs (necessary for closed solids). A
+            # triangle-only prefilter misses a solid wholly inside another
+            # solid; running a boolean for every OBB candidate is too slow on
+            # the A380.
             suspected = _vtk_triangle_contact(
                 vtk, moved_data, rest_data(other_index)
             )

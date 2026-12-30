@@ -143,11 +143,13 @@ pins micromamba 2.10.0 by URL and SHA-256 and installs from the lock file.
 A fresh environment built this way imported CadQuery 2.8.0, ezdxf 1.4.2,
 ReportLab 5.2.0, pypdf, NumPy, pytest, Gmsh 4.15.2, and CalculiX 2.24.
 
-The GitHub Actions `ci` run `52284974468` for commit `7e87d51` completed with
-all required jobs successful (Rust tests, release build, pinned setup, quick
-verification); the optional heavy-gate job was skipped. That run predates this
-phase-3 worktree. No Docker engine was available on this host, so the
-`Dockerfile` image is still unbuilt and unverified.
+The GitHub Actions `ci` run `52828665763` for commit `56ddb9e` completed Rust,
+pinned quick verification, and the full G6/G7 heavy job successfully. Its
+Docker job failed because `gate0/examples.json`, which the `cad_build` and
+`cad_check` tests read, was excluded from the build context. `.dockerignore`
+and `Dockerfile` were fixed in commit `26d9837`; the next run verifies the
+image build and the non-root runtime smoke, adapter, and planner tests. The
+authoring host has no Docker engine.
 
 ## CAM human review
 
@@ -190,5 +192,6 @@ machinist reviewed the output. See [`CAM_HUMAN_REVIEW.md`](CAM_HUMAN_REVIEW.md).
   legality, or airworthiness evidence exists.
 - No human checker or machinist approval exists. The automation cannot give
   that approval.
-- Docker remains unverified on this host. GitHub Actions is verified only for
-  the earlier commit, not for the current committed phase-3 tree.
+- Docker remains unverified on the authoring host (no engine). GitHub Actions
+  builds the image and runs the runtime tests after the Docker context fix;
+  see `README.md` and the Actions history for the recorded run.

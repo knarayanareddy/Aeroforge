@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T00:11:03Z",
+  "generated_at": "2026-12-30T20:25:18Z",
   "limits": [
     "Strict mode runs exact OCC minimum distance on every unflagged OBB candidate; summary.full_exact_scan must be true.",
     "Touching contacts are reported separately and do not fail the check.",
@@ -20,7 +20,7 @@
   ],
   "packs": [
     {
-      "elapsed_s": 37.24,
+      "elapsed_s": 48.065,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -28,24 +28,24 @@
       "pack": "bicycle",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 61,
-        "clearance_checked_pairs": 19,
-        "distance_checked_pairs": 24,
+        "aabb_candidate_pairs": 58,
+        "clearance_checked_pairs": 18,
+        "distance_checked_pairs": 23,
         "exact_boolean_pairs": 5,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
         "mesh_flagged_pairs": 5,
         "minimum_clearance_m": 0.001,
-        "obb_candidate_pairs": 24,
-        "solid_count": 101,
+        "obb_candidate_pairs": 23,
+        "solid_count": 115,
         "total_overlap_volume_m3": 0.0,
         "touching_pairs": 5
       },
       "touching_list_count": 5
     },
     {
-      "elapsed_s": 11.577,
+      "elapsed_s": 32.643,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -53,24 +53,24 @@
       "pack": "car",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 59,
-        "clearance_checked_pairs": 7,
-        "distance_checked_pairs": 36,
-        "exact_boolean_pairs": 29,
+        "aabb_candidate_pairs": 72,
+        "clearance_checked_pairs": 27,
+        "distance_checked_pairs": 45,
+        "exact_boolean_pairs": 18,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
-        "mesh_flagged_pairs": 25,
+        "mesh_flagged_pairs": 14,
         "minimum_clearance_m": 0.002200141858,
-        "obb_candidate_pairs": 36,
-        "solid_count": 341,
+        "obb_candidate_pairs": 45,
+        "solid_count": 361,
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 29
+        "touching_pairs": 18
       },
-      "touching_list_count": 29
+      "touching_list_count": 18
     },
     {
-      "elapsed_s": 38.041,
+      "elapsed_s": 36.229,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -78,24 +78,24 @@
       "pack": "truck",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 83,
-        "clearance_checked_pairs": 31,
-        "distance_checked_pairs": 54,
-        "exact_boolean_pairs": 23,
+        "aabb_candidate_pairs": 109,
+        "clearance_checked_pairs": 58,
+        "distance_checked_pairs": 80,
+        "exact_boolean_pairs": 22,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
-        "mesh_flagged_pairs": 22,
+        "mesh_flagged_pairs": 21,
         "minimum_clearance_m": 0.000512483795,
-        "obb_candidate_pairs": 54,
-        "solid_count": 533,
+        "obb_candidate_pairs": 80,
+        "solid_count": 553,
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 23
+        "touching_pairs": 22
       },
-      "touching_list_count": 23
+      "touching_list_count": 22
     },
     {
-      "elapsed_s": 417.843,
+      "elapsed_s": 675.72,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -103,24 +103,24 @@
       "pack": "boeing_757_200",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 2176,
-        "clearance_checked_pairs": 1259,
-        "distance_checked_pairs": 1399,
+        "aabb_candidate_pairs": 2188,
+        "clearance_checked_pairs": 1265,
+        "distance_checked_pairs": 1405,
         "exact_boolean_pairs": 140,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
         "mesh_flagged_pairs": 140,
         "minimum_clearance_m": 0.003615295366,
-        "obb_candidate_pairs": 1399,
-        "solid_count": 1333,
+        "obb_candidate_pairs": 1405,
+        "solid_count": 1360,
         "total_overlap_volume_m3": 0.0,
         "touching_pairs": 140
       },
       "touching_list_count": 140
     },
     {
-      "elapsed_s": 945.232,
+      "elapsed_s": 1124.596,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -128,21 +128,21 @@
       "pack": "airbus_a380_800",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 4854,
-        "clearance_checked_pairs": 2847,
-        "distance_checked_pairs": 3160,
-        "exact_boolean_pairs": 314,
+        "aabb_candidate_pairs": 4861,
+        "clearance_checked_pairs": 2857,
+        "distance_checked_pairs": 3167,
+        "exact_boolean_pairs": 311,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
-        "mesh_flagged_pairs": 312,
+        "mesh_flagged_pairs": 309,
         "minimum_clearance_m": 0.000750076699,
-        "obb_candidate_pairs": 3160,
-        "solid_count": 2938,
+        "obb_candidate_pairs": 3167,
+        "solid_count": 2983,
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 313
+        "touching_pairs": 310
       },
-      "touching_list_count": 313
+      "touching_list_count": 310
     }
   ],
   "packs_requested": [

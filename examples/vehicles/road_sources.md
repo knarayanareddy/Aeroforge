@@ -95,7 +95,7 @@ includes no cargo or occupants and is not a legal weight rating.
 - Typical-part coverage was extended on 2026-12-28. The added parts are small
   closed solids placed at functional locations, and all three packs pass the
   default `assembly_interference` check with zero interference pairs and zero
-  overlap volume (default touching contacts: 5 bicycle, 25 car, 23 truck).
+  overlap volume (final touching contacts: 5 bicycle, 14 car, 22 truck).
   Strict mode passed on all five final packs with zero pairs and zero overlap
   (`tests/gates/STRICT_INTERFERENCE.md`).
 - The 2026-12-28 follow-up fixed the earlier detached parts: the car steering
