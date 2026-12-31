@@ -238,6 +238,10 @@ def render_report(results: dict[str, Any]) -> str:
         f"Mode: `{results.get('mode', 'strict')}` (adapter env `LOOP_INTERFERENCE_STRICT=1`; "
         "`summary.full_exact_scan` must be true).",
         "",
+    ]
+    if results.get("note"):
+        lines += [f"Note: {results['note']}", ""]
+    lines += [
         "This harness runs the real `assembly_build` adapter and then the independent "
         "`assembly_interference` adapter for each pack. It does not waive overlaps and "
         "does not change the overlap threshold. It is a separate recorded run from G6, "

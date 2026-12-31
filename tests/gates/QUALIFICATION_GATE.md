@@ -1,6 +1,6 @@
 # Qualification gate results (G7)
 
-Generated: 2026-12-30T17:51:33Z  
+Generated: 2026-12-31T14:30:33Z  
 Overall: **PASS** (5/5 packs).
 
 ## Commands
@@ -15,11 +15,11 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 
 | Pack | Result | Component / part | Subsystem | Stages | Artifacts | Mass (kg) | Safety factor (min) | Fine deflection mm (limit) | Mesh change defl/stress % (limit) | CAM | Time (s) |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
-| `bicycle` | pass | `frame.mounting_plate` / BIKE-PLT-001 | frame | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 27.646 |
-| `car` | pass | `body.mounting_plate` / CAR-PLT-001 | body | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 24.716 |
-| `truck` | pass | `chassis.mounting_plate` / TRK-PLT-001 | chassis | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 27.964 |
-| `boeing_757_200` | pass | `cabin.mounting_plate` / B752-PLT-001 | cabin | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 20.162 |
-| `airbus_a380_800` | pass | `cabin.mounting_plate` / A388-PLT-001 | cabin | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 18.322 |
+| `bicycle` | pass | `frame.mounting_plate` / BIKE-PLT-001 | frame | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 12.462 |
+| `car` | pass | `body.mounting_plate` / CAR-PLT-001 | body | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 12.092 |
+| `truck` | pass | `chassis.mounting_plate` / TRK-PLT-001 | chassis | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 12.979 |
+| `boeing_757_200` | pass | `cabin.mounting_plate` / B752-PLT-001 | cabin | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 14.015 |
+| `airbus_a380_800` | pass | `cabin.mounting_plate` / A388-PLT-001 | cabin | 8 | 12 | 0.882 | 6.729 (min 2.000) | 0.1296 (1.0000) | 0.226 / 2.275 (5.000) | pass | 17.978 |
 
 ## Criteria
 

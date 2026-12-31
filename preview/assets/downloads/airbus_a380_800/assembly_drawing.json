@@ -1,0 +1,661 @@
+{
+  "assembly_id": "airbus-a380-800-concept",
+  "bom_summary": [
+    {
+      "mass_kg": 35264.767448,
+      "quantity": 1911,
+      "subsystem": "cabin",
+      "volume_m3": 57.995267399
+    },
+    {
+      "mass_kg": 12123.805051,
+      "quantity": 93,
+      "subsystem": "empennage",
+      "volume_m3": 6.79956082
+    },
+    {
+      "mass_kg": 90838.172323,
+      "quantity": 328,
+      "subsystem": "fuselage",
+      "volume_m3": 55.22281613
+    },
+    {
+      "mass_kg": 20164.963318,
+      "quantity": 80,
+      "subsystem": "landing_gear",
+      "volume_m3": 10.315434323
+    },
+    {
+      "mass_kg": 21991.679132,
+      "quantity": 92,
+      "subsystem": "payload",
+      "volume_m3": 8.460637596
+    },
+    {
+      "mass_kg": 73927.566605,
+      "quantity": 120,
+      "subsystem": "propulsion",
+      "volume_m3": 22.349109909
+    },
+    {
+      "mass_kg": 17257.723282,
+      "quantity": 75,
+      "subsystem": "systems",
+      "volume_m3": 5.98805038
+    },
+    {
+      "mass_kg": 101125.249139,
+      "quantity": 302,
+      "subsystem": "wing",
+      "volume_m3": 57.33989887
+    }
+  ],
+  "checks": {
+    "all_files_exist": true,
+    "checker_approval_pending": true,
+    "datum_symbols": 3,
+    "dimension_remeasurement": true,
+    "dimensions_annotated": true,
+    "gdt_frame_count": 3,
+    "hlr_views": 4,
+    "pdf_pages": 1,
+    "pdf_text_readable": true,
+    "section_paths": 882,
+    "section_views": true,
+    "step_reimported": true,
+    "svg_paths": 8305,
+    "svg_xml_valid": true,
+    "tolerance_stack_computed": true
+  },
+  "dimensions": [
+    {
+      "name": "overall_length",
+      "placement": "above_top_view",
+      "provenance": {
+        "axis": "x",
+        "method": "CadQuery/OCC STEP re-import bounding-box extent along x",
+        "source": "assembly.step",
+        "source_sha256": "81863aaeea7a21e6d21d05be19fbcc5cf89dd7da71e749d0c2356b5420a34fcc",
+        "verified_by_independent_remeasurement": true
+      },
+      "reference_only": true,
+      "text": "L = 72720.0 mm (REF)",
+      "unit": "mm",
+      "value_m": 72.72,
+      "value_mm": 72720.0,
+      "view": "top"
+    },
+    {
+      "name": "overall_width",
+      "placement": "right_of_top_view",
+      "provenance": {
+        "axis": "y",
+        "method": "CadQuery/OCC STEP re-import bounding-box extent along y",
+        "source": "assembly.step",
+        "source_sha256": "81863aaeea7a21e6d21d05be19fbcc5cf89dd7da71e749d0c2356b5420a34fcc",
+        "verified_by_independent_remeasurement": true
+      },
+      "reference_only": true,
+      "text": "W = 79750.0 mm (REF)",
+      "unit": "mm",
+      "value_m": 79.750018,
+      "value_mm": 79750.018,
+      "view": "top"
+    },
+    {
+      "name": "overall_height",
+      "placement": "left_of_side_view",
+      "provenance": {
+        "axis": "z",
+        "method": "CadQuery/OCC STEP re-import bounding-box extent along z",
+        "source": "assembly.step",
+        "source_sha256": "81863aaeea7a21e6d21d05be19fbcc5cf89dd7da71e749d0c2356b5420a34fcc",
+        "verified_by_independent_remeasurement": true
+      },
+      "reference_only": true,
+      "text": "H = 24090.0 mm (REF)",
+      "unit": "mm",
+      "value_m": 24.09,
+      "value_mm": 24090.0,
+      "view": "side"
+    }
+  ],
+  "extents_m": {
+    "height": 24.09,
+    "length": 72.72,
+    "width": 79.750018
+  },
+  "files": {
+    "pdf": {
+      "bytes": 1824983,
+      "media_type": "application/pdf",
+      "path": "assembly_drawing.pdf",
+      "sha256": "9321c006f381ba2147140ee2bf239a4f8b2d57d409be88a6d57823019d24f94f"
+    },
+    "svg": {
+      "bytes": 2440107,
+      "media_type": "image/svg+xml",
+      "path": "assembly_drawing.svg",
+      "sha256": "b0d9eb1c6f1128ec4ab9e9d4c73d43a10f400a53bc6a1128475d26f9dd68f9a3"
+    }
+  },
+  "gdt": {
+    "datum_reference_frame": {
+      "note": "concept feature-based datum reference frame; not a certified datum scheme",
+      "primary": "A",
+      "secondary": "B",
+      "structure": "three orthogonal planar datum features A (primary) -> B (secondary) -> C (tertiary)",
+      "tertiary": "C"
+    },
+    "datums": [
+      {
+        "axis": "x",
+        "description": "X-normal reference plane at x = 0 (primary datum feature, rear-facing envelope plane)",
+        "feature_type": "planar datum feature",
+        "label": "A",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "reference_plane_m": 0.0,
+        "role": "primary",
+        "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line"
+      },
+      {
+        "axis": "y",
+        "description": "Y-normal centre reference plane at y = 0 (secondary datum feature, longitudinal centre plane)",
+        "feature_type": "planar datum feature",
+        "label": "B",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "reference_plane_m": 0.0,
+        "role": "secondary",
+        "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line"
+      },
+      {
+        "axis": "z",
+        "description": "Z-normal ground reference plane at z = 0 (tertiary datum feature, ground plane)",
+        "feature_type": "planar datum feature",
+        "label": "C",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "reference_plane_m": 0.0,
+        "role": "tertiary",
+        "symbol": "boxed datum letter on a filled datum-feature triangle attached to the feature extension line"
+      }
+    ],
+    "frames": [
+      {
+        "control": "profile of a surface (reference)",
+        "control_symbol": "PROFILE",
+        "datum_references": [
+          {
+            "label": "A",
+            "role": "primary"
+          },
+          {
+            "label": "B",
+            "role": "secondary"
+          },
+          {
+            "label": "C",
+            "role": "tertiary"
+          }
+        ],
+        "datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "feature": "overall envelope profile",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "text": "[PROFILE | 9.50 mm | A | B | C] REFERENCE ONLY",
+        "tolerance_mm": 9.5,
+        "tolerance_zone": "total (equally disposed about the true profile, reference)"
+      },
+      {
+        "control": "flatness (reference)",
+        "control_symbol": "FLATNESS",
+        "datum_references": [],
+        "datums": [],
+        "feature": "datum C reference plane flatness",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "text": "[FLATNESS | 6.80 mm | C] REFERENCE ONLY",
+        "tolerance_mm": 6.8,
+        "tolerance_zone": "two parallel planes (reference)"
+      },
+      {
+        "control": "perpendicularity (reference)",
+        "control_symbol": "PERPENDICULARITY",
+        "datum_references": [
+          {
+            "label": "A",
+            "role": "primary"
+          }
+        ],
+        "datums": [
+          "A"
+        ],
+        "feature": "datum B centre plane orientation to datum A",
+        "material_condition": "RFS",
+        "reference_only": true,
+        "text": "[PERPENDICULARITY | 6.80 mm | A] REFERENCE ONLY",
+        "tolerance_mm": 6.8,
+        "tolerance_zone": "two parallel planes normal to datum A (reference)"
+      }
+    ],
+    "note": "REFERENCE ONLY - structured concept datum and feature-control callouts; not ASME Y14.5 or ISO 1101 compliant; not for manufacture.",
+    "reference_only": true,
+    "standard_compliance": "none - concept reference callouts only; not ASME Y14.5 or ISO 1101 certified"
+  },
+  "limits": [
+    "Concept general-arrangement drawing from simplified vehicle geometry; not an OEM drawing or manufacturing release.",
+    "Overall L/W/H values are measured from the imported STEP and verified by a fresh independent re-import in a separate Python process; they are reference dimensions, not a dimensional inspection.",
+    "Datum feature symbols, datum references, and feature-control frames are structured REFERENCE-ONLY concept callouts, not ASME Y14.5 or ISO 1101 compliant and not an inspection or acceptance requirement.",
+    "The section view is the real STEP intersection with one longitudinal centre plane (Y at the bounding-box centre); it is one section only, not a full section schedule, welding symbol set, assembly process, or full GD&T definition.",
+    "Tolerance stack-up uses assumed concept position tolerances (0.5 mm per hierarchy link) and a 0.5% envelope limit; it is not measured production capability or a certified tolerance analysis.",
+    "Checker approval is PENDING and requires separate human sign-off; no human checker or stress authority has approved this sheet.",
+    "BOM summary and net mass come from the validated AssemblySpec component list and nominal material densities, not from weighed parts."
+  ],
+  "measurement": {
+    "comparisons": [
+      {
+        "axis": "length",
+        "error_m": 2e-10,
+        "name": "overall_length",
+        "passed": true,
+        "remeasured_m": 72.72,
+        "reported_m": 72.72,
+        "tolerance_m": 0.0007272
+      },
+      {
+        "axis": "width",
+        "error_m": 1.4864e-08,
+        "name": "overall_width",
+        "passed": true,
+        "remeasured_m": 79.750017985,
+        "reported_m": 79.750018,
+        "tolerance_m": 0.00079750018
+      },
+      {
+        "axis": "height",
+        "error_m": 1e-10,
+        "name": "overall_height",
+        "passed": true,
+        "remeasured_m": 24.09,
+        "reported_m": 24.09,
+        "tolerance_m": 0.0002409
+      }
+    ],
+    "independent_remeasurement": {
+      "method": "separate fresh Python process imports CadQuery/OCC, re-imports STEP, checks its SHA-256, and re-measures bounding-box extents against reported overall dimensions",
+      "tolerance_floor_m": 1e-06,
+      "tolerance_fraction": 1e-05,
+      "tolerance_rule": "abs(reported - remeasured) <= max(1e-6 m, 1e-5 * max(reported, remeasured))"
+    },
+    "max_error_m": 1.4864e-08,
+    "method": "CadQuery/OCC re-import of the STEP compound and bounding-box extents (model mm converted to m)",
+    "remeasured_extents_m": {
+      "height": 24.09,
+      "length": 72.72,
+      "width": 79.750017985
+    },
+    "remeasurement_verified": true,
+    "source": "assembly.step",
+    "source_sha256": "81863aaeea7a21e6d21d05be19fbcc5cf89dd7da71e749d0c2356b5420a34fcc"
+  },
+  "review": {
+    "checker_approval": "pending",
+    "fields": [
+      "name",
+      "date",
+      "signature"
+    ],
+    "note": "No human checker has approved this sheet. Approval stays pending until a separate human sign-off workflow records reviewer identity, date, scope, and artifact hash.",
+    "required": true
+  },
+  "scale": "1:1000",
+  "scale_factor": 0.001,
+  "schema": "loop.assembly-drawing.v1",
+  "sections": [
+    {
+      "bounds_mm": [
+        230.515,
+        130.1,
+        303.235,
+        153.65
+      ],
+      "edge_count": 882,
+      "kept_view_direction": "-Y",
+      "label": "SECTION A-A (LONGITUDINAL CENTRE PLANE)",
+      "method": "BRepAlgoAPI_Section of the imported STEP shape with a plane through the bounding-box Y centre; cut curves projected to X-Z",
+      "name": "A-A",
+      "plane_axis": "y",
+      "plane_offset_m": 0.0,
+      "plane_offset_mm": 0.0,
+      "section_extents_m": {
+        "height": 23.55,
+        "length": 72.72
+      },
+      "source": "assembly.step",
+      "view": "section",
+      "view_right_axis": "x",
+      "view_up_axis": "z",
+      "visible_paths": 882
+    }
+  ],
+  "sheet": {
+    "height_mm": 297.0,
+    "landscape": true,
+    "size": "A3",
+    "units": "mm",
+    "width_mm": 420.0
+  },
+  "sheet_size": "A3",
+  "title_block": {
+    "drawing_number": "AIRBUS-A380-800-CONCEPT",
+    "material": "AS ASSEMBLED",
+    "project": "LOOP ENGINE",
+    "revision": "A",
+    "sheet_size": "A3",
+    "title": "AIRBUS A380-800 CONCEPT ASSEMBLY"
+  },
+  "tolerance_stack": {
+    "assumptions": {
+      "axis_map": {
+        "height": "z",
+        "length": "x",
+        "width": "y"
+      },
+      "concept_only": true,
+      "limit_fraction_of_envelope": 0.005,
+      "limit_mm_per_m_of_envelope": 5.0,
+      "position_tolerance_per_hierarchy_link_m": 0.0005,
+      "position_tolerance_per_hierarchy_link_mm": 0.5
+    },
+    "axes": {
+      "height": {
+        "axis": "z",
+        "contributors_truncated": true,
+        "envelope_m": 24.09,
+        "limit_m": 0.12045,
+        "max_contributor_count": 1,
+        "max_contributor_max_depth": 2,
+        "max_contributors": [
+          {
+            "component_id": "empennage.fin_tip",
+            "depth": 2,
+            "index": 0,
+            "position_m": 24.03,
+            "tolerance_m": 0.0015
+          }
+        ],
+        "max_position_m": 24.03,
+        "min_contributor_count": 431,
+        "min_contributor_max_depth": 7,
+        "min_contributors": [
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 1,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 2,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 3,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 4,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 5,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 6,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 7,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          }
+        ],
+        "min_position_m": 0.0,
+        "passed": true,
+        "rss_m": 0.004272002,
+        "worst_case_m": 0.0055
+      },
+      "length": {
+        "axis": "x",
+        "contributors_truncated": true,
+        "envelope_m": 72.72,
+        "limit_m": 0.3636,
+        "max_contributor_count": 1,
+        "max_contributor_max_depth": 10,
+        "max_contributors": [
+          {
+            "component_id": "fuselage.tail",
+            "depth": 10,
+            "index": 0,
+            "position_m": 70.862222222,
+            "tolerance_m": 0.0055
+          }
+        ],
+        "max_position_m": 70.862222222,
+        "min_contributor_count": 212,
+        "min_contributor_max_depth": 7,
+        "min_contributors": [
+          {
+            "component_id": "cabin.main_bin_bolt.l",
+            "depth": 4,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.main_bin_bolt.r",
+            "depth": 4,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.upper_bin_bolt.l",
+            "depth": 4,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "cabin.upper_bin_bolt.r",
+            "depth": 4,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0025
+          },
+          {
+            "component_id": "empennage.fin_rivet_row",
+            "depth": 3,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.002
+          },
+          {
+            "component_id": "empennage.fin_spar.0",
+            "depth": 2,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0015
+          },
+          {
+            "component_id": "empennage.fin_spar.1",
+            "depth": 2,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.0015
+          },
+          {
+            "component_id": "empennage.hstab_spar.a380.l.s0",
+            "depth": 1,
+            "index": 0,
+            "position_m": 0.0,
+            "tolerance_m": 0.001
+          }
+        ],
+        "min_position_m": 0.0,
+        "passed": true,
+        "rss_m": 0.006800735,
+        "worst_case_m": 0.0095
+      },
+      "width": {
+        "axis": "y",
+        "contributors_truncated": false,
+        "envelope_m": 79.75,
+        "limit_m": 0.39875,
+        "max_contributor_count": 2,
+        "max_contributor_max_depth": 2,
+        "max_contributors": [
+          {
+            "component_id": "wing.wingtip_fairing.r",
+            "depth": 2,
+            "index": 0,
+            "position_m": 39.833,
+            "tolerance_m": 0.0015
+          },
+          {
+            "component_id": "wing.wingtip_lower.r",
+            "depth": 2,
+            "index": 0,
+            "position_m": 39.833,
+            "tolerance_m": 0.0015
+          }
+        ],
+        "max_position_m": 39.833,
+        "min_contributor_count": 2,
+        "min_contributor_max_depth": 1,
+        "min_contributors": [
+          {
+            "component_id": "wing.wingtip_fairing.l",
+            "depth": 1,
+            "index": 0,
+            "position_m": -39.833,
+            "tolerance_m": 0.001
+          },
+          {
+            "component_id": "wing.wingtip_lower.l",
+            "depth": 1,
+            "index": 0,
+            "position_m": -39.833,
+            "tolerance_m": 0.001
+          }
+        ],
+        "min_position_m": -39.833,
+        "passed": true,
+        "rss_m": 0.001802776,
+        "worst_case_m": 0.0025
+      }
+    },
+    "method": "Expand component patterns in spec order and take the min/max instance position on each axis. Each contributor has an assumed position tolerance of 0.5 mm per hierarchy link (depth + 1). Worst case is the sum of the two extreme-face tolerance magnitudes; RSS is their root-sum-square.",
+    "note": "REFERENCE ONLY - assumed concept tolerances, not measured production capability, not a tolerance analysis for manufacture, and not a GD&T standard compliance claim.",
+    "passed": true,
+    "reference_only": true
+  },
+  "totals": {
+    "component_types": 508,
+    "instances": 3001,
+    "mass_kg": 372693.926297,
+    "subsystems": 8
+  },
+  "units": {
+    "model": "m",
+    "sheet": "mm",
+    "step": "mm"
+  },
+  "vehicle_class": "airliner",
+  "views": [
+    {
+      "bounds_mm": [
+        120.28,
+        163.92,
+        193.0,
+        243.67
+      ],
+      "hidden_paths": 0,
+      "is_section": false,
+      "label": "TOP VIEW (PLAN)",
+      "name": "top",
+      "visible_paths": 3549
+    },
+    {
+      "bounds_mm": [
+        230.515,
+        191.75,
+        303.235,
+        215.84
+      ],
+      "hidden_paths": 0,
+      "is_section": false,
+      "label": "SIDE VIEW (LONGITUDINAL)",
+      "name": "side",
+      "visible_paths": 1855
+    },
+    {
+      "bounds_mm": [
+        116.765,
+        129.83,
+        196.515,
+        153.92
+      ],
+      "hidden_paths": 0,
+      "is_section": false,
+      "label": "FRONT VIEW (END)",
+      "name": "front",
+      "visible_paths": 1959
+    },
+    {
+      "bounds_mm": [
+        230.515,
+        130.1,
+        303.235,
+        153.65
+      ],
+      "hidden_paths": 0,
+      "is_section": true,
+      "label": "SECTION A-A (LONGITUDINAL CENTRE PLANE)",
+      "name": "section",
+      "visible_paths": 882
+    }
+  ],
+  "warning": "CONCEPT - NOT FOR MANUFACTURE. Preliminary concept general arrangement generated from STEP geometry. Not an OEM drawing and not certified."
+}

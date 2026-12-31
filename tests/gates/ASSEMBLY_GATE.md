@@ -1,6 +1,6 @@
 # Assembly gate results (G6)
 
-Generated: 2026-12-30T19:21:03Z  
+Generated: 2026-12-31T14:59:03Z  
 Overall: **PASS** (5/5 packs, 5/5 negatives, MCP loop = passed).
 
 ## Commands
@@ -15,11 +15,11 @@ LD_LIBRARY_PATH=/tmp/loop-tools/gate0-env/lib \
 
 | Pack | Result | Types / inst. | Extents L x W x H (m) | Mass / budget (kg) | Vol rel err | Integrity mass rel err | CoG x,y,z (m) | Hierarchy roots/links/depth | Joints/mobility | Interference pairs / overlap m^3 | Drawing | STEP MB | Time (s) |
 | --- | --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | ---: | ---: |
-| `bicycle` | accepted (all seven stages passed) | 97 / 115 | 1.800 x 0.620 x 1.100 | 14.5 / 20.0 | 0.012% | 0.006% | 0.834, -0.005, 0.503 | 6/91/8 | 9/9 | 0 / 0.000000 | 1:25, 5 views, 3088 paths, checker=pending | 2.53 | 36.004 |
-| `car` | accepted (all seven stages passed) | 312 / 361 | 4.700 x 1.850 x 1.450 | 1588.5 / 2000.0 | 0.001% | 0.001% | 1.982, -0.006, 0.556 | 11/301/6 | 17/17 | 0 / 0.000000 | 1:50, 5 views, 2986 paths, checker=pending | 4.90 | 37.143 |
-| `truck` | accepted (all seven stages passed) | 377 / 553 | 8.500 x 2.500 x 3.400 | 10422.5 / 12000.0 | 0.000% | 0.000% | 3.566, 0.009, 1.220 | 14/363/7 | 17/17 | 0 / 0.000000 | 1:100, 5 views, 2994 paths, checker=pending | 8.53 | 78.54 |
-| `boeing_757_200` | accepted (all seven stages passed) | 288 / 1360 | 47.320 x 38.050 x 13.560 | 94128.9 / 115680.0 | 0.000% | 0.000% | 21.194, -0.003, 4.827 | 8/280/6 | 31/31 | 0 / 0.000000 | 1:500, 4 views, 4437 paths, checker=pending | 24.63 | 333.95 |
-| `airbus_a380_800` | accepted (all seven stages passed) | 486 / 2983 | 72.720 x 79.750 x 24.090 | 375957.2 / 575000.0 | 0.000% | 0.000% | 33.594, -0.001, 8.675 | 8/478/8 | 51/51 | 0 / 0.000000 | 1:1000, 4 views, 7958 paths, checker=pending | 62.58 | 641.731 |
+| `bicycle` | accepted (all seven stages passed) | 97 / 115 | 1.800 x 0.620 x 1.100 | 14.5 / 20.0 | 0.012% | 0.006% | 0.834, -0.005, 0.503 | 6/91/8 | 9/9 | 0 / 0.000000 | 1:25, 5 views, 3088 paths, checker=pending | 2.53 | 63.821 |
+| `car` | accepted (all seven stages passed) | 312 / 361 | 4.700 x 1.850 x 1.450 | 1588.5 / 2000.0 | 0.001% | 0.001% | 1.982, -0.006, 0.556 | 11/301/6 | 17/17 | 0 / 0.000000 | 1:50, 5 views, 2986 paths, checker=pending | 4.90 | 51.62 |
+| `truck` | accepted (all seven stages passed) | 377 / 553 | 8.500 x 2.500 x 3.400 | 10422.5 / 12000.0 | 0.000% | 0.000% | 3.566, 0.009, 1.220 | 14/363/7 | 17/17 | 0 / 0.000000 | 1:100, 5 views, 2994 paths, checker=pending | 8.53 | 90.727 |
+| `boeing_757_200` | accepted (all seven stages passed) | 306 / 1376 | 47.320 x 38.050 x 13.560 | 89852.3 / 115680.0 | 0.000% | 0.000% | 21.449, -0.003, 4.902 | 8/298/8 | 31/31 | 0 / 0.000000 | 1:500, 4 views, 4646 paths, checker=pending | 25.07 | 482.577 |
+| `airbus_a380_800` | accepted (all seven stages passed) | 508 / 3001 | 72.720 x 79.750 x 24.090 | 372693.9 / 575000.0 | 0.000% | 0.000% | 33.928, -0.001, 8.781 | 8/500/11 | 51/51 | 0 / 0.000000 | 1:1000, 4 views, 8245 paths, checker=pending | 63.17 | 939.348 |
 
 ## Negative tests
 

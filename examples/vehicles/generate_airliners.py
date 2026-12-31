@@ -620,12 +620,36 @@ class AssemblyBuilder:
                 suffix = side_of(cid)
                 if cid in ("fuselage.cabin", "fuselage.cabin_forward"):
                     set_parent(cid, root)
+                elif cid.startswith("fuselage.nose."):
+                    # Chain adjacent nose station shells so seam contacts are intended parent-child pairs.
+                    try:
+                        idx = int(cid.rsplit(".", 1)[1])
+                    except ValueError:
+                        idx = 0
+                    prev = "fuselage.nose" if idx <= 1 else f"fuselage.nose.{idx - 1:02d}"
+                    set_parent(cid, prev if has(prev) else root)
                 elif cid == "fuselage.cabin_aft":
                     set_parent(cid, cabin)
                 elif cid == "fuselage.tail":
-                    set_parent(cid, cabin)
+                    last_prev = "fuselage.tail.08" if has("fuselage.tail.08") else ("fuselage.tail.07" if has("fuselage.tail.07") else cabin)
+                    set_parent(cid, last_prev)
+                elif cid.startswith("fuselage.tail."):
+                    try:
+                        idx = int(cid.rsplit(".", 1)[1])
+                    except ValueError:
+                        idx = 0
+                    prev = cabin if idx == 0 else f"fuselage.tail.{idx - 1:02d}"
+                    set_parent(cid, prev if has(prev) else cabin)
                 elif cid in ("fuselage.belly_fairing", "fuselage.wing_body_fairing"):
                     set_parent(cid, cabin)
+                elif cid.startswith(("fuselage.belly_fairing.", "fuselage.wing_body_fairing.")):
+                    try:
+                        idx = int(cid.rsplit(".", 1)[1])
+                    except ValueError:
+                        idx = 0
+                    base = cid.rsplit(".", 1)[0]
+                    prev = base if idx <= 1 else f"{base}.{idx - 1:02d}"
+                    set_parent(cid, prev if has(prev) else cabin)
                 elif cid in ("fuselage.dorsal_fairing", "fuselage.dorsal_fin_fairing"):
                     set_parent(cid, tail)
                 elif "window_plug" in cid or "window_lockbolt" in cid:
@@ -954,6 +978,44 @@ def fuselage_side_mount(hw, hh, zc, z_abs, side, gap, thickness):
     z = z_abs + nz * off
     theta = -side * math.degrees(math.atan(dydz))
     return [y, z], [theta, 0.0, 0.0]
+
+
+def nose_profile_wh(t: float, tip_w: float, tip_h: float, hw: float, hh: float,
+                    exponent: float = 1.35) -> tuple[float, float]:
+    """Rounded ogive nose: full width/height at t=1, small radome at t=0."""
+    f = 1.0 - (1.0 - t) ** exponent
+    return tip_w + (2.0 * hw - tip_w) * f, tip_h + (2.0 * hh - tip_h) * f
+
+
+def tail_profile_wh(t: float, tip_w: float, tip_h: float, hw: float, hh: float) -> tuple[float, float]:
+    """Smooth tail cone: full width/height at t=0, slimmer than a straight cone."""
+    f = max(0.0, 1.0 - t) ** 1.15
+    return tip_w + (2.0 * hw - tip_w) * f, tip_h + (2.0 * hh - tip_h) * f
+
+
+def nose_half_at(x: float, nose_len: float, tip_w: float, tip_h: float, hw: float, hh: float,
+                 exponent: float = 1.35) -> tuple[float, float]:
+    t = max(0.0, min(1.0, x / nose_len))
+    w, h = nose_profile_wh(t, tip_w, tip_h, hw, hh, exponent)
+    return w / 2.0, h / 2.0
+
+
+def add_stationed_fuselage(b: AssemblyBuilder, base_id: str, label: str, x0: float, length: float, zc: float,
+                           stations: list[tuple[float, float, float]], wall: float, *, mode: str) -> None:
+    """Build a smooth shell from elliptical stations; mode 'first' or 'last' names the base id."""
+    count = len(stations) - 1
+    for i in range(count):
+        t0, w0, h0 = stations[i]
+        t1, w1, h1 = stations[i + 1]
+        seg_len = (t1 - t0) * length
+        if mode == "first":
+            cid = base_id if i == 0 else f"{base_id}.{i:02d}"
+        else:
+            cid = base_id if i == count - 1 else f"{base_id}.{i:02d}"
+        b.fuselage(cid, f"{label} station {i + 1}", "fuselage", "carbon_fiber_epoxy",
+                   {"length_m": seg_len, "start_width_m": w0, "start_height_m": h0,
+                    "end_width_m": w1, "end_height_m": h1, "wall_thickness_m": wall},
+                   [x0 + t0 * length, 0.0, zc])
 
 
 def add_wing_root_fairings(b: AssemblyBuilder, root_x: float, root_z: float, root_y: float, cr: float,
@@ -1506,18 +1568,24 @@ def build_757() -> dict[str, Any]:
                         "Concept geometry for the loop engine; not OEM data and not airworthy.", (L, W, H), 115680.0)
 
     # Fuselage (z centreline = 5.5 m, nose at x = 0, tail at x = 47.32 m).
+    # Nose and tail are built from smooth elliptical stations instead of one
+    # straight cone. Cabin stays constant so window and door mounts stay true.
     zc = 5.5
-    b.fuselage("fuselage.nose", "Nose and radome shell", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 5.4, "start_width_m": 0.24, "start_height_m": 0.24,
-                "end_width_m": 3.70, "end_height_m": 4.01, "wall_thickness_m": 0.020}, [0.0, 0.0, zc])
+    hw, hh = 1.85, 2.005
+    nose_len, tail_len = 5.4, 6.82
+    nose_stations = [(i / 7.0, *nose_profile_wh(i / 7.0, 0.30, 0.30, hw, hh)) for i in range(8)]
+    add_stationed_fuselage(b, "fuselage.nose", "Rounded nose and radome shell", 0.0, nose_len, zc,
+                           nose_stations, 0.020, mode="first")
     b.fuselage("fuselage.cabin", "Constant-section cabin barrel", "fuselage", "carbon_fiber_epoxy",
                {"length_m": 35.1, "start_width_m": 3.70, "start_height_m": 4.01,
                 "end_width_m": 3.70, "end_height_m": 4.01, "wall_thickness_m": 0.020}, [5.4, 0.0, zc])
-    b.fuselage("fuselage.tail", "Tail cone and APU bay shell", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 6.82, "start_width_m": 3.70, "start_height_m": 4.01,
-                "end_width_m": 0.30, "end_height_m": 0.45, "wall_thickness_m": 0.018}, [40.5, 0.0, zc])
-    b.box("fuselage.belly_fairing", "Wing-body belly fairing", "fuselage", "carbon_fiber_epoxy",
-          [9.0, 1.3, 0.30], [16.0, 0.0, 3.33])
+    tail_stations = [(i / 8.0, *tail_profile_wh(i / 8.0, 0.30, 0.45, hw, hh)) for i in range(9)]
+    add_stationed_fuselage(b, "fuselage.tail", "Smooth tail cone and APU bay shell", 40.5, tail_len, zc,
+                           tail_stations, 0.018, mode="last")
+    fairing_stations = [(0.0, 0.25, 0.07), (0.18, 1.55, 0.38), (0.50, 1.70, 0.44),
+                        (0.82, 1.55, 0.38), (1.0, 0.25, 0.07)]
+    add_stationed_fuselage(b, "fuselage.belly_fairing", "Streamlined wing-body belly fairing", 11.5, 9.0,
+                           3.25, fairing_stations, 0.020, mode="first")
     b.box("fuselage.dorsal_fairing", "Dorsal fin fairing", "fuselage", "carbon_fiber_epoxy",
           [4.2, 0.45, 0.65], [36.5, 0.0, 7.84])
 
@@ -1525,14 +1593,35 @@ def build_757() -> dict[str, Any]:
     # 38.05 m envelope; ribs, spars, and trailing-edge surfaces stay clear.
     wing_root = (14.0, 0.0, 4.30)
     wing_root_y = 1.75
-    cr, ct, span, sweep, dihedral, tr, skin = 7.4, 2.2, 19.025 - wing_root_y, 25.0, 5.0, 0.12, 0.012
+    cr, ct = 8.0, 2.5
+    sweep, dihedral, tr, skin = 25.0, 5.0, 0.12, 0.012
+    # Blended winglet is a tapered airfoil surface, not a box. Shorten the main
+    # wing tip so the canted winglet outer face lands on the 38.05 m envelope.
+    wl_cr, wl_ct, wl_tr, wl_span = 1.80, 0.75, 0.08, 1.55
+    wl_sweep, wl_cant = 45.0, 8.0
+    wl_half_y = 0.5 * wl_tr * wl_cr
+    wl_shift = math.tan(math.radians(wl_cant)) * wl_span
+    # Keep the winglet root and the nav light on the 19.025 m half-envelope,
+    # and stop the main wing at the winglet root inner face plus a 12 mm gap
+    # (the wing tip is thicker than the winglet root, so a fixed winglet
+    # position needs the wing shortened by half the tip thickness).
+    wing_tip_y = 19.025 - wl_shift - 2.0 * wl_half_y - 0.5 * tr * ct - 0.012
+    span = wing_tip_y - wing_root_y
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"wing.{suffix}", f"{suffix.upper()} wing torsion box", "wing", "carbon_fiber_epoxy",
                {"root_chord_m": cr, "tip_chord_m": ct, "semi_span_m": span, "thickness_ratio": tr,
                 "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin},
                [wing_root[0], side * wing_root_y, wing_root[2]])
-        b.box(f"wing.winglet.{suffix}", f"{suffix.upper()} wingtip fairing", "wing", "carbon_fiber_epoxy",
-              [1.4, 0.10, 0.55], [22.22, side * 18.55, 6.66], rotation=[0.0, 55.0, 0.0])
+        _, tip_c, tip_x, tip_z = wing_section(span, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
+        wl_x = tip_x + tip_c - wl_cr
+        wl_y = 19.025 - wl_half_y - wl_shift
+        wl_z = tip_z + 0.5 * tr * tip_c
+        b.wing(f"wing.winglet.{suffix}", f"{suffix.upper()} blended winglet", "wing", "carbon_fiber_epoxy",
+               {"root_chord_m": wl_cr, "tip_chord_m": wl_ct, "semi_span_m": wl_span, "thickness_ratio": wl_tr,
+                "sweep_deg": wl_sweep, "dihedral_deg": -wl_cant, "side": 1, "skin_thickness_m": 0.010},
+               [wl_x, side * wl_y, wl_z], rotation=[90.0, 0.0, 0.0])
+        winglet_tip_z = wl_z + wl_span
+        winglet_tip_x = wl_x + math.tan(math.radians(wl_sweep)) * wl_span + wl_ct + 0.15
         for f_index, y in enumerate((8.0, 12.5, 16.5)):
             s_rel, chord, x_le, z_le = wing_section(y, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
             frac_center, half_x = 0.62, 1.05
@@ -1543,7 +1632,7 @@ def build_757() -> dict[str, Any]:
                   "carbon_fiber_epoxy", [2.1, 0.20, 0.38],
                   [x_le + frac_center * chord, side * y, z_le - max_half - 0.04 - 0.19])
     add_te_surface(b, "wing.aileron", "aileron", "wing", "aviation_aluminum_2024_t3",
-                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 14.1, 17.3, 0.70, 0.06,
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 13.8, span - 0.20, 0.70, 0.06,
                    seg_len=0.42, step=0.50)
     add_te_surface(b, "wing.flap_inboard", "inboard flap", "wing", "aviation_aluminum_2024_t3",
                    wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 4.35, 7.65, 1.20, 0.07,
@@ -1554,7 +1643,7 @@ def build_757() -> dict[str, Any]:
     main_wing_ribs(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral,
                    [(3.0, 1.50, 4, [3.8, 0.08, 0.42]), (9.2, 1.60, 4, [2.6, 0.07, 0.30]),
                     (15.2, 1.25, 4, [1.5, 0.06, 0.20])], root_y=wing_root_y, thickness_ratio=tr, skin=skin)
-    main_wing_spars(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, 18.6, (0.22, 0.68), 0.10, 0.012,
+    main_wing_spars(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, span - 0.20, (0.22, 0.68), 0.10, 0.012,
                     root_y=wing_root_y)
     add_wing_spar_flanges(b, "757", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.0, 13.0,
                           (0.22, 0.68), 0.10, root_y=wing_root_y, flange_d=0.036, gap=0.012)
@@ -1655,7 +1744,7 @@ def build_757() -> dict[str, Any]:
     b.box("landing_gear.nose_torque_link", "Nose gear torque link", "landing_gear", "aviation_aluminum_7075_t6",
           [0.12, 0.10, 0.62], [4.325, 0.0, 1.42])
     b.tube("landing_gear.nose_drag_brace", "Nose gear drag brace", "landing_gear", "aviation_aluminum_7075_t6",
-           [4.346, 0.0, 2.397], [3.45, 0.0, 3.55], 0.11, 0.014)
+           [4.346, 0.0, 2.397], [3.30, 0.0, 3.05], 0.11, 0.014)
     b.box("landing_gear.nose_door_l", "Nose gear door left", "landing_gear", "carbon_fiber_epoxy",
           [1.7, 0.52, 0.05], [4.1, -0.85, 3.45])
     b.box("landing_gear.nose_door_r", "Nose gear door right", "landing_gear", "carbon_fiber_epoxy",
@@ -1698,11 +1787,16 @@ def build_757() -> dict[str, Any]:
         p_cargo, r_cargo = fuselage_side_mount(1.85, 2.005, 5.5, 4.30, side, 0.08, 0.05)
         b.box(f"payload.cargo_door.{suffix}", f"{suffix.upper()} cargo doors", "payload", "aluminum_6061_t6",
               [1.30, 0.05, 0.85], [9.0, p_cargo[0], p_cargo[1]], rotation=r_cargo, count=2, offset=[18.0, 0.0, 0.0])
-        p_ck, r_ck = fuselage_side_mount(1.85, 2.005, 5.5, 5.95, side, 0.05, 0.04)
-        b.box(f"fuselage.cockpit_side_window.{suffix}", f"{suffix.upper()} cockpit side window", "fuselage",
-              "glass_laminated", [0.58, 0.04, 0.42], [4.45, p_ck[0], p_ck[1]], rotation=r_ck)
-        b.box(f"fuselage.windshield.{suffix}", f"{suffix.upper()} cockpit windshield", "fuselage",
-              "glass_laminated", [0.06, 0.82, 0.56], [3.80, side * 0.55, 6.12])
+        # Six-pane flight-deck glazing follows the rounded nose surface.
+        for pane_id, pane_name, px, pz, pane_size in (
+            ("cockpit_side_window", "forward side window", 4.35, 6.30, [0.64, 0.04, 0.46]),
+            ("cockpit_window_aft", "aft side window", 5.00, 6.30, [0.46, 0.04, 0.38]),
+            ("windshield", "windshield", 3.75, 6.95, [0.52, 0.04, 0.42]),
+        ):
+            local_hw, local_hh = nose_half_at(px, nose_len, 0.30, 0.30, hw, hh)
+            p_g, r_g = fuselage_side_mount(local_hw, local_hh, zc, pz, side, 0.14, 0.04)
+            b.box(f"fuselage.{pane_id}.{suffix}", f"{suffix.upper()} cockpit {pane_name}", "fuselage",
+                  "glass_laminated", pane_size, [px, p_g[0], p_g[1]], rotation=r_g)
     p_svc, r_svc = fuselage_side_mount(1.85, 2.005, 5.5, 5.76, -1, 0.08, 0.05)
     b.box("fuselage.door_1l", "Forward left service door", "fuselage", "aluminum_6061_t6", [0.86, 0.05, 1.30],
           [7.4, p_svc[0], p_svc[1]], rotation=r_svc)
@@ -1787,15 +1881,20 @@ def build_757() -> dict[str, Any]:
             b.rod(f"fuselage.stringer.{suffix}.{row}", f"{suffix.upper()} crown stringer {row + 1}", "fuselage",
                   "aviation_aluminum_2024_t3", [6.0, side * yoff, zrow], [39.5, side * yoff, zrow], 0.035)
         b.box(f"fuselage.nav_light.{suffix}", f"{suffix.upper()} wingtip navigation light", "fuselage",
-              "glass_laminated", [0.18, 0.12, 0.14], [21.88, side * 18.72, 6.62])
+              "glass_laminated", [0.18, 0.12, 0.14], [winglet_tip_x, side * (19.025 - 0.06), winglet_tip_z - 0.04])
+        p_pitot, _ = fuselage_side_mount(*nose_half_at(4.0, nose_len, 0.30, 0.30, hw, hh), zc, 5.40, side, 0.0, 0.0)
         b.rod(f"fuselage.pitot.{suffix}", f"{suffix.upper()} pitot probe", "fuselage", "titanium_ti6al4v",
-              [4.0, side * 1.46, 5.40], [4.0, side * 1.72, 5.40], 0.025)
+              [4.0, p_pitot[0] + side * 0.03, 5.40], [4.0, p_pitot[0] + side * 0.28, 5.40], 0.025)
+        p_static, r_static = fuselage_side_mount(*nose_half_at(3.2, nose_len, 0.30, 0.30, hw, hh), zc, 5.50, side, 0.06, 0.03)
         b.box(f"fuselage.static_port.{suffix}", f"{suffix.upper()} static pressure port", "fuselage",
-              "aluminum_6061_t6", [0.10, 0.03, 0.10], [3.2, side * 1.18, 5.50])
+              "aluminum_6061_t6", [0.10, 0.03, 0.10], [3.2, p_static[0], p_static[1]], rotation=r_static)
+        p_aoa, _ = fuselage_side_mount(*nose_half_at(2.7, nose_len, 0.30, 0.30, hw, hh), zc, 5.90, side, 0.04, 0.0)
         b.rod(f"fuselage.aoa_vane.{suffix}", f"{suffix.upper()} angle-of-attack vane", "fuselage",
-              "titanium_ti6al4v", [2.7, side * 1.03, 5.90], [2.7, side * 1.20, 5.90], 0.022)
+              "titanium_ti6al4v", [2.7, p_aoa[0], 5.90], [2.7, p_aoa[0] + side * 0.18, 5.90], 0.022)
+    tail_t = (45.0 - 40.5) / tail_len
+    tail_top = zc + tail_profile_wh(tail_t, 0.30, 0.45, hw, hh)[1] / 2.0
     b.box("fuselage.tail_light", "White tail navigation light", "fuselage", "glass_laminated",
-          [0.16, 0.12, 0.08], [45.0, 0.0, 6.40])
+          [0.16, 0.12, 0.08], [45.0, 0.0, tail_top + 0.12])
     b.box("fuselage.beacon_top", "Upper anti-collision beacon", "fuselage", "glass_laminated",
           [0.22, 0.14, 0.10], [14.0, 0.0, 7.57])
     b.box("fuselage.beacon_bottom", "Lower anti-collision beacon", "fuselage", "glass_laminated",
@@ -1828,37 +1927,57 @@ def build_a380() -> dict[str, Any]:
                         (L, W, H), 575000.0)
 
     # Fuselage: z centreline = 10.0 m; nose x = 0, tail x = 72.72 m.
+    # Rounded ogive nose and smooth tail cone replace the old straight cones.
     zc = 10.0
-    hw, hh = 7.14, 8.41
-    b.fuselage("fuselage.nose", "Nose and radome shell", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 10.0, "start_width_m": 0.40, "start_height_m": 0.50,
-                "end_width_m": hw, "end_height_m": hh, "wall_thickness_m": 0.035}, [0.0, 0.0, zc])
+    hw, hh = 3.57, 4.205  # half-width and half-height
+    nose_len, tail_len = 10.0, 16.72
+    nose_stations = [(i / 8.0, *nose_profile_wh(i / 8.0, 0.50, 0.60, hw, hh, 1.55)) for i in range(9)]
+    add_stationed_fuselage(b, "fuselage.nose", "Rounded nose and radome shell", 0.0, nose_len, zc,
+                           nose_stations, 0.035, mode="first")
     b.fuselage("fuselage.cabin_forward", "Forward double-deck barrel", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 23.0, "start_width_m": hw, "start_height_m": hh,
-                "end_width_m": hw, "end_height_m": hh, "wall_thickness_m": 0.035}, [10.0, 0.0, zc])
+               {"length_m": 23.0, "start_width_m": 2.0 * hw, "start_height_m": 2.0 * hh,
+                "end_width_m": 2.0 * hw, "end_height_m": 2.0 * hh, "wall_thickness_m": 0.035}, [10.0, 0.0, zc])
     b.fuselage("fuselage.cabin_aft", "Aft double-deck barrel", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 23.0, "start_width_m": hw, "start_height_m": hh,
-                "end_width_m": hw * 0.985, "end_height_m": hh * 0.985, "wall_thickness_m": 0.035}, [33.0, 0.0, zc])
-    b.fuselage("fuselage.tail", "Tail cone and APU bay shell", "fuselage", "carbon_fiber_epoxy",
-               {"length_m": 16.72, "start_width_m": hw * 0.985, "start_height_m": hh * 0.985,
-                "end_width_m": 0.60, "end_height_m": 0.80, "wall_thickness_m": 0.030}, [56.0, 0.0, zc])
-    b.box("fuselage.wing_body_fairing", "Wing-body fairing", "fuselage", "carbon_fiber_epoxy",
-          [12.0, 2.0, 0.40], [28.0, 0.0, 5.58])
+               {"length_m": 23.0, "start_width_m": 2.0 * hw, "start_height_m": 2.0 * hh,
+                "end_width_m": 2.0 * hw * 0.985, "end_height_m": 2.0 * hh * 0.985, "wall_thickness_m": 0.035}, [33.0, 0.0, zc])
+    tail_stations = [(i / 9.0, *tail_profile_wh(i / 9.0, 0.60, 0.80, hw * 0.985, hh * 0.985)) for i in range(10)]
+    add_stationed_fuselage(b, "fuselage.tail", "Smooth tail cone and APU bay shell", 56.0, tail_len, zc,
+                           tail_stations, 0.030, mode="last")
+    fairing_stations = [(0.0, 0.40, 0.10), (0.18, 2.60, 0.46), (0.50, 3.00, 0.56),
+                        (0.82, 2.60, 0.46), (1.0, 0.40, 0.10)]
+    add_stationed_fuselage(b, "fuselage.wing_body_fairing", "Streamlined wing-body fairing", 21.0, 12.0,
+                           5.49, fairing_stations, 0.030, mode="first")
     b.box("fuselage.dorsal_fin_fairing", "Dorsal fin fairing", "fuselage", "carbon_fiber_epoxy",
-          [5.0, 0.4, 0.45], [54.0, 0.0, 14.395])
+          [5.0, 0.4, 0.45], [54.0, 0.0, 14.44])
 
     # Wings. The root starts outboard of the fuselage shell and the tip keeps
     # the 79.75 m envelope; ribs, spars, and trailing-edge surfaces stay clear.
     wing_root = (27.0, 0.0, 7.60)
     wing_root_y = 3.38
-    cr, ct, span, sweep, dihedral, tr, skin = 14.5, 3.2, 39.875 - wing_root_y, 33.0, 5.5, 0.12, 0.018
+    cr, ct = 16.5, 4.0
+    sweep, dihedral, tr, skin = 33.0, 5.5, 0.12, 0.018
+    # Upper and lower tapered wingtip fences replace the old tip boxes. The main
+    # wing tip stops just short of the 79.75 m envelope to leave room for fence thickness.
+    wf_cr, wf_ct, wf_tr, wf_up, wf_dn, wf_sweep = 1.20, 0.50, 0.07, 0.80, 0.65, 38.0
+    wf_half_y = 0.5 * wf_tr * wf_cr
+    wing_tip_y = 39.875 - 2.0 * wf_half_y - 0.012
+    span = wing_tip_y - wing_root_y
     for side, suffix in ((-1, "l"), (1, "r")):
         b.wing(f"wing.{suffix}", f"{suffix.upper()} wing torsion box", "wing", "carbon_fiber_epoxy",
                {"root_chord_m": cr, "tip_chord_m": ct, "semi_span_m": span, "thickness_ratio": tr,
                 "sweep_deg": sweep, "dihedral_deg": dihedral, "side": side, "skin_thickness_m": skin},
                [wing_root[0], side * wing_root_y, wing_root[2]])
-        b.box(f"wing.wingtip_fairing.{suffix}", f"{suffix.upper()} wingtip fairing", "wing", "carbon_fiber_epoxy",
-              [2.4, 0.12, 0.55], [49.04, side * 39.25, 12.40], rotation=[0.0, 45.0, 0.0])
+        _, tip_c, tip_x, tip_z = wing_section(span, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
+        wf_x = tip_x + tip_c - wf_cr
+        wf_y = wing_tip_y + wf_half_y + 0.012
+        wf_z = tip_z + 0.5 * tr * tip_c
+        for part, z_part, span_part, rot_x in (("wingtip_fairing", wf_z, wf_up, 90.0), ("wingtip_lower", wf_z - tr * tip_c, wf_dn, -90.0)):
+            b.wing(f"wing.{part}.{suffix}", f"{suffix.upper()} {'upper' if rot_x > 0 else 'lower'} wingtip fence", "wing",
+                   "carbon_fiber_epoxy", {"root_chord_m": wf_cr, "tip_chord_m": wf_ct, "semi_span_m": span_part,
+                    "thickness_ratio": wf_tr, "sweep_deg": wf_sweep, "dihedral_deg": 0.0, "side": 1,
+                    "skin_thickness_m": 0.010}, [wf_x, side * wf_y, z_part], rotation=[rot_x, 0.0, 0.0])
+        wingtip_x = wf_x + math.tan(math.radians(wf_sweep)) * wf_up + wf_ct + 0.20
+        wingtip_z = wf_z + wf_up
         for f_index, y in enumerate((10.0, 16.5, 23.0, 29.0)):
             s_rel, chord, x_le, z_le = wing_section(y, wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral)
             frac_center, half_x = 0.62, 1.50
@@ -1869,10 +1988,10 @@ def build_a380() -> dict[str, Any]:
                   "wing", "carbon_fiber_epoxy", [3.0, 0.26, 0.48],
                   [x_le + frac_center * chord, side * y, z_le - max_half - 0.05 - 0.24])
     add_te_surface(b, "wing.aileron_inboard", "inboard aileron", "wing", "aviation_aluminum_2024_t3",
-                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 30.0, 34.0, 0.90, 0.08,
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 29.5, 32.5, 0.90, 0.08,
                    seg_len=0.46, step=0.52)
     add_te_surface(b, "wing.aileron_outboard", "outboard aileron", "wing", "aviation_aluminum_2024_t3",
-                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 35.4, 38.2, 0.70, 0.06,
+                   wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 33.3, span - 0.20, 0.70, 0.06,
                    seg_len=0.44, step=0.50)
     add_te_surface(b, "wing.flap_inboard", "inboard flap", "wing", "aviation_aluminum_2024_t3",
                    wing_root[0], wing_root[2], wing_root_y, cr, ct, span, sweep, dihedral, 9.2, 14.8, 1.90, 0.08,
@@ -1883,7 +2002,7 @@ def build_a380() -> dict[str, Any]:
     main_wing_ribs(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral,
                    [(6.0, 2.80, 4, [6.8, 0.10, 0.72]), (17.0, 2.80, 4, [4.8, 0.10, 0.48]),
                     (28.0, 2.80, 4, [3.2, 0.08, 0.30])], root_y=wing_root_y, thickness_ratio=tr, skin=skin)
-    main_wing_spars(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, 38.6, (0.22, 0.68), 0.10, 0.012,
+    main_wing_spars(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, span - 0.20, (0.22, 0.68), 0.10, 0.012,
                     root_y=wing_root_y)
     add_wing_spar_flanges(b, "a380", wing_root[0], wing_root[2], cr, ct, span, sweep, dihedral, 2.5, 24.0,
                           (0.22, 0.68), 0.10, root_y=wing_root_y, flange_d=0.040, gap=0.012)
@@ -2024,7 +2143,7 @@ def build_a380() -> dict[str, Any]:
                   "landing_gear", "steel_1018_nominal", [axle_x, y_wing + 0.77, 0.70], [axle_x, y_wing + 0.95, 0.70], 0.16,
                   count=2, offset=[0.0, -1.72, 0.0])
         b.rod(f"landing_gear.wing_strut.{suffix}", f"{suffix.upper()} wing gear strut", "landing_gear",
-              "aviation_aluminum_7075_t6", [32.0, y_wing, 6.90], [32.0, y_wing, 1.20], 0.32)
+              "aviation_aluminum_7075_t6", [32.0, y_wing, 6.72], [32.0, y_wing, 1.20], 0.32)
         b.box(f"landing_gear.wing_bogie.{suffix}", f"{suffix.upper()} wing gear bogie beam", "landing_gear",
               "titanium_ti6al4v", [2.1, 0.28, 0.24], [32.0, y_wing, 0.93])
         b.tube(f"landing_gear.wing_drag_brace.{suffix}", f"{suffix.upper()} wing gear drag brace", "landing_gear",
@@ -2055,11 +2174,16 @@ def build_a380() -> dict[str, Any]:
         p_cd, r_cd = fuselage_side_mount(3.57, 4.205, 10.0, 8.10, side, 0.10, 0.05)
         b.box(f"payload.cargo_door.{suffix}", f"{suffix.upper()} cargo doors", "payload", "aluminum_6061_t6",
               [1.50, 0.05, 1.15], [14.0, p_cd[0], p_cd[1]], rotation=r_cd, count=2, offset=[10.0, 0.0, 0.0])
-        p_ck, r_ck = fuselage_side_mount(3.233, 3.81, 10.0, 10.70, side, 0.10, 0.05)
-        b.box(f"fuselage.cockpit_side_window.{suffix}", f"{suffix.upper()} cockpit side window", "fuselage",
-              "glass_laminated", [0.50, 0.05, 0.55], [9.0, p_ck[0], p_ck[1]], rotation=r_ck)
-        b.box(f"fuselage.windshield.{suffix}", f"{suffix.upper()} cockpit windshield", "fuselage",
-              "glass_laminated", [0.07, 1.15, 0.75], [6.3, side * 0.85, 10.95])
+        # Multi-pane flight-deck glazing follows the rounded double-deck nose.
+        for pane_id, pane_name, px, pz, pane_size in (
+            ("cockpit_side_window", "forward side window", 6.10, 10.90, [0.84, 0.05, 0.56]),
+            ("cockpit_window_aft", "aft side window", 7.35, 10.90, [0.62, 0.05, 0.46]),
+            ("windshield", "windshield", 5.20, 11.35, [0.78, 0.05, 0.58]),
+        ):
+            local_hw, local_hh = nose_half_at(px, nose_len, 0.50, 0.60, hw, hh, 1.55)
+            p_g, r_g = fuselage_side_mount(local_hw, local_hh, zc, pz, side, 0.16, 0.05)
+            b.box(f"fuselage.{pane_id}.{suffix}", f"{suffix.upper()} cockpit {pane_name}", "fuselage",
+                  "glass_laminated", pane_size, [px, p_g[0], p_g[1]], rotation=r_g)
     b.box("fuselage.crew_rest_door", "Crew rest access door", "fuselage", "aluminum_6061_t6",
           [0.85, 0.05, 1.20], [12.2, -1.90, 12.85])
 
@@ -2141,7 +2265,7 @@ def build_a380() -> dict[str, Any]:
         b.tube(f"systems.fuel_line.{suffix}", f"{suffix.upper()} wing fuel line", "systems", "titanium_ti6al4v",
                [38.391, side * 16.0, 7.85], [38.391, side * 16.0, 8.20], 0.060, 0.010)
         b.tube(f"systems.fuel_vent.{suffix}", f"{suffix.upper()} wing fuel vent", "systems", "titanium_ti6al4v",
-               [47.586, side * 20.0, 9.20], [48.586, side * 20.0, 9.20], 0.040, 0.008)
+               [47.586, side * 20.0, 9.65], [48.586, side * 20.0, 9.65], 0.040, 0.008)
         b.tube(f"systems.fuel_tank.{suffix}", f"{suffix.upper()} wing fuel tank bladder", "systems", "carbon_fiber_epoxy",
                [38.578, side * 14.75, 8.787], [41.045, side * 16.65, 8.787], 0.52, 0.010)
         b.rod(f"systems.flight_control_actuator_wing.{suffix}", f"{suffix.upper()} inboard wing actuator", "systems",
@@ -2180,15 +2304,20 @@ def build_a380() -> dict[str, Any]:
             b.rod(f"fuselage.stringer.{suffix}.{row}", f"{suffix.upper()} crown stringer {row + 1}", "fuselage",
                   "aviation_aluminum_2024_t3", [11.0, side * yoff, zrow], [43.0, side * yoff, zrow], 0.040)
         b.box(f"fuselage.nav_light.{suffix}", f"{suffix.upper()} wingtip navigation light", "fuselage",
-              "glass_laminated", [0.24, 0.14, 0.18], [49.27, side * 39.43, 12.40])
+              "glass_laminated", [0.24, 0.14, 0.18], [wingtip_x, side * (39.875 - 0.07), wingtip_z - 0.05])
+        p_pitot, _ = fuselage_side_mount(*nose_half_at(8.0, nose_len, 0.50, 0.60, hw, hh, 1.55), zc, 9.60, side, 0.0, 0.0)
         b.rod(f"fuselage.pitot.{suffix}", f"{suffix.upper()} pitot probe", "fuselage", "titanium_ti6al4v",
-              [8.0, side * 2.95, 9.60], [8.0, side * 3.20, 9.60], 0.028)
+              [8.0, p_pitot[0] + side * 0.04, 9.60], [8.0, p_pitot[0] + side * 0.30, 9.60], 0.028)
+        p_static, r_static = fuselage_side_mount(*nose_half_at(7.0, nose_len, 0.50, 0.60, hw, hh, 1.55), zc, 10.20, side, 0.07, 0.04)
         b.box(f"fuselage.static_port.{suffix}", f"{suffix.upper()} static pressure port", "fuselage",
-              "aluminum_6061_t6", [0.12, 0.04, 0.12], [7.0, side * 2.60, 10.20])
+              "aluminum_6061_t6", [0.12, 0.04, 0.12], [7.0, p_static[0], p_static[1]], rotation=r_static)
+        p_aoa, _ = fuselage_side_mount(*nose_half_at(4.2, nose_len, 0.50, 0.60, hw, hh, 1.55), zc, 10.30, side, 0.04, 0.0)
         b.rod(f"fuselage.aoa_vane.{suffix}", f"{suffix.upper()} angle-of-attack vane", "fuselage",
-              "titanium_ti6al4v", [6.0, side * 2.27, 10.90], [6.0, side * 2.50, 10.90], 0.026)
+              "titanium_ti6al4v", [4.2, p_aoa[0], 10.30], [4.2, p_aoa[0] + side * 0.24, 10.30], 0.026)
+    tail_t = (66.0 - 56.0) / tail_len
+    tail_top = zc + tail_profile_wh(tail_t, 0.60, 0.80, hw * 0.985, hh * 0.985)[1] / 2.0
     b.box("fuselage.tail_light", "White tail navigation light", "fuselage", "glass_laminated",
-          [0.22, 0.14, 0.10], [66.0, 0.0, 11.99])
+          [0.22, 0.14, 0.10], [66.0, 0.0, tail_top + 0.12])
     b.box("fuselage.beacon_top", "Upper anti-collision beacon", "fuselage", "glass_laminated",
           [0.25, 0.16, 0.10], [22.0, 0.0, 14.27])
     b.box("fuselage.beacon_bottom", "Lower anti-collision beacon", "fuselage", "glass_laminated",
@@ -2631,7 +2760,9 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
                 (f"fuselage.cabin_window.{suffix}", 6.15, 0.02, 0.025, hw, hh),
                 (f"fuselage.passenger_door.{suffix}", 5.76, 0.08, 0.05, hw, hh),
                 (f"payload.cargo_door.{suffix}", 4.30, 0.08, 0.05, hw, hh),
-                (f"fuselage.cockpit_side_window.{suffix}", 5.95, 0.05, 0.04, hw, hh),
+                (f"fuselage.cockpit_side_window.{suffix}", 6.30, 0.14, 0.04, 0.0, 0.0),
+                (f"fuselage.cockpit_window_aft.{suffix}", 6.30, 0.14, 0.04, 0.0, 0.0),
+                (f"fuselage.windshield.{suffix}", 6.95, 0.14, 0.04, 0.0, 0.0),
             ]
         else:
             mount_specs += [
@@ -2640,7 +2771,9 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
                 (f"fuselage.main_deck_door.{suffix}", 10.15, 0.10, 0.05, hw, hh),
                 (f"fuselage.upper_deck_door.{suffix}", 12.65, 0.10, 0.05, hw, hh),
                 (f"payload.cargo_door.{suffix}", 8.10, 0.10, 0.05, hw, hh),
-                (f"fuselage.cockpit_side_window.{suffix}", 10.70, 0.10, 0.05, 3.233, 3.81),
+                (f"fuselage.cockpit_side_window.{suffix}", 10.90, 0.16, 0.05, 0.0, 0.0),
+                (f"fuselage.cockpit_window_aft.{suffix}", 10.90, 0.16, 0.05, 0.0, 0.0),
+                (f"fuselage.windshield.{suffix}", 11.35, 0.16, 0.05, 0.0, 0.0),
             ]
     if is_757:
         mount_specs.append(("fuselage.door_1l", 5.76, 0.08, 0.05, hw, hh))
@@ -2649,6 +2782,11 @@ def check_spec(spec: dict[str, Any], min_instances_required: int) -> dict[str, A
         if comp is None:
             errors.append(f"attachment: expected mount component {cid} is missing")
             continue
+        if "cockpit" in cid or "windshield" in cid:
+            if is_757:
+                hw_use, hh_use = nose_half_at(comp["position_m"][0], 5.4, 0.30, 0.30, hw, hh)
+            else:
+                hw_use, hh_use = nose_half_at(comp["position_m"][0], 10.0, 0.50, 0.60, hw, hh, 1.55)
         side = -1 if cid.endswith((".l", "_l", "1l")) else 1
         expected, rot_expected = fuselage_side_mount(hw_use, hh_use, zc, z_abs, side, gap_m, thick_m)
         pos = comp["position_m"]

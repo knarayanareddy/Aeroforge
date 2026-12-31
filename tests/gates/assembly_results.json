@@ -9,7 +9,7 @@
     "G6.7": "vehicle_fea passes model_valid, solved_all_cases, reaction_balance, finite_results, stress_screen, buckling_screen, and modal_results from STEP-derived members; summary masses agree with BOM within 0.5%; manifest metrics match worst load-case safety factor and maximum displacement. This is coarse frame screening, not certification FEA.",
     "G6.8": "A real MCP client opens a bounded assembly session, sends the collision-free fixture with a too-short envelope, receives a failed manifest, repairs the envelope, receives a passing seven-stage manifest, repeats the repaired spec for a cache hit without spending an attempt, and finalizes the verified manifest."
   },
-  "generated_at": "2026-12-30T19:21:03Z",
+  "generated_at": "2026-12-31T14:59:03Z",
   "limits": [
     "The five packs are preliminary concept geometry, not OEM drawings, certified stress models, or manufacturing releases.",
     "All five packs now pass assembly_interference in the default mode with zero interference pairs and zero overlap volume (touching contacts are reported separately). G6 asserts default fast mode (full_exact_scan=false) and proves that a deliberately overlapping pack variant still FAILS CLOSED at assembly_interference. Default mode does not compute full pairwise clearance; strict mode (LOOP_INTERFERENCE_STRICT=1) adds exact distance for every unflagged OBB candidate and is recorded separately by tests/gates/run_strict_interference.py (see STRICT_INTERFERENCE.md).",
@@ -34,10 +34,10 @@
       "failed",
       "passed"
     ],
-    "elapsed_s": 31.143,
+    "elapsed_s": 22.491,
     "error": null,
     "errors": [],
-    "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g6/sessions/assembly-sessions/fa67dbae-a882-44ec-9267-09330332280b/runs/attempt-02/assembly-manifest.json",
+    "final_manifest_path": "/workspace/chats/6d9ee179e346a5eed704484f/.runs/gates/g6/sessions/assembly-sessions/74776baf-f4f7-499b-8577-c2c3460588fc/runs/attempt-02/assembly-manifest.json",
     "fixture": ".runs/gates/g6/fixture_collision_free_car.json",
     "name": "E_mcp_assembly_loop",
     "ok": true,
@@ -47,7 +47,7 @@
   "negative_tests": [
     {
       "assembly_check_status": "failed",
-      "elapsed_s": 8.922,
+      "elapsed_s": 10.363,
       "errors": [],
       "exit_code": 2,
       "failed_checks": [
@@ -63,7 +63,7 @@
       "stderr_log": ".runs/gates/g6/logs/negative_a.stderr.log"
     },
     {
-      "elapsed_s": 0.012,
+      "elapsed_s": 0.006,
       "error_code": "invalid_input",
       "errors": [],
       "exit_code": 1,
@@ -73,7 +73,7 @@
       "stderr_log": ".runs/gates/g6/logs/B_missing_subsystem.stderr.log"
     },
     {
-      "elapsed_s": 0.003,
+      "elapsed_s": 0.005,
       "error_code": "invalid_input",
       "errors": [],
       "exit_code": 1,
@@ -86,7 +86,7 @@
       "adapter_error_code": "assembly_qa_failed",
       "adapter_status": "failed",
       "checked_against_spec": "car.json (mismatched)",
-      "elapsed_s": 3.841,
+      "elapsed_s": 3.142,
       "errors": [],
       "failed_checks": [
         "scale_match",
@@ -101,7 +101,7 @@
       "source_pack": "bicycle"
     },
     {
-      "elapsed_s": 63.055,
+      "elapsed_s": 44.714,
       "errors": [],
       "exit_code": 2,
       "failed_checks": [
@@ -167,7 +167,7 @@
         ],
         "visible_paths": 3088
       },
-      "elapsed_s": 36.004,
+      "elapsed_s": 63.821,
       "envelope_m": {
         "height": 1.1,
         "length": 1.8,
@@ -547,7 +547,7 @@
         ],
         "visible_paths": 2986
       },
-      "elapsed_s": 37.143,
+      "elapsed_s": 51.62,
       "envelope_m": {
         "height": 1.45,
         "length": 4.7,
@@ -1161,7 +1161,7 @@
         ],
         "visible_paths": 2994
       },
-      "elapsed_s": 78.54,
+      "elapsed_s": 90.727,
       "envelope_m": {
         "height": 3.4,
         "length": 8.5,
@@ -1755,13 +1755,13 @@
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 94128.869400686,
+      "bom_mass_kg": 89852.336100878,
       "center_of_mass_m": [
-        21.194337336854,
-        -0.003019441924,
-        4.826572625694
+        21.449327605042,
+        -0.003003454192,
+        4.90224531511
       ],
-      "component_types": 288,
+      "component_types": 306,
       "drawing": {
         "checker_approval": "pending",
         "dimensions": {
@@ -1778,9 +1778,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 4437
+        "visible_paths": 4646
       },
-      "elapsed_s": 333.95,
+      "elapsed_s": 482.577,
       "envelope_m": {
         "height": 13.56,
         "length": 47.32,
@@ -1791,11 +1791,11 @@
       "extents_m": {
         "height": 13.5600000001,
         "length": 47.3200000002,
-        "width": 38.0500000002
+        "width": 38.05
       },
       "hierarchy": {
-        "max_depth": 6,
-        "parent_links": 280,
+        "max_depth": 8,
+        "parent_links": 298,
         "roots": [
           "cabin.seat.premium.cushion.c0",
           "empennage.hstab.l",
@@ -1807,24 +1807,24 @@
           "wing.l"
         ]
       },
-      "instance_count": 1360,
-      "integrity_mass_kg": 94129.09409813154,
-      "integrity_mass_relative_error": 2.39e-06,
+      "instance_count": 1376,
+      "integrity_mass_kg": 89852.57534902585,
+      "integrity_mass_relative_error": 2.66e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
         "mode": "default",
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 140
+        "touching_pairs": 156
       },
       "job": ".runs/gates/g6/boeing_757_200",
       "kinematics": {
         "expected": {
           "explicit_joints": 31,
-          "instance_count": 1360,
-          "joint_links": 1360,
-          "max_depth": 6,
+          "instance_count": 1376,
+          "joint_links": 1376,
+          "max_depth": 8,
           "mobility": 31,
           "moving_joints": 31
         },
@@ -2236,7 +2236,7 @@
               0.0,
               0.45
             ],
-            "max_displacement_m": 0.634601133901,
+            "max_displacement_m": 0.553161844444,
             "parent_id": "landing_gear.nose_wheel",
             "parent_index": 0,
             "sample_count": 5,
@@ -2706,18 +2706,18 @@
         }
       },
       "mass_budget_kg": 115680.0,
-      "mass_kg": 94128.86940068622,
+      "mass_kg": 89852.33610087787,
       "ok": true,
       "pack": "boeing_757_200",
       "principal_moments_kg_m2": [
-        2676768.369530149,
-        10731338.878562827,
-        12926337.694606503
+        2622007.502516013,
+        10553464.627711574,
+        12706719.094753638
       ],
       "scale_ratio": {
         "height": 1.0000000000073745,
         "length": 1.0000000000042264,
-        "width": 1.0000000000052562
+        "width": 1.0
       },
       "stage_statuses": {
         "assembly_build": "passed",
@@ -2728,7 +2728,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 24630121,
+      "step_bytes": 25072183,
       "subsystems": [
         "cabin",
         "empennage",
@@ -2740,33 +2740,33 @@
         "wing"
       ],
       "vehicle_fea": {
-        "beam_count": 39,
+        "beam_count": 37,
         "geometry_source": "step",
         "load_case_count": 8,
-        "max_displacement_m": 4.595462825598,
-        "min_buckling_safety_factor": 12106.65504122755,
-        "min_yield_safety_factor": 6.405979154434,
+        "max_displacement_m": 4.342811792402,
+        "min_buckling_safety_factor": 13592.359189474233,
+        "min_yield_safety_factor": 8.005176135864,
         "modal_mode_count": 6,
-        "node_count": 40
+        "node_count": 38
       },
-      "volume_m3": 59.68386030574969,
-      "volume_relative_error": 2.74e-06
+      "volume_m3": 57.048800219913524,
+      "volume_relative_error": 3.03e-06
     },
     {
       "artifact_count": 11,
-      "bom_mass_kg": 375957.158056421,
+      "bom_mass_kg": 372693.926297295,
       "center_of_mass_m": [
-        33.594447910883,
-        -0.000688976939,
-        8.674667797508
+        33.927947300514,
+        -0.000695024748,
+        8.781332338448
       ],
-      "component_types": 486,
+      "component_types": 508,
       "drawing": {
         "checker_approval": "pending",
         "dimensions": {
           "overall_height": 24090.0,
           "overall_length": 72720.0,
-          "overall_width": 79750.0
+          "overall_width": 79750.018
         },
         "gdt_reference_only": true,
         "scale": "1:1000",
@@ -2777,9 +2777,9 @@
           "side",
           "top"
         ],
-        "visible_paths": 7958
+        "visible_paths": 8245
       },
-      "elapsed_s": 641.731,
+      "elapsed_s": 939.348,
       "envelope_m": {
         "height": 24.09,
         "length": 72.72,
@@ -2790,11 +2790,11 @@
       "extents_m": {
         "height": 24.0900000001,
         "length": 72.7200000002,
-        "width": 79.7500000002
+        "width": 79.750017985136
       },
       "hierarchy": {
-        "max_depth": 8,
-        "parent_links": 478,
+        "max_depth": 11,
+        "parent_links": 500,
         "roots": [
           "cabin.seat.first.cushion.c0",
           "empennage.hstab.l",
@@ -2806,24 +2806,24 @@
           "wing.l"
         ]
       },
-      "instance_count": 2983,
-      "integrity_mass_kg": 375957.78735504043,
-      "integrity_mass_relative_error": 1.67e-06,
+      "instance_count": 3001,
+      "integrity_mass_kg": 372694.82734396204,
+      "integrity_mass_relative_error": 2.42e-06,
       "interference": {
         "full_exact_scan": false,
         "interference_pairs": 0,
         "interference_passed": true,
         "mode": "default",
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 308
+        "touching_pairs": 328
       },
       "job": ".runs/gates/g6/airbus_a380_800",
       "kinematics": {
         "expected": {
           "explicit_joints": 51,
-          "instance_count": 2983,
-          "joint_links": 2983,
-          "max_depth": 8,
+          "instance_count": 3001,
+          "joint_links": 3001,
+          "max_depth": 11,
           "mobility": 51,
           "moving_joints": 51
         },
@@ -4159,7 +4159,7 @@
               0.0,
               1.45
             ],
-            "max_displacement_m": 4.891092827554,
+            "max_displacement_m": 4.782924130983,
             "parent_id": "landing_gear.wing_trunnion.l",
             "parent_index": 0,
             "sample_count": 5,
@@ -4187,7 +4187,7 @@
               0.0,
               1.45
             ],
-            "max_displacement_m": 4.891092827554,
+            "max_displacement_m": 4.782924130983,
             "parent_id": "landing_gear.wing_trunnion.r",
             "parent_index": 0,
             "sample_count": 5,
@@ -4265,18 +4265,18 @@
         }
       },
       "mass_budget_kg": 575000.0,
-      "mass_kg": 375957.1580564215,
+      "mass_kg": 372693.9262972951,
       "ok": true,
       "pack": "airbus_a380_800",
       "principal_moments_kg_m2": [
-        66930150.14922881,
-        78509431.95579495,
-        139601248.31054923
+        69464538.33564648,
+        80051367.25822723,
+        143823181.68466285
       ],
       "scale_ratio": {
         "height": 1.0000000000041511,
         "length": 1.0000000000027502,
-        "width": 1.0000000000025078
+        "width": 1.0000002255189466
       },
       "stage_statuses": {
         "assembly_build": "passed",
@@ -4287,7 +4287,7 @@
         "assembly_kinematics": "passed",
         "vehicle_fea": "passed"
       },
-      "step_bytes": 62575523,
+      "step_bytes": 63172089,
       "subsystems": [
         "cabin",
         "empennage",
@@ -4299,17 +4299,17 @@
         "wing"
       ],
       "vehicle_fea": {
-        "beam_count": 61,
+        "beam_count": 59,
         "geometry_source": "step",
         "load_case_count": 8,
-        "max_displacement_m": 7.280917190307,
-        "min_buckling_safety_factor": 5348.284158405195,
-        "min_yield_safety_factor": 4.652050370275,
+        "max_displacement_m": 7.206683040586,
+        "min_buckling_safety_factor": 6024.085931364776,
+        "min_yield_safety_factor": 6.049697266545,
         "modal_mode_count": 6,
-        "node_count": 62
+        "node_count": 60
       },
-      "volume_m3": 226.37554424052684,
-      "volume_relative_error": 1.1e-06
+      "volume_m3": 224.47119393891174,
+      "volume_relative_error": 1.86e-06
     }
   ],
   "schema": "loop.assembly-gate-results.v2"

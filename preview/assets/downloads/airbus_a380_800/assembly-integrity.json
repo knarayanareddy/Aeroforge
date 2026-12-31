@@ -1,0 +1,86 @@
+{
+  "checks": {
+    "cog_inside_envelope": true,
+    "hierarchy_valid": true,
+    "inertia_positive": true,
+    "mapped_solids": true,
+    "mass_match": true
+  },
+  "errors": [],
+  "expected": {
+    "envelope_m": {
+      "height": 24.09,
+      "length": 72.72,
+      "width": 79.75
+    },
+    "instance_count": 3001,
+    "mass_kg": 372693.9262972951,
+    "one_root_per_subsystem": true
+  },
+  "hierarchy": {
+    "max_depth": 11,
+    "parent_links": 500,
+    "roots": [
+      "cabin.seat.first.cushion.c0",
+      "empennage.hstab.l",
+      "fuselage.nose",
+      "landing_gear.nose_wheels",
+      "payload.cargo_door.l",
+      "propulsion.a388_inboard_l.nacelle",
+      "systems.avionics_rack.0",
+      "wing.l"
+    ],
+    "roots_per_subsystem": {
+      "cabin": "cabin.seat.first.cushion.c0",
+      "empennage": "empennage.hstab.l",
+      "fuselage": "fuselage.nose",
+      "landing_gear": "landing_gear.nose_wheels",
+      "payload": "payload.cargo_door.l",
+      "propulsion": "propulsion.a388_inboard_l.nacelle",
+      "systems": "systems.avionics_rack.0",
+      "wing": "wing.l"
+    }
+  },
+  "measured": {
+    "center_of_mass_m": [
+      33.927947300514,
+      -0.000695024748,
+      8.781332338448
+    ],
+    "envelope_margins_m": {
+      "x_max": 38.792052699486,
+      "x_min": 33.927947300514,
+      "y_max": 39.875695024748,
+      "y_min": 39.874304975252,
+      "z_max": 15.308667661552,
+      "z_min": 8.781332338448
+    },
+    "inertia_kg_m2": [
+      [
+        69636174.03820632,
+        -7942.138899746078,
+        -3568291.459279496
+      ],
+      [
+        -7942.138899746078,
+        80051361.42504576,
+        1082.061183774335
+      ],
+      [
+        -3568291.459279496,
+        1082.061183774335,
+        143651551.81528443
+      ]
+    ],
+    "mapped_count": 3001,
+    "mass_kg": 372694.82734396204,
+    "principal_moments_kg_m2": [
+      69464538.33564648,
+      80051367.25822723,
+      143823181.68466285
+    ],
+    "solid_count": 3001
+  },
+  "passed": true,
+  "schema": "loop.assembly-integrity.v1"
+}

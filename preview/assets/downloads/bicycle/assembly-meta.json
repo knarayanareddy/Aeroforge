@@ -1,0 +1,54 @@
+{
+  "assembly_id": "bicycle-city-01",
+  "bounds_m": {
+    "x": [
+      -1e-10,
+      1.8000000001
+    ],
+    "y": [
+      -0.31,
+      0.31
+    ],
+    "z": [
+      -1e-10,
+      1.1
+    ]
+  },
+  "bounds_mm": {
+    "x": [
+      -1e-07,
+      1800.0000001
+    ],
+    "y": [
+      -310.0,
+      310.0
+    ],
+    "z": [
+      -1e-07,
+      1100.0
+    ]
+  },
+  "component_types": 97,
+  "engine": {
+    "name": "cadquery",
+    "version": "2.8.0"
+  },
+  "envelope_m": {
+    "height": 1.1,
+    "length": 1.8,
+    "width": 0.62
+  },
+  "extents_m": {
+    "x": 1.8000000002,
+    "y": 0.62,
+    "z": 1.1000000001
+  },
+  "instance_count": 115,
+  "mass_kg": 14.525109279751,
+  "max_depth": 8,
+  "parent_links": 91,
+  "roots": 6,
+  "schema": "loop.assembly-build-meta.v1",
+  "vehicle_class": "bicycle",
+  "volume_m3": 0.00681045902993
+}

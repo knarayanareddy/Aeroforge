@@ -1,0 +1,80 @@
+{
+  "checks": {
+    "bounds_match": true,
+    "fillets_match": true,
+    "holes_match": true,
+    "mass_match": true,
+    "single_solid": true,
+    "valid_solid": true,
+    "volume_match": true
+  },
+  "errors": [],
+  "expected": {
+    "bounds_mm": {
+      "x": [
+        0.0,
+        120.0
+      ],
+      "y": [
+        0.0,
+        80.0
+      ],
+      "z": [
+        0.0,
+        12.0
+      ]
+    },
+    "corner_radius_m": 0.006,
+    "hole_count": 4,
+    "hole_diameter_m": 0.008,
+    "mass_kg": 0.882468935217,
+    "volume_m3": 0.000112416424868
+  },
+  "measured": {
+    "bounds_mm": {
+      "x": [
+        0.0,
+        120.0
+      ],
+      "y": [
+        0.0,
+        80.0
+      ],
+      "z": [
+        0.0,
+        12.0
+      ]
+    },
+    "corner_fillet_count": 4,
+    "hole_centers_mm": [
+      [
+        14.0,
+        14.0
+      ],
+      [
+        106.0,
+        14.0
+      ],
+      [
+        14.0,
+        66.0
+      ],
+      [
+        106.0,
+        66.0
+      ]
+    ],
+    "hole_count": 4,
+    "hole_diameters_m": [
+      0.008,
+      0.008,
+      0.008,
+      0.008
+    ],
+    "mass_kg": 0.882468935217,
+    "surface_area_m2": 0.024618831732,
+    "volume_m3": 0.000112416424868
+  },
+  "passed": true,
+  "schema": "loop.geometry-qa.v1"
+}

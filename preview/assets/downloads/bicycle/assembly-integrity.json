@@ -1,0 +1,82 @@
+{
+  "checks": {
+    "cog_inside_envelope": true,
+    "hierarchy_valid": true,
+    "inertia_positive": true,
+    "mapped_solids": true,
+    "mass_match": true
+  },
+  "errors": [],
+  "expected": {
+    "envelope_m": {
+      "height": 1.1,
+      "length": 1.8,
+      "width": 0.62
+    },
+    "instance_count": 115,
+    "mass_kg": 14.525109279751,
+    "one_root_per_subsystem": true
+  },
+  "hierarchy": {
+    "max_depth": 8,
+    "parent_links": 91,
+    "roots": [
+      "cockpit.handlebar",
+      "drivetrain.chainring",
+      "electrical.headlight_wire",
+      "frame.head_tube",
+      "wheels.rear_axle",
+      "wheels.rear_brake_disc"
+    ],
+    "roots_per_subsystem": {
+      "brakes": "wheels.rear_brake_disc",
+      "cockpit": "cockpit.handlebar",
+      "drivetrain": "drivetrain.chainring",
+      "electrical": "electrical.headlight_wire",
+      "frame": "frame.head_tube",
+      "wheels": "wheels.rear_axle"
+    }
+  },
+  "measured": {
+    "center_of_mass_m": [
+      0.834080062872,
+      -0.004691311177,
+      0.502793263441
+    ],
+    "envelope_margins_m": {
+      "x_max": 0.965919937128,
+      "x_min": 0.834080062872,
+      "y_max": 0.314691311177,
+      "y_min": 0.305308688823,
+      "z_max": 0.597206736559,
+      "z_min": 0.502793263441
+    },
+    "inertia_kg_m2": [
+      [
+        0.970927007476,
+        -0.027447367497,
+        -0.296651162683
+      ],
+      [
+        -0.027447367497,
+        4.258153945899,
+        -0.021781879411
+      ],
+      [
+        -0.296651162683,
+        -0.021781879411,
+        3.396704936161
+      ]
+    ],
+    "mapped_count": 115,
+    "mass_kg": 14.526022498358,
+    "principal_moments_kg_m2": [
+      0.934907847359,
+      3.43204881049,
+      4.258829231687
+    ],
+    "solid_count": 115
+  },
+  "passed": true,
+  "schema": "loop.assembly-integrity.v1"
+}

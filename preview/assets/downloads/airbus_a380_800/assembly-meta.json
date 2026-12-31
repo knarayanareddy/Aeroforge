@@ -1,0 +1,54 @@
+{
+  "assembly_id": "airbus-a380-800-concept",
+  "bounds_m": {
+    "x": [
+      -1e-10,
+      72.7200000001
+    ],
+    "y": [
+      -39.875008992565,
+      39.875008992565
+    ],
+    "z": [
+      -1e-10,
+      24.09
+    ]
+  },
+  "bounds_mm": {
+    "x": [
+      -1e-07,
+      72720.0000001
+    ],
+    "y": [
+      -39875.008992565,
+      39875.008992565
+    ],
+    "z": [
+      -1e-07,
+      24090.0
+    ]
+  },
+  "component_types": 508,
+  "engine": {
+    "name": "cadquery",
+    "version": "2.8.0"
+  },
+  "envelope_m": {
+    "height": 24.09,
+    "length": 72.72,
+    "width": 79.75
+  },
+  "extents_m": {
+    "x": 72.7200000002,
+    "y": 79.75001798513,
+    "z": 24.0900000001
+  },
+  "instance_count": 3001,
+  "mass_kg": 372693.9262972951,
+  "max_depth": 11,
+  "parent_links": 500,
+  "roots": 8,
+  "schema": "loop.assembly-build-meta.v1",
+  "vehicle_class": "airliner",
+  "volume_m3": 224.49406394497308
+}

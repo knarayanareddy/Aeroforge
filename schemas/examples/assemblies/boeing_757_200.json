@@ -5,13 +5,13 @@
       "id": "fuselage.nose",
       "kind": "fuselage",
       "material_id": "carbon_fiber_epoxy",
-      "name": "Nose and radome shell",
+      "name": "Rounded nose and radome shell station 1",
       "parameters": {
-        "end_height_m": 4.01,
-        "end_width_m": 3.7,
-        "length_m": 5.4,
-        "start_height_m": 0.24,
-        "start_width_m": 0.24,
+        "end_height_m": 0.9970235052120142,
+        "end_width_m": 0.938781648981361,
+        "length_m": 0.7714285714285715,
+        "start_height_m": 0.3,
+        "start_width_m": 0.3,
         "wall_thickness_m": 0.02
       },
       "part_number": "B752-FUS-0001",
@@ -36,6 +36,216 @@
       "subsystem": "fuselage"
     },
     {
+      "id": "fuselage.nose.01",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 2",
+      "parameters": {
+        "end_height_m": 1.6544026262748135,
+        "end_width_m": 1.5412315173407996,
+        "length_m": 0.7714285714285715,
+        "start_height_m": 0.9970235052120142,
+        "start_width_m": 0.938781648981361,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0002",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        0.7714285714285715,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.nose.02",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 3",
+      "parameters": {
+        "end_height_m": 2.2670997030777458,
+        "end_width_m": 2.102732881526775,
+        "length_m": 0.7714285714285715,
+        "start_height_m": 1.6544026262748135,
+        "start_width_m": 1.5412315173407996,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose.01",
+      "part_number": "B752-FUS-0003",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        1.542857142857143,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.nose.03",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 4",
+      "parameters": {
+        "end_height_m": 2.8280332774263273,
+        "end_width_m": 2.616795995485044,
+        "length_m": 0.7714285714285715,
+        "start_height_m": 2.2670997030777458,
+        "start_width_m": 2.102732881526775,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose.02",
+      "part_number": "B752-FUS-0004",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        2.3142857142857145,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.nose.04",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 5",
+      "parameters": {
+        "end_height_m": 3.326274071407637,
+        "end_width_m": 3.0734048093762714,
+        "length_m": 0.7714285714285717,
+        "start_height_m": 2.8280332774263273,
+        "start_width_m": 2.616795995485044,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose.03",
+      "part_number": "B752-FUS-0005",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.085714285714286,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.nose.05",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 6",
+      "parameters": {
+        "end_height_m": 3.741779754553371,
+        "end_width_m": 3.45419168880902,
+        "length_m": 0.7714285714285711,
+        "start_height_m": 3.326274071407637,
+        "start_width_m": 3.0734048093762714,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose.04",
+      "part_number": "B752-FUS-0006",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        3.8571428571428577,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.nose.06",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Rounded nose and radome shell station 7",
+      "parameters": {
+        "end_height_m": 4.01,
+        "end_width_m": 3.7,
+        "length_m": 0.7714285714285717,
+        "start_height_m": 3.741779754553371,
+        "start_width_m": 3.45419168880902,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.nose.05",
+      "part_number": "B752-FUS-0007",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        4.628571428571429,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
       "id": "fuselage.cabin",
       "kind": "fuselage",
       "material_id": "carbon_fiber_epoxy",
@@ -49,7 +259,7 @@
         "wall_thickness_m": 0.02
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0002",
+      "part_number": "B752-FUS-0008",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -71,20 +281,20 @@
       "subsystem": "fuselage"
     },
     {
-      "id": "fuselage.tail",
+      "id": "fuselage.tail.00",
       "kind": "fuselage",
       "material_id": "carbon_fiber_epoxy",
-      "name": "Tail cone and APU bay shell",
+      "name": "Smooth tail cone and APU bay shell station 1",
       "parameters": {
-        "end_height_m": 0.45,
-        "end_width_m": 0.3,
-        "length_m": 6.82,
+        "end_height_m": 3.5032281579723907,
+        "end_width_m": 3.2160044205354295,
+        "length_m": 0.8525,
         "start_height_m": 4.01,
         "start_width_m": 3.7,
         "wall_thickness_m": 0.018
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0003",
+      "part_number": "B752-FUS-0009",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -106,19 +316,335 @@
       "subsystem": "fuselage"
     },
     {
-      "id": "fuselage.belly_fairing",
-      "kind": "box",
+      "id": "fuselage.tail.01",
+      "kind": "fuselage",
       "material_id": "carbon_fiber_epoxy",
-      "name": "Wing-body belly fairing",
+      "name": "Smooth tail cone and APU bay shell station 2",
       "parameters": {
-        "size_m": [
-          9.0,
-          1.3,
-          0.3
+        "end_height_m": 3.0072338873028834,
+        "end_width_m": 2.742302027199383,
+        "length_m": 0.8525,
+        "start_height_m": 3.5032281579723907,
+        "start_width_m": 3.2160044205354295,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.00",
+      "part_number": "B752-FUS-0010",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
         ]
       },
+      "position_m": [
+        41.3525,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail.02",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 3",
+      "parameters": {
+        "end_height_m": 2.523538091637707,
+        "end_width_m": 2.280345368418035,
+        "length_m": 0.8525,
+        "start_height_m": 3.0072338873028834,
+        "start_width_m": 2.742302027199383,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.01",
+      "part_number": "B752-FUS-0011",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        42.205,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail.03",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 4",
+      "parameters": {
+        "end_height_m": 2.0542258234472777,
+        "end_width_m": 1.8321257864384117,
+        "length_m": 0.8525,
+        "start_height_m": 2.523538091637707,
+        "start_width_m": 2.280345368418035,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.02",
+      "part_number": "B752-FUS-0012",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        43.0575,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail.04",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 5",
+      "parameters": {
+        "end_height_m": 1.6023541119679077,
+        "end_width_m": 1.4005629159244066,
+        "length_m": 0.8525,
+        "start_height_m": 2.0542258234472777,
+        "start_width_m": 1.8321257864384117,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.03",
+      "part_number": "B752-FUS-0013",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        43.91,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail.05",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 6",
+      "parameters": {
+        "end_height_m": 1.1729046327570496,
+        "end_width_m": 0.9904145369028003,
+        "length_m": 0.8525,
+        "start_height_m": 1.6023541119679077,
+        "start_width_m": 1.4005629159244066,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.04",
+      "part_number": "B752-FUS-0014",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        44.7625,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail.06",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 7",
+      "parameters": {
+        "end_height_m": 0.7757590673479017,
+        "end_width_m": 0.6111182103884455,
+        "length_m": 0.8525,
+        "start_height_m": 1.1729046327570496,
+        "start_width_m": 0.9904145369028003,
+        "wall_thickness_m": 0.018
+      },
+      "parent": "fuselage.tail.05",
+      "part_number": "B752-FUS-0015",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        45.615,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.tail",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Smooth tail cone and APU bay shell station 8",
+      "parameters": {
+        "end_height_m": 0.45,
+        "end_width_m": 0.3,
+        "length_m": 0.8525,
+        "start_height_m": 0.7757590673479017,
+        "start_width_m": 0.6111182103884455,
+        "wall_thickness_m": 0.018
+      },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0004",
+      "part_number": "B752-FUS-0016",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        46.4675,
+        0.0,
+        5.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.belly_fairing",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Streamlined wing-body belly fairing station 1",
+      "parameters": {
+        "end_height_m": 0.38,
+        "end_width_m": 1.55,
+        "length_m": 1.6199999999999999,
+        "start_height_m": 0.07,
+        "start_width_m": 0.25,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.cabin",
+      "part_number": "B752-FUS-0017",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        11.5,
+        0.0,
+        3.25
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.belly_fairing.01",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Streamlined wing-body belly fairing station 2",
+      "parameters": {
+        "end_height_m": 0.44,
+        "end_width_m": 1.7,
+        "length_m": 2.88,
+        "start_height_m": 0.38,
+        "start_width_m": 1.55,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.belly_fairing",
+      "part_number": "B752-FUS-0018",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        13.12,
+        0.0,
+        3.25
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.belly_fairing.02",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Streamlined wing-body belly fairing station 3",
+      "parameters": {
+        "end_height_m": 0.38,
+        "end_width_m": 1.55,
+        "length_m": 2.8799999999999994,
+        "start_height_m": 0.44,
+        "start_width_m": 1.7,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.belly_fairing.01",
+      "part_number": "B752-FUS-0019",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -130,7 +656,42 @@
       "position_m": [
         16.0,
         0.0,
-        3.33
+        3.25
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.belly_fairing.03",
+      "kind": "fuselage",
+      "material_id": "carbon_fiber_epoxy",
+      "name": "Streamlined wing-body belly fairing station 4",
+      "parameters": {
+        "end_height_m": 0.07,
+        "end_width_m": 0.25,
+        "length_m": 1.6200000000000006,
+        "start_height_m": 0.38,
+        "start_width_m": 1.55,
+        "wall_thickness_m": 0.02
+      },
+      "parent": "fuselage.belly_fairing.02",
+      "part_number": "B752-FUS-0020",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        18.88,
+        0.0,
+        3.25
       ],
       "rotation_deg": [
         0.0,
@@ -152,7 +713,7 @@
         ]
       },
       "parent": "fuselage.tail",
-      "part_number": "B752-FUS-0005",
+      "part_number": "B752-FUS-0021",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -180,13 +741,13 @@
       "name": "L wing torsion box",
       "parameters": {
         "dihedral_deg": 5.0,
-        "root_chord_m": 7.4,
-        "semi_span_m": 17.275,
+        "root_chord_m": 8.0,
+        "semi_span_m": 16.751161706211295,
         "side": -1,
         "skin_thickness_m": 0.012,
         "sweep_deg": 25.0,
         "thickness_ratio": 0.12,
-        "tip_chord_m": 2.2
+        "tip_chord_m": 2.5
       },
       "part_number": "B752-WIN-0001",
       "pattern": {
@@ -211,15 +772,18 @@
     },
     {
       "id": "wing.winglet.l",
-      "kind": "box",
+      "kind": "wing",
       "material_id": "carbon_fiber_epoxy",
-      "name": "L wingtip fairing",
+      "name": "L blended winglet",
       "parameters": {
-        "size_m": [
-          1.4,
-          0.1,
-          0.55
-        ]
+        "dihedral_deg": -8.0,
+        "root_chord_m": 1.8,
+        "semi_span_m": 1.55,
+        "side": 1,
+        "skin_thickness_m": 0.01,
+        "sweep_deg": 45.0,
+        "thickness_ratio": 0.08,
+        "tip_chord_m": 0.75
       },
       "parent": "wing.l",
       "part_number": "B752-WIN-0002",
@@ -232,13 +796,13 @@
         ]
       },
       "position_m": [
-        22.22,
-        -18.55,
-        6.66
+        22.269743599675348,
+        -18.735161706211294,
+        5.796906809903547
       ],
       "rotation_deg": [
+        90.0,
         0.0,
-        55.0,
         0.0
       ],
       "subsystem": "wing"
@@ -266,9 +830,9 @@
         ]
       },
       "position_m": [
-        20.33599739313589,
+        20.602123044877807,
         -8.0,
-        4.2856450672883035
+        4.259887941390784
       ],
       "rotation_deg": [
         0.0,
@@ -300,9 +864,9 @@
         ]
       },
       "position_m": [
-        21.594555516193733,
+        21.784451637189832,
         -12.5,
-        4.760627133514956
+        4.742247927061418
       ],
       "rotation_deg": [
         0.0,
@@ -334,9 +898,9 @@
         ]
       },
       "position_m": [
-        22.7132738478007,
+        22.83541038591163,
         -16.5,
-        5.182833414605314
+        5.171012358768648
       ],
       "rotation_deg": [
         0.0,
@@ -352,13 +916,13 @@
       "name": "R wing torsion box",
       "parameters": {
         "dihedral_deg": 5.0,
-        "root_chord_m": 7.4,
-        "semi_span_m": 17.275,
+        "root_chord_m": 8.0,
+        "semi_span_m": 16.751161706211295,
         "side": 1,
         "skin_thickness_m": 0.012,
         "sweep_deg": 25.0,
         "thickness_ratio": 0.12,
-        "tip_chord_m": 2.2
+        "tip_chord_m": 2.5
       },
       "parent": "wing.l",
       "part_number": "B752-WIN-0006",
@@ -384,15 +948,18 @@
     },
     {
       "id": "wing.winglet.r",
-      "kind": "box",
+      "kind": "wing",
       "material_id": "carbon_fiber_epoxy",
-      "name": "R wingtip fairing",
+      "name": "R blended winglet",
       "parameters": {
-        "size_m": [
-          1.4,
-          0.1,
-          0.55
-        ]
+        "dihedral_deg": -8.0,
+        "root_chord_m": 1.8,
+        "semi_span_m": 1.55,
+        "side": 1,
+        "skin_thickness_m": 0.01,
+        "sweep_deg": 45.0,
+        "thickness_ratio": 0.08,
+        "tip_chord_m": 0.75
       },
       "parent": "wing.r",
       "part_number": "B752-WIN-0007",
@@ -405,13 +972,13 @@
         ]
       },
       "position_m": [
-        22.22,
-        18.55,
-        6.66
+        22.269743599675348,
+        18.735161706211294,
+        5.796906809903547
       ],
       "rotation_deg": [
+        90.0,
         0.0,
-        55.0,
         0.0
       ],
       "subsystem": "wing"
@@ -439,9 +1006,9 @@
         ]
       },
       "position_m": [
-        20.33599739313589,
+        20.602123044877807,
         8.0,
-        4.2856450672883035
+        4.259887941390784
       ],
       "rotation_deg": [
         0.0,
@@ -473,9 +1040,9 @@
         ]
       },
       "position_m": [
-        21.594555516193733,
+        21.784451637189832,
         12.5,
-        4.760627133514956
+        4.742247927061418
       ],
       "rotation_deg": [
         0.0,
@@ -507,9 +1074,9 @@
         ]
       },
       "position_m": [
-        22.7132738478007,
+        22.83541038591163,
         16.5,
-        5.182833414605314
+        5.171012358768648
       ],
       "rotation_deg": [
         0.0,
@@ -533,17 +1100,17 @@
       "parent": "wing.r",
       "part_number": "B752-WIN-0011",
       "pattern": {
-        "count": 6,
+        "count": 5,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        23.940812470471457,
-        14.31,
-        5.398857613885605
+        24.15051359710795,
+        14.010000000000002,
+        5.372611014827829
       ],
       "rotation_deg": [
         0.0,
@@ -567,17 +1134,17 @@
       "parent": "wing.l",
       "part_number": "B752-WIN-0012",
       "pattern": {
-        "count": 6,
+        "count": 5,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           -0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        23.940812470471457,
-        -14.31,
-        5.398857613885605
+        24.15051359710795,
+        -14.010000000000002,
+        5.372611014827829
       ],
       "rotation_deg": [
         0.0,
@@ -603,13 +1170,13 @@
       "pattern": {
         "count": 6,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        22.582495686001035,
+        23.09943555214179,
         4.569999999999999,
         4.546718031143105
       ],
@@ -637,13 +1204,13 @@
       "pattern": {
         "count": 6,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           -0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        22.582495686001035,
+        23.09943555214179,
         -4.569999999999999,
         4.546718031143105
       ],
@@ -671,13 +1238,13 @@
       "pattern": {
         "count": 5,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        23.197809839351297,
+        23.588246935831428,
         9.21,
         4.9526654299033925
       ],
@@ -705,13 +1272,13 @@
       "pattern": {
         "count": 5,
         "offset_m": [
-          0.08264731677648626,
+          0.06898611054963708,
           -0.5,
           0.043744331762962003
         ]
       },
       "position_m": [
-        23.197809839351297,
+        23.588246935831428,
         -9.21,
         4.9526654299033925
       ],
@@ -729,9 +1296,9 @@
       "name": "757 R wing rib group 1",
       "parameters": {
         "size_m": [
-          2.040903039073806,
+          2.2003456452946506,
           0.06,
-          0.38838341194411763
+          0.42
         ]
       },
       "parent": "wing.spar.757.r.s0",
@@ -739,13 +1306,13 @@
       "pattern": {
         "count": 4,
         "offset_m": [
-          0.4962776956261303,
+          0.4778350672198839,
           1.5,
           0.13123299528888602
         ]
       },
       "position_m": [
-        17.74356474635511,
+        17.998195889349905,
         3.0,
         4.4093608294074045
       ],
@@ -763,9 +1330,9 @@
       "name": "757 R wing rib group 2",
       "parameters": {
         "size_m": [
-          1.336532561505065,
+          1.4320407225842553,
           0.06,
-          0.22051942742672165
+          0.2432807170935185
         ]
       },
       "parent": "wing.spar.757.r.s0",
@@ -773,13 +1340,13 @@
       "pattern": {
         "count": 4,
         "offset_m": [
-          0.529362875334539,
+          0.5096907383678762,
           1.6,
           0.1399818616414784
         ]
       },
       "position_m": [
-        19.79484588827645,
+        19.973247500525424,
         9.2,
         4.9517905432681335
       ],
@@ -797,9 +1364,9 @@
       "name": "757 R wing rib group 3",
       "parameters": {
         "size_m": [
-          0.9355832127351665,
+          0.9946979204260304,
           0.06,
-          0.12496608239374239
+          0.13905416628224004
         ]
       },
       "parent": "wing.spar.757.r.s0",
@@ -807,13 +1374,13 @@
       "pattern": {
         "count": 3,
         "offset_m": [
-          0.4135647463551086,
+          0.3981958893499033,
           1.25,
           0.109360829407405
         ]
       },
       "position_m": [
-        21.77995667078097,
+        21.88458776940496,
         15.2,
         5.4767225244236775
       ],
@@ -831,9 +1398,9 @@
       "name": "757 L wing rib group 1",
       "parameters": {
         "size_m": [
-          2.040903039073806,
+          2.2003456452946506,
           0.06,
-          0.38838341194411763
+          0.42
         ]
       },
       "parent": "wing.spar.757.l.s0",
@@ -841,13 +1408,13 @@
       "pattern": {
         "count": 4,
         "offset_m": [
-          0.4962776956261303,
+          0.4778350672198839,
           -1.5,
           0.13123299528888602
         ]
       },
       "position_m": [
-        17.74356474635511,
+        17.998195889349905,
         -3.0,
         4.4093608294074045
       ],
@@ -865,9 +1432,9 @@
       "name": "757 L wing rib group 2",
       "parameters": {
         "size_m": [
-          1.336532561505065,
+          1.4320407225842553,
           0.06,
-          0.22051942742672165
+          0.2432807170935185
         ]
       },
       "parent": "wing.spar.757.l.s0",
@@ -875,13 +1442,13 @@
       "pattern": {
         "count": 4,
         "offset_m": [
-          0.529362875334539,
+          0.5096907383678762,
           -1.6,
           0.1399818616414784
         ]
       },
       "position_m": [
-        19.79484588827645,
+        19.973247500525424,
         -9.2,
         4.9517905432681335
       ],
@@ -899,9 +1466,9 @@
       "name": "757 L wing rib group 3",
       "parameters": {
         "size_m": [
-          0.9355832127351665,
+          0.9946979204260304,
           0.06,
-          0.12496608239374239
+          0.13905416628224004
         ]
       },
       "parent": "wing.spar.757.l.s0",
@@ -909,13 +1476,13 @@
       "pattern": {
         "count": 3,
         "offset_m": [
-          0.4135647463551086,
+          0.3981958893499033,
           -1.25,
           0.109360829407405
         ]
       },
       "position_m": [
-        21.77995667078097,
+        21.88458776940496,
         -15.2,
         5.4767225244236775
       ],
@@ -933,13 +1500,13 @@
       "name": "757 R wing spar 1",
       "parameters": {
         "end_m": [
-          22.369428757712015,
-          18.6,
-          5.77418398041182
+          21.592750955693738,
+          16.551161706211296,
+          5.594933856307511
         ],
         "outer_diameter_m": 0.1,
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           2.05,
           4.326246599057777
         ],
@@ -974,13 +1541,13 @@
       "name": "757 R wing spar 2",
       "parameters": {
         "end_m": [
-          23.44027680402171,
-          18.6,
-          5.77418398041182
+          23.03726784273272,
+          16.551161706211296,
+          5.594933856307511
         ],
         "outer_diameter_m": 0.1,
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           2.05,
           4.326246599057777
         ],
@@ -1015,13 +1582,13 @@
       "name": "757 L wing spar 1",
       "parameters": {
         "end_m": [
-          22.369428757712015,
-          -18.6,
-          5.77418398041182
+          21.592750955693738,
+          -16.551161706211296,
+          5.594933856307511
         ],
         "outer_diameter_m": 0.1,
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           -2.05,
           4.326246599057777
         ],
@@ -1056,13 +1623,13 @@
       "name": "757 L wing spar 2",
       "parameters": {
         "end_m": [
-          23.44027680402171,
-          -18.6,
-          5.77418398041182
+          23.03726784273272,
+          -16.551161706211296,
+          5.594933856307511
         ],
         "outer_diameter_m": 0.1,
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           -2.05,
           4.326246599057777
         ],
@@ -1098,12 +1665,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          20.12895391835372,
+          20.193330947530814,
           13.0,
           5.364247464666645
         ],
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           2.05,
           4.406246599057777
         ]
@@ -1138,12 +1705,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          20.12895391835372,
+          20.193330947530814,
           13.0,
           5.204247464666645
         ],
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           2.05,
           4.246246599057777
         ]
@@ -1178,12 +1745,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          21.975211516038236,
+          22.174195060767442,
           13.0,
           5.364247464666645
         ],
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           2.05,
           4.406246599057777
         ]
@@ -1218,12 +1785,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          21.975211516038236,
+          22.174195060767442,
           13.0,
           5.204247464666645
         ],
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           2.05,
           4.246246599057777
         ]
@@ -1258,12 +1825,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          20.12895391835372,
+          20.193330947530814,
           -13.0,
           5.364247464666645
         ],
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           -2.05,
           4.406246599057777
         ]
@@ -1298,12 +1865,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          20.12895391835372,
+          20.193330947530814,
           -13.0,
           5.204247464666645
         ],
         "start_m": [
-          15.748025437822765,
+          15.87822215860082,
           -2.05,
           4.246246599057777
         ]
@@ -1338,12 +1905,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          21.975211516038236,
+          22.174195060767442,
           -13.0,
           5.364247464666645
         ],
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           -2.05,
           4.406246599057777
         ]
@@ -1378,12 +1945,12 @@
       "parameters": {
         "diameter_m": 0.036,
         "end_m": [
-          21.975211516038236,
+          22.174195060767442,
           -13.0,
           5.204247464666645
         ],
         "start_m": [
-          19.110485640427687,
+          19.512911868287134,
           -2.05,
           4.246246599057777
         ]
@@ -1418,12 +1985,12 @@
       "parameters": {
         "diameter_m": 0.04,
         "end_m": [
-          22.08286244226608,
-          18.474999999999998,
-          5.763247897471079
+          21.876395913459508,
+          17.951161706211295,
+          5.717417985243805
         ],
         "start_m": [
-          15.124602352361515,
+          15.194799073139572,
           2.3,
           4.348118764939258
         ]
@@ -1458,12 +2025,12 @@
       "parameters": {
         "diameter_m": 0.04,
         "end_m": [
-          22.08286244226608,
-          -18.474999999999998,
-          5.763247897471079
+          21.876395913459508,
+          -17.951161706211295,
+          5.717417985243805
         ],
         "start_m": [
-          15.124602352361515,
+          15.194799073139572,
           -2.3,
           4.348118764939258
         ]
@@ -1643,15 +2210,15 @@
       "pattern": {
         "count": 11,
         "offset_m": [
-          0.1082386744672213,
+          0.0977468680850011,
           0.48,
-          0.03706953966537006
+          0.03671455373265625
         ]
       },
       "position_m": [
-        20.88061823589659,
+        21.267503454254385,
         6.01,
-        4.9487316604271685
+        4.961360493288724
       ],
       "rotation_deg": [
         0.0,
@@ -1677,15 +2244,15 @@
       "pattern": {
         "count": 11,
         "offset_m": [
-          0.1082386744672213,
+          0.0977468680850011,
           -0.48,
-          0.03706953966537006
+          0.03671455373265625
         ]
       },
       "position_m": [
-        20.88061823589659,
+        21.267503454254385,
         -6.01,
-        4.9487316604271685
+        4.961360493288724
       ],
       "rotation_deg": [
         0.0,
@@ -1701,7 +2268,7 @@
       "name": "R wing root fairing layer 1",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.37792527758556704,
           0.16999999999999998
         ]
@@ -1717,7 +2284,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         1.5460373612072167,
         4.03
       ],
@@ -1735,7 +2302,7 @@
       "name": "R wing root fairing layer 2",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.2379279791820761,
           0.16999999999999998
         ]
@@ -1751,7 +2318,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         1.616036010408962,
         4.21
       ],
@@ -1769,7 +2336,7 @@
       "name": "R wing root fairing layer 3",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.12728468469441112,
           0.16999999999999998
         ]
@@ -1785,7 +2352,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         1.6713576576527944,
         4.39
       ],
@@ -1803,7 +2370,7 @@
       "name": "R wing root fairing layer 4",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.0401850212905146,
           0.16999999999999998
         ]
@@ -1819,7 +2386,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         1.7149074893547427,
         4.57
       ],
@@ -1837,7 +2404,7 @@
       "name": "L wing root fairing layer 1",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.37792527758556704,
           0.16999999999999998
         ]
@@ -1853,7 +2420,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         -1.5460373612072167,
         4.03
       ],
@@ -1871,7 +2438,7 @@
       "name": "L wing root fairing layer 2",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.2379279791820761,
           0.16999999999999998
         ]
@@ -1887,7 +2454,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         -1.616036010408962,
         4.21
       ],
@@ -1905,7 +2472,7 @@
       "name": "L wing root fairing layer 3",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.12728468469441112,
           0.16999999999999998
         ]
@@ -1921,7 +2488,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         -1.6713576576527944,
         4.39
       ],
@@ -1939,7 +2506,7 @@
       "name": "L wing root fairing layer 4",
       "parameters": {
         "size_m": [
-          3.108,
+          3.36,
           0.0401850212905146,
           0.16999999999999998
         ]
@@ -1955,7 +2522,7 @@
         ]
       },
       "position_m": [
-        17.33,
+        17.6,
         -1.7149074893547427,
         4.57
       ],
@@ -4287,9 +4854,9 @@
       "name": "Nose gear drag brace",
       "parameters": {
         "end_m": [
-          3.45,
+          3.3,
           0.0,
-          3.55
+          3.05
         ],
         "outer_diameter_m": 0.11,
         "start_m": [
@@ -5158,7 +5725,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0006",
+      "part_number": "B752-FUS-0022",
       "pattern": {
         "count": 36,
         "offset_m": [
@@ -5192,7 +5759,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0007",
+      "part_number": "B752-FUS-0023",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -5250,16 +5817,16 @@
       "id": "fuselage.cockpit_side_window.l",
       "kind": "box",
       "material_id": "glass_laminated",
-      "name": "L cockpit side window",
+      "name": "L cockpit forward side window",
       "parameters": {
         "size_m": [
-          0.58,
+          0.64,
           0.04,
-          0.42
+          0.46
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0008",
+      "part_number": "B752-FUS-0024",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5269,12 +5836,46 @@
         ]
       },
       "position_m": [
-        4.45,
-        -1.8712740841225548,
-        5.964550753576504
+        4.35,
+        -1.6361394611144684,
+        6.366577475640366
       ],
       "rotation_deg": [
-        -11.997435412376165,
+        -24.589188964142604,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.cockpit_window_aft.l",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "L cockpit aft side window",
+      "parameters": {
+        "size_m": [
+          0.46,
+          0.04,
+          0.38
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0025",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        5.0,
+        -1.7886861101176537,
+        6.361357016143293
+      ],
+      "rotation_deg": [
+        -22.54949297896897,
         0.0,
         0.0
       ],
@@ -5287,13 +5888,13 @@
       "name": "L cockpit windshield",
       "parameters": {
         "size_m": [
-          0.06,
-          0.82,
-          0.56
+          0.52,
+          0.04,
+          0.42
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0009",
+      "part_number": "B752-FUS-0026",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5303,12 +5904,12 @@
         ]
       },
       "position_m": [
-        3.8,
-        -0.55,
-        6.12
+        3.75,
+        -0.7673469252942606,
+        7.0897905683592315
       ],
       "rotation_deg": [
-        0.0,
+        -60.89043860097089,
         0.0,
         0.0
       ],
@@ -5327,7 +5928,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0010",
+      "part_number": "B752-FUS-0027",
       "pattern": {
         "count": 36,
         "offset_m": [
@@ -5361,7 +5962,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0011",
+      "part_number": "B752-FUS-0028",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -5420,16 +6021,16 @@
       "id": "fuselage.cockpit_side_window.r",
       "kind": "box",
       "material_id": "glass_laminated",
-      "name": "R cockpit side window",
+      "name": "R cockpit forward side window",
       "parameters": {
         "size_m": [
-          0.58,
+          0.64,
           0.04,
-          0.42
+          0.46
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0012",
+      "part_number": "B752-FUS-0029",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5439,12 +6040,46 @@
         ]
       },
       "position_m": [
-        4.45,
-        1.8712740841225548,
-        5.964550753576504
+        4.35,
+        1.6361394611144684,
+        6.366577475640366
       ],
       "rotation_deg": [
-        11.997435412376165,
+        24.589188964142604,
+        0.0,
+        0.0
+      ],
+      "subsystem": "fuselage"
+    },
+    {
+      "id": "fuselage.cockpit_window_aft.r",
+      "kind": "box",
+      "material_id": "glass_laminated",
+      "name": "R cockpit aft side window",
+      "parameters": {
+        "size_m": [
+          0.46,
+          0.04,
+          0.38
+        ]
+      },
+      "parent": "fuselage.nose",
+      "part_number": "B752-FUS-0030",
+      "pattern": {
+        "count": 1,
+        "offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "position_m": [
+        5.0,
+        1.7886861101176537,
+        6.361357016143293
+      ],
+      "rotation_deg": [
+        22.54949297896897,
         0.0,
         0.0
       ],
@@ -5457,13 +6092,13 @@
       "name": "R cockpit windshield",
       "parameters": {
         "size_m": [
-          0.06,
-          0.82,
-          0.56
+          0.52,
+          0.04,
+          0.42
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0013",
+      "part_number": "B752-FUS-0031",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -5473,12 +6108,12 @@
         ]
       },
       "position_m": [
-        3.8,
-        0.55,
-        6.12
+        3.75,
+        0.7673469252942606,
+        7.0897905683592315
       ],
       "rotation_deg": [
-        0.0,
+        60.89043860097089,
         0.0,
         0.0
       ],
@@ -5497,7 +6132,7 @@
         ]
       },
       "parent": "fuselage.passenger_door.l",
-      "part_number": "B752-FUS-0014",
+      "part_number": "B752-FUS-0032",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8199,7 +8834,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0015",
+      "part_number": "B752-FUS-0033",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8239,7 +8874,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0016",
+      "part_number": "B752-FUS-0034",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8273,7 +8908,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0017",
+      "part_number": "B752-FUS-0035",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8283,9 +8918,9 @@
         ]
       },
       "position_m": [
-        21.88,
-        -18.72,
-        6.62
+        24.719743599675347,
+        -18.965,
+        7.306906809903547
       ],
       "rotation_deg": [
         0.0,
@@ -8303,17 +8938,17 @@
         "diameter_m": 0.025,
         "end_m": [
           4.0,
-          -1.72,
+          -1.8525056462974043,
           5.4
         ],
         "start_m": [
           4.0,
-          -1.46,
+          -1.6025056462974043,
           5.4
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0018",
+      "part_number": "B752-FUS-0036",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8347,7 +8982,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0019",
+      "part_number": "B752-FUS-0037",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8358,11 +8993,11 @@
       },
       "position_m": [
         3.2,
-        -1.18,
+        -1.4191893553369064,
         5.5
       ],
       "rotation_deg": [
-        0.0,
+        -0.0,
         0.0,
         0.0
       ],
@@ -8377,17 +9012,17 @@
         "diameter_m": 0.022,
         "end_m": [
           2.7,
-          -1.2,
+          -1.3418488753580002,
           5.9
         ],
         "start_m": [
           2.7,
-          -1.03,
+          -1.1618488753580003,
           5.9
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0020",
+      "part_number": "B752-FUS-0038",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8427,7 +9062,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0021",
+      "part_number": "B752-FUS-0039",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8467,7 +9102,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0022",
+      "part_number": "B752-FUS-0040",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8501,7 +9136,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0023",
+      "part_number": "B752-FUS-0041",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8511,9 +9146,9 @@
         ]
       },
       "position_m": [
-        21.88,
-        18.72,
-        6.62
+        24.719743599675347,
+        18.965,
+        7.306906809903547
       ],
       "rotation_deg": [
         0.0,
@@ -8531,17 +9166,17 @@
         "diameter_m": 0.025,
         "end_m": [
           4.0,
-          1.72,
+          1.8525056462974043,
           5.4
         ],
         "start_m": [
           4.0,
-          1.46,
+          1.6025056462974043,
           5.4
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0024",
+      "part_number": "B752-FUS-0042",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8575,7 +9210,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0025",
+      "part_number": "B752-FUS-0043",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8586,7 +9221,7 @@
       },
       "position_m": [
         3.2,
-        1.18,
+        1.4191893553369064,
         5.5
       ],
       "rotation_deg": [
@@ -8605,17 +9240,17 @@
         "diameter_m": 0.022,
         "end_m": [
           2.7,
-          1.2,
+          1.3418488753580002,
           5.9
         ],
         "start_m": [
           2.7,
-          1.03,
+          1.1618488753580003,
           5.9
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0026",
+      "part_number": "B752-FUS-0044",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8649,7 +9284,7 @@
         ]
       },
       "parent": "fuselage.tail",
-      "part_number": "B752-FUS-0027",
+      "part_number": "B752-FUS-0045",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8661,7 +9296,7 @@
       "position_m": [
         45.0,
         0.0,
-        6.4
+        6.360085298025173
       ],
       "rotation_deg": [
         0.0,
@@ -8683,7 +9318,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0028",
+      "part_number": "B752-FUS-0046",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8717,7 +9352,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0029",
+      "part_number": "B752-FUS-0047",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -8987,7 +9622,7 @@
         ]
       },
       "parent": "fuselage.cabin_window.l",
-      "part_number": "B752-FUS-0030",
+      "part_number": "B752-FUS-0048",
       "pattern": {
         "count": 20,
         "offset_m": [
@@ -9027,7 +9662,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0031",
+      "part_number": "B752-FUS-0049",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -9421,7 +10056,7 @@
         ]
       },
       "parent": "fuselage.cabin_window.r",
-      "part_number": "B752-FUS-0032",
+      "part_number": "B752-FUS-0050",
       "pattern": {
         "count": 20,
         "offset_m": [
@@ -9461,7 +10096,7 @@
         ]
       },
       "parent": "fuselage.cabin",
-      "part_number": "B752-FUS-0033",
+      "part_number": "B752-FUS-0051",
       "pattern": {
         "count": 4,
         "offset_m": [
@@ -10111,7 +10746,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0034",
+      "part_number": "B752-FUS-0052",
       "pattern": {
         "count": 1,
         "offset_m": [
@@ -10273,7 +10908,7 @@
         ]
       },
       "parent": "fuselage.nose",
-      "part_number": "B752-FUS-0035",
+      "part_number": "B752-FUS-0053",
       "pattern": {
         "count": 1,
         "offset_m": [

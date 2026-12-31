@@ -1,0 +1,25 @@
+{
+  "applied_force_n": 500.0,
+  "converged": true,
+  "max_deflection_m": 0.00012957540000000002,
+  "max_von_mises_pa": 54982202.42302003,
+  "mesh": {
+    "element_type": "C3D10",
+    "elements": 5498,
+    "nodes": 10037,
+    "target_size_mm": 6.0
+  },
+  "mesh_level": "fine",
+  "reaction_balance_error_pct": 0.0,
+  "reaction_force_n": 500.0,
+  "safety_factor": 6.729450325640063,
+  "schema": "loop.fea-result.v1",
+  "solver": "calculix",
+  "solver_version": "2.24",
+  "status": "solved",
+  "warnings": [
+    "Linear static small-strain screening only; peak stress is the maximum integration-point von Mises value and includes clamp-edge concentration.",
+    "Fixed support: all nodes on x=min. Load: total force vector distributed equally over nodes on x=max within a 8.00 mm band around mid-width; measured deflection is the maximum projection along the force at those nodes.",
+    "Coarse reference target size for this plate was 8.000 mm; this request used the fine target of 6.000 mm."
+  ]
+}

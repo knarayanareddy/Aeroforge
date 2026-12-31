@@ -1,0 +1,47 @@
+{
+  "cells": 10768,
+  "checks": {
+    "collision_free": true,
+    "cutting_moves_within_stock": true,
+    "finite_coordinates": true,
+    "gcode_markers": true,
+    "gcode_syntax": true,
+    "holes_cleared": true,
+    "rapid_clearance": true,
+    "stock_cleared": true
+  },
+  "cutting_length_mm": 3003.303,
+  "cutting_moves": 935,
+  "extra_stock_cells": 1192,
+  "extra_stock_cells_remaining": 0,
+  "grid_mm": 1.0,
+  "hole_cells": 208,
+  "overcut_cells": 0,
+  "passed": true,
+  "rapid_moves": 21,
+  "review": {
+    "cut_authorized": false,
+    "human_review_required": true,
+    "human_review_status": "pending",
+    "warning": "NOT AUTHORIZED TO CUT METAL. Simulation pass is not human approval. A qualified human machinist must review tooling, work holding, fixture, clamps, feeds, speeds, G-code, and the machine post before any cut."
+  },
+  "schema": "loop.stock-simulation.v1",
+  "stock_bounds_mm": {
+    "x": [
+      -3.0,
+      123.0
+    ],
+    "y": [
+      -3.0,
+      83.0
+    ],
+    "z": [
+      -12.0,
+      0.0
+    ]
+  },
+  "target_solid_cells": 9360,
+  "tool_changes": 2,
+  "uncut_hole_cells": 0,
+  "violations": []
+}

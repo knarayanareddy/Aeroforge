@@ -1,0 +1,158 @@
+{
+  "checks": {
+    "collision_free": true,
+    "cutting_moves_within_stock": true,
+    "finite_coordinates": true,
+    "gcode_markers": true,
+    "gcode_matches_plan": true,
+    "holes_cleared": true,
+    "rapid_clearance": true,
+    "stock_cleared": true,
+    "stock_removal_simulation": true
+  },
+  "coordinate_system": {
+    "description": "X/Y match the plate CAD axes. Stock top is Z=0, stock bottom is Z=-T. The finished plate occupies Z in [-T, 0].",
+    "name": "mill_xyz_2_5d",
+    "plate_bounds_mm": {
+      "x": [
+        0.0,
+        120.0
+      ],
+      "y": [
+        0.0,
+        80.0
+      ],
+      "z": [
+        -12.0,
+        0.0
+      ]
+    }
+  },
+  "estimated_cut_length_mm": 3003.303,
+  "generator": {
+    "name": "loop-cam",
+    "version": "0.1.0"
+  },
+  "operations": [
+    {
+      "centers_mm": [
+        [
+          14.0,
+          14.0
+        ],
+        [
+          106.0,
+          14.0
+        ],
+        [
+          106.0,
+          66.0
+        ],
+        [
+          14.0,
+          66.0
+        ]
+      ],
+      "cut_length_mm": 50.0,
+      "depth_mm": -12.5,
+      "diameter_mm": 8.0,
+      "hole_count": 4,
+      "id": "drill_holes",
+      "tool": "T2",
+      "type": "drill"
+    },
+    {
+      "contour_points": 133,
+      "cut_length_mm": 2859.801,
+      "id": "profile_outer",
+      "offset_mm": 3.0,
+      "pass_count": 7,
+      "pass_depths_mm": [
+        -2.0,
+        -4.0,
+        -6.0,
+        -8.0,
+        -10.0,
+        -12.0,
+        -12.5
+      ],
+      "start_mm": [
+        -3.0,
+        6.0
+      ],
+      "tool": "T1",
+      "tool_radius_mm": 3.0,
+      "type": "profile"
+    }
+  ],
+  "passed": true,
+  "plate": {
+    "corner_radius_mm": 6.0,
+    "hole_count": 4,
+    "hole_diameter_mm": 8.0,
+    "hole_inset_mm": 14.0,
+    "length_mm": 120.0,
+    "thickness_mm": 12.0,
+    "width_mm": 80.0
+  },
+  "review": {
+    "cut_authorized": false,
+    "human_review_required": true,
+    "human_review_status": "pending",
+    "warning": "NOT AUTHORIZED TO CUT METAL. Simulation pass is not human approval. A qualified human machinist must review tooling, work holding, fixture, clamps, feeds, speeds, G-code, and the machine post before any cut."
+  },
+  "schema": "loop.cam-plan.v1",
+  "settings": {
+    "drill_diameter_mm": null,
+    "feed_mm_min": 600.0,
+    "max_depth_per_pass_mm": 2.0,
+    "min_clearance_mm": 2.0,
+    "plunge_mm_min": 150.0,
+    "profile_tool_diameter_mm": 6.0,
+    "safe_z_mm": 5.0,
+    "simulation_grid_mm": 1.0,
+    "spindle_rpm": 12000.0,
+    "stock_margin_mm": 3.0
+  },
+  "stock_bounds_mm": {
+    "x": [
+      -3.0,
+      123.0
+    ],
+    "y": [
+      -3.0,
+      83.0
+    ],
+    "z": [
+      -12.0,
+      0.0
+    ]
+  },
+  "tools": [
+    {
+      "diameter_mm": 6.0,
+      "feed_mm_min": 600.0,
+      "flutes": 2,
+      "id": "T1",
+      "name": "profile end mill",
+      "number": 1,
+      "plunge_mm_min": 150.0,
+      "spindle_rpm": 12000.0,
+      "type": "end_mill"
+    },
+    {
+      "diameter_mm": 8.0,
+      "feed_mm_min": 150.0,
+      "flutes": 2,
+      "id": "T2",
+      "name": "through-hole drill",
+      "number": 2,
+      "plunge_mm_min": 150.0,
+      "spindle_rpm": 12000.0,
+      "type": "drill"
+    }
+  ],
+  "units": "mm",
+  "violations": [],
+  "warning": "2.5-D starting plan only. Stock simulation checks the part and stock; it does not model the tool holder, fixture, machine dynamics, or controller dialect. Simulation pass is not human approval; do not cut metal until a qualified human machinist reviews the setup, tooling, feeds, speeds, G-code, and post-processor."
+}

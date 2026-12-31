@@ -1,0 +1,68 @@
+{
+  "checks": {
+    "bounds_within_envelope": true,
+    "instance_budget": true,
+    "mass_budget": true,
+    "materials_resolved": true,
+    "scale_match": true,
+    "solid_count_match": true,
+    "subsystems_present": true,
+    "valid_solids": true,
+    "volume_match": true
+  },
+  "errors": [],
+  "expected": {
+    "component_types": 508,
+    "envelope_m": {
+      "height": 24.09,
+      "length": 72.72,
+      "width": 79.75
+    },
+    "instance_count": 3001,
+    "mass_budget_kg": 575000.0,
+    "mass_kg": 372693.9262972951,
+    "subsystems": [
+      "cabin",
+      "empennage",
+      "fuselage",
+      "landing_gear",
+      "payload",
+      "propulsion",
+      "systems",
+      "wing"
+    ],
+    "volume_m3": 224.47077542710673
+  },
+  "measured": {
+    "bounds_m": {
+      "x": [
+        -1e-10,
+        72.7200000001
+      ],
+      "y": [
+        -39.875008992568,
+        39.875008992568
+      ],
+      "z": [
+        -1e-10,
+        24.09
+      ]
+    },
+    "extents_m": {
+      "height": 24.0900000001,
+      "length": 72.7200000002,
+      "width": 79.750017985136
+    },
+    "scale_ratio": {
+      "height": 1.0,
+      "length": 1.0,
+      "width": 1.000000226
+    },
+    "solid_count": 3001,
+    "surface_area_m2": 10319.81524888479,
+    "valid_solids": 3001,
+    "volume_m3": 224.47119393891174
+  },
+  "passed": true,
+  "schema": "loop.assembly-qa.v1"
+}

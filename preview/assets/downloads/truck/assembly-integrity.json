@@ -1,0 +1,98 @@
+{
+  "checks": {
+    "cog_inside_envelope": true,
+    "hierarchy_valid": true,
+    "inertia_positive": true,
+    "mapped_solids": true,
+    "mass_match": true
+  },
+  "errors": [],
+  "expected": {
+    "envelope_m": {
+      "height": 3.4,
+      "length": 8.5,
+      "width": 2.5
+    },
+    "instance_count": 553,
+    "mass_kg": 10422.512863503276,
+    "one_root_per_subsystem": true
+  },
+  "hierarchy": {
+    "max_depth": 7,
+    "parent_links": 363,
+    "roots": [
+      "brakes.front_left_rotor",
+      "cab.floor",
+      "cabin.seat_base_left",
+      "cargo.floor",
+      "chassis.rail_left",
+      "electrical.battery_left",
+      "exhaust.downpipe",
+      "fuel.tank",
+      "lighting.headlight_left",
+      "powertrain.engine_block",
+      "steering.gearbox",
+      "suspension.front_leaf_left",
+      "thermal.radiator",
+      "wheels.front_axle"
+    ],
+    "roots_per_subsystem": {
+      "brakes": "brakes.front_left_rotor",
+      "cab": "cab.floor",
+      "cabin": "cabin.seat_base_left",
+      "cargo": "cargo.floor",
+      "chassis": "chassis.rail_left",
+      "electrical": "electrical.battery_left",
+      "exhaust": "exhaust.downpipe",
+      "fuel": "fuel.tank",
+      "lighting": "lighting.headlight_left",
+      "powertrain": "powertrain.engine_block",
+      "steering": "steering.gearbox",
+      "suspension": "suspension.front_leaf_left",
+      "thermal": "thermal.radiator",
+      "wheels": "wheels.front_axle"
+    }
+  },
+  "measured": {
+    "center_of_mass_m": [
+      3.566219155283,
+      0.009040136266,
+      1.21992210371
+    ],
+    "envelope_margins_m": {
+      "x_max": 4.933780844717,
+      "x_min": 3.566219155283,
+      "y_max": 1.240959863734,
+      "y_min": 1.259040136266,
+      "z_max": 2.18007789629,
+      "z_min": 1.21992210371
+    },
+    "inertia_kg_m2": [
+      [
+        13206.87618541738,
+        162.796883406785,
+        -3379.152566094661
+      ],
+      [
+        162.796883406785,
+        78569.4272921383,
+        42.859362248765
+      ],
+      [
+        -3379.152566094661,
+        42.859362248765,
+        75220.45470367598
+      ]
+    ],
+    "mapped_count": 553,
+    "mass_kg": 10422.529264206374,
+    "principal_moments_kg_m2": [
+      13022.873125139175,
+      75403.67865510756,
+      78570.20640098491
+    ],
+    "solid_count": 553
+  },
+  "passed": true,
+  "schema": "loop.assembly-integrity.v1"
+}

@@ -1,0 +1,480 @@
+{
+  "checks": {
+    "buckling_screen": true,
+    "finite_results": true,
+    "modal_results": true,
+    "model_valid": true,
+    "reaction_balance": true,
+    "solved_all_cases": true,
+    "stress_screen": true
+  },
+  "errors": [],
+  "load_cases": [
+    {
+      "applied_force_sum_n": [
+        0.0,
+        0.0,
+        -881150.4118236735
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 14117425.927130999,
+      "connector_strain_energy_share": 0.051654141454,
+      "description": "1g vertical gravity on all lumped masses; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "empennage.fin:seg0",
+      "max_buckling_utilization": 1.6859255e-05,
+      "max_displacement_m": 2.07699365433,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 14532278.801289944,
+      "max_stress_element": "fuselage.cabin:seg0",
+      "max_stress_pa": 14532278.801853042,
+      "max_torsional_shear_pa": 1524688.1894310329,
+      "min_buckling_safety_factor": 59314.602357181626,
+      "min_yield_safety_factor": 41.287399463014,
+      "name": "ground_1g",
+      "reaction_balance_error_pct": 7.97e-10,
+      "reaction_force_sum_n": [
+        -6.933231e-06,
+        -1.07917e-06,
+        881150.4118238376
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 1.34e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        0.0,
+        0.0,
+        -1762300.823647347
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 28234851.854261998,
+      "connector_strain_energy_share": 0.051654141454,
+      "description": "2g vertical gravity on all lumped masses; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "empennage.fin:seg0",
+      "max_buckling_utilization": 3.371851e-05,
+      "max_displacement_m": 4.15398730866,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 29064557.602579888,
+      "max_stress_element": "fuselage.cabin:seg0",
+      "max_stress_pa": 29064557.603706084,
+      "max_torsional_shear_pa": 3049376.3788620657,
+      "min_buckling_safety_factor": 29657.301178590813,
+      "min_yield_safety_factor": 20.643699731507,
+      "name": "ground_2g",
+      "reaction_balance_error_pct": 7.97e-10,
+      "reaction_force_sum_n": [
+        -1.3866462e-05,
+        -2.15834e-06,
+        1762300.823647675
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 1.34e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        440575.20591183676,
+        0.0,
+        -2202876.02955918
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 36086152.107962236,
+      "connector_strain_energy_share": 0.056829326733,
+      "description": "2.5g vertical hard-landing body inertia plus 0.5g longitudinal wheel spin-up inertia with pitch load transfer, using a 1.5x firmed gear spring model; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "empennage.fin:seg0",
+      "max_buckling_utilization": 3.3880836e-05,
+      "max_displacement_m": 4.342811792402,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 40146125.14564777,
+      "max_stress_element": "fuselage.cabin:seg0",
+      "max_stress_pa": 40146125.14689474,
+      "max_torsional_shear_pa": 4388851.019645738,
+      "min_buckling_safety_factor": 29515.210509054497,
+      "min_yield_safety_factor": 14.945402521529,
+      "name": "landing_hard_2p5g",
+      "reaction_balance_error_pct": 2.42e-09,
+      "reaction_force_sum_n": [
+        -440575.20596776914,
+        -1.2384437e-05,
+        2202876.0295764073
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 2.71e-10,
+        "support_springs": {
+          "2": 371605.5310246212,
+          "68": 466526.5090580842,
+          "74": 466526.5090580842,
+          "8": 371605.5310246212,
+          "92": 466526.5090580842,
+          "98": 466526.5090580842
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        0.0,
+        881150.4118236735,
+        -881150.4118236735
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 15131254.291473279,
+      "connector_strain_energy_share": 0.088351695239,
+      "description": "1g vertical gravity plus 1g lateral (+Y) body inertia and roll load transfer between left/right support nodes; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "wing.l:seg3",
+      "max_buckling_utilization": 5.6017509e-05,
+      "max_displacement_m": 2.077077016001,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 26647353.26988294,
+      "max_stress_element": "fuselage.cabin:seg1",
+      "max_stress_pa": 26661083.76772195,
+      "max_torsional_shear_pa": 1856148.2696521091,
+      "min_buckling_safety_factor": 17851.5612590815,
+      "min_yield_safety_factor": 22.50471155739,
+      "name": "lateral_1g",
+      "reaction_balance_error_pct": 1.013e-09,
+      "reaction_force_sum_n": [
+        -2.5583431e-05,
+        -881150.4118243636,
+        881150.4118239542
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 2.61e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        264345.1235471018,
+        440575.20591183676,
+        -881150.4118236738
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 14771539.508448236,
+      "connector_strain_energy_share": 0.058379558782,
+      "description": "1g vertical gravity plus 0.5g lateral (+Y) and 0.3g longitudinal (+X) body inertia with roll and pitch load transfer; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "wing.l:seg3",
+      "max_buckling_utilization": 2.40359e-05,
+      "max_displacement_m": 2.842744921371,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 21279027.256645646,
+      "max_stress_element": "fuselage.cabin:seg0",
+      "max_stress_pa": 21279055.182062574,
+      "max_torsional_shear_pa": 2036480.5283989345,
+      "min_buckling_safety_factor": 41604.432516415945,
+      "min_yield_safety_factor": 28.196740638455,
+      "name": "ground_handling_1g",
+      "reaction_balance_error_pct": 4.234e-09,
+      "reaction_force_sum_n": [
+        -264345.1236169187,
+        -440575.2059184385,
+        881150.4118252307
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 5.47e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        528690.2470942036,
+        0.0,
+        -881150.4118236735
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 15072149.731581686,
+      "connector_strain_energy_share": 0.052952652412,
+      "description": "1g vertical gravity plus 0.6g longitudinal (+X) braking body inertia and pitch load transfer between front/rear support nodes; wheel nodes restrain UX, UY, RX; UZ is carried by per-node vertical tire/gear springs derived from wheel geometry and rubber properties (247737 to 311018 N/m).",
+      "max_buckling_element": "fuselage.cabin:seg0",
+      "max_buckling_utilization": 7.3570746e-05,
+      "max_displacement_m": 3.609510227717,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 25911864.4074318,
+      "max_stress_element": "fuselage.cabin:seg0",
+      "max_stress_pa": 25911864.40769109,
+      "max_torsional_shear_pa": 2217244.844744659,
+      "min_buckling_safety_factor": 13592.359189474233,
+      "min_yield_safety_factor": 23.155416011744,
+      "name": "braking_0p6g",
+      "reaction_balance_error_pct": 5.031e-09,
+      "reaction_force_sum_n": [
+        -528690.2471595397,
+        -5.524635e-06,
+        881150.411826188
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 7.95e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        0.0,
+        0.0,
+        -6.3e-11
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 59894633.494307816,
+      "connector_strain_energy_share": 0.11127362541,
+      "description": "1g gravity on all lumped masses plus 1g total-weight lift distributed to non-root lifting-surface stations by local chord; lift is offset by 25% local chord to apply torsion about the measured wing span axis.",
+      "max_buckling_element": "empennage.fin:seg0",
+      "max_buckling_utilization": 1.6859255e-05,
+      "max_displacement_m": 0.734606984307,
+      "max_displacement_node": 37,
+      "max_normal_stress_pa": 42827960.52107778,
+      "max_stress_element": "wing.r:seg0",
+      "max_stress_pa": 46761188.394189544,
+      "max_torsional_shear_pa": 10837812.473648144,
+      "min_buckling_safety_factor": 59314.60234725463,
+      "min_yield_safety_factor": 12.831153796651,
+      "name": "wing_lift_1g",
+      "reaction_balance_error_pct": 6.99e-10,
+      "reaction_force_sum_n": [
+        -1.052802e-05,
+        -6.1743e-07,
+        9.75087e-07
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 2.19e-10,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    },
+    {
+      "applied_force_sum_n": [
+        0.0,
+        0.0,
+        440575.20591183665
+      ],
+      "buckling_no_compression": false,
+      "buckling_note": "Euler pinned-pinned compression screen",
+      "buckling_screen_ok": true,
+      "connector_peak_von_mises_pa": 96888392.40533924,
+      "connector_strain_energy_share": 0.118725110111,
+      "description": "1g gravity plus 1.5g total-weight gust lift distributed to non-root lifting-surface stations by local chord, with 25% chord torsion about the measured wing span axis.",
+      "max_buckling_element": "empennage.fin:seg0",
+      "max_buckling_utilization": 1.6859255e-05,
+      "max_displacement_m": 0.381819734688,
+      "max_displacement_node": 21,
+      "max_normal_stress_pa": 68911411.39864224,
+      "max_stress_element": "wing.r:seg0",
+      "max_stress_pa": 74951505.10330042,
+      "max_torsional_shear_pa": 17019062.805152252,
+      "min_buckling_safety_factor": 59314.60233953363,
+      "min_yield_safety_factor": 8.005176135864,
+      "name": "gust_wing_lift_1p5g",
+      "reaction_balance_error_pct": 4.72e-10,
+      "reaction_force_sum_n": [
+        -9.05717e-06,
+        -9.75731e-07,
+        -440575.2059104073
+      ],
+      "solver": {
+        "dof_count": 228,
+        "free_dof_count": 210,
+        "method": "3D Euler-Bernoulli frame, dense direct solve",
+        "residual_relative": 4.2e-11,
+        "support_springs": {
+          "2": 247737.0206830808,
+          "68": 311017.6727053895,
+          "74": 311017.6727053895,
+          "8": 247737.0206830808,
+          "92": 311017.6727053895,
+          "98": 311017.6727053895
+        }
+      },
+      "stress_screen_ok": true
+    }
+  ],
+  "passed": true,
+  "schema": "loop.vehicle-fea.v1",
+  "summary": {
+    "assembly_id": "boeing-757-200-concept",
+    "beam_count": 37,
+    "bom_mass_kg": 89852.33610087787,
+    "boundary_conditions": "Rubber-tired wheel support nodes: UX=UY=0, RX=0; UZ carried by per-node geometry-derived vertical springs (247737 to 311018 N/m); one-wheel-bump prescribes UZ at one support.",
+    "buckling_metric": "Euler pinned-pinned Pcr = pi^2 E I_min / L^2 against axial compression at beam ends; lateral-torsional, local and inelastic buckling ignored",
+    "buckling_sf_limit": 1.0,
+    "candidate_count": 9,
+    "component_beam_count": 24,
+    "connector_beam_count": 13,
+    "connector_report": {
+      "max_connector_peak_von_mises_pa": 96888392.40533924,
+      "max_connector_strain_energy_share": 0.118725110111,
+      "note": "connector links are numerical load paths; their demand share is reported but they are not stress/buckling screened",
+      "screened": false
+    },
+    "geometry_method": "STEP re-import OBB extents/volume and measured solid centers",
+    "geometry_source": "step",
+    "gravity_m_s2": 9.80665,
+    "limits": [
+      "Reduced-order global frame screening only, not detailed shell/solid FEA, not a certification model, and not a design-allowable analysis.",
+      "Passing requires re-imported STEP geometry (source_step); the spec-primitive fallback is test-only and cannot pass. Geometry is derived from STEP OBB extents, volume and measured centres plus spec material/kind; no component-id tokens or subsystem whitelists select members.",
+      "Primary member selection uses mechanism and load-path rules: moving joint subtrees and solid rods are excluded; thin-walled large cans and low-density composite panels are excluded; remaining secondary members must frame into a connected load-path group with at least two members; lifting/shell surfaces define the frame when present. This is a screening idealization, not a full load-path optimization.",
+      "Sections are equivalent beam sections from measured solid volume/extents, not exact thin-walled cross-section integration; local details, joints, contacts, panels, holes, and stress concentrations are not modelled.",
+      "Lumped masses use the pack's analytic component mass estimates multiplied by G0. Payload/cabin mass is already part of the pack total; no extra payload factor is added.",
+      "Connector beams are numerical links added to connect otherwise disjoint members; they carry load but are excluded from stress and buckling screening. The connector peak stress and strain-energy share are reported so connector-dominated results are visible.",
+      "Stress screening compares maximum combined axial+bending normal stress and torsional shear (von Mises) against nominal material yield with a coarse factor of 1.0; it ignores transverse shear, fatigue, and interactions. Euler buckling is screened separately with pinned-pinned length and minimum I; lateral-torsional, local and inelastic buckling are not checked. Cases with no compression pass with utilization 0 and a large finite sentinel SF.",
+      "Supports restrain rubber-tired wheel-node UX, UY, and RX; UZ is carried by per-node vertical springs derived from wheel/tire geometry and rubber material using a documented thin-ring screening factor. This is not a validated tire, suspension, or landing-gear model.",
+      "Road braking/cornering/towing cases apply body inertia plus axle pitch or left/right roll load transfer, or a drawbar point load at the rear-most structural node; they are static screening idealizations, not multibody dynamics or tire-contact models. Hard landing adds spin-up inertia and firmer gear springs but is not a drop or oleo-stroke simulation.",
+      "Airliner wing lift and gust cases are equivalent chord-weighted distributions with a 25%-chord torsional offset about the measured wing span axis; they are not aeroelastic loads or certified flight-envelope cases.",
+      "Thin body panels, secondary links, landing-gear struts, and parts inside the wheel attachment zone are treated as support compliance or lumped mass rather than primary beams. For the car class only, an equivalent closed-box body beam derived from the STEP extent is added and included in stress screening.",
+      "Modal results are undamped linear modes of the reduced frame with a lumped diagonal mass matrix and grounded support springs; no aerodynamics, damping, contact, or certification use."
+    ],
+    "mass_relative_error": 0.0,
+    "material_assumptions": "Nominal pack material E, G and yield from spec_contract.MATERIALS; no design allowables or factors beyond the documented screening factor.",
+    "method": "Reduced-order 3-D Euler-Bernoulli frame model built from geometry-derived beams and lumped component masses; dense direct static solve; Euler buckling and lumped-mass modal screening.",
+    "modal": {
+      "characteristic_length_m": 4.800000023667,
+      "frequencies_hz": [
+        0.381339667154,
+        0.79670378316,
+        2.769655306637,
+        4.314120870791,
+        4.379953811279,
+        6.694662358776
+      ],
+      "limits": "undamped linear modes of the reduced frame only; no aerodynamics, contact, damping, or certification use",
+      "mass_matrix": "diagonal: translational nodal mass plus rotary inertia m*L_char^2/12",
+      "method": "lumped diagonal mass matrix, grounded vertical support springs, Cholesky generalized eigen reduction",
+      "mode_count": 6
+    },
+    "node_count": 38,
+    "node_selection": {
+      "car_equivalent_body": "the car class adds a 4-segment equivalent closed-box body beam whose width/height come from the STEP extent (0.8*width x 0.3*height, 12 mm aluminum wall) and whose stations include measured axle positions; it carries no extra mass and is included in stress screening",
+      "family_filter": "thin secondary members are dropped when their area is below 25% (tube/rod) or 15% (box) of the largest area in the same geometry family; members inside the rubber-tired wheel attachment zone are treated as support compliance",
+      "geometry": "beam-like and shell-like solids are identified from STEP OBB extents/volume plus spec material/kind and envelope-relative length and cross-section thresholds; no component-id tokens or subsystem whitelists are used",
+      "load_path_filter": "moving joint subtrees and solid rods are excluded; tubes need aspect >= 5.5 and section fill >= 0.12; low-density composite boxes are excluded; remaining members must form a connected load-path group (endpoint-to-segment reach, 2D XY projection for horizontal pairs) with at least two members; lifting/shell surfaces define the frame when present",
+      "merge_tolerance_m": 0.05,
+      "node_cap": 200,
+      "segmenting": "wing solids split into 4 segments, fuselage into 2, nacelle into 1; measured solid volume gives section area; OBB extents projected on solver local axes give cross-section dimensions",
+      "wheel_and_mass_routing": "wheel supports and unbounded component masses attach to strong nearby nodes by distance / (length*sqrt(area)); selected member mass is split over its beam nodes"
+    },
+    "selected_component_count": 8,
+    "selected_counts": {
+      "box_members": 0,
+      "connector_links": 13,
+      "equivalent_body_members": 0,
+      "line_members": 0,
+      "wing_fuselage_nacelle_members": 24
+    },
+    "selection": {
+      "composite_panel_removed": 0,
+      "family_area_removed": 0,
+      "isolated_member_removed": 0,
+      "kept": 8,
+      "load_path_groups": 0,
+      "load_path_tolerance_m": 0.0,
+      "moving_mechanism_removed": 0,
+      "rod_removed": 0,
+      "shell_dominant": true,
+      "thin_can_removed": 0
+    },
+    "stress_metric": "maximum combined axial + biaxial bending normal stress and torsional shear, compared as von Mises; transverse shear ignored",
+    "stress_screen_factor": 1.0,
+    "support_node_count": 6,
+    "support_nodes": [
+      0,
+      1,
+      11,
+      12,
+      15,
+      16
+    ],
+    "support_springs_n_per_m": {
+      "0": 247737.0206830808,
+      "1": 247737.0206830808,
+      "11": 311017.6727053895,
+      "12": 311017.6727053895,
+      "15": 311017.6727053895,
+      "16": 311017.6727053895
+    },
+    "total_mass_kg": 89852.33610087779,
+    "vehicle_class": "airliner"
+  }
+}

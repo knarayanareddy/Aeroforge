@@ -1,0 +1,528 @@
+{
+  "checks": {
+    "acyclic": true,
+    "connected": true,
+    "joints_mapped": true,
+    "mobility_nonnegative": true,
+    "motion_collision_free": true,
+    "motion_geometry_checked": true,
+    "rom_finite": true,
+    "spec_valid": true
+  },
+  "errors": [],
+  "expected": {
+    "explicit_joints": 17,
+    "instance_count": 361,
+    "joint_links": 361,
+    "max_depth": 6,
+    "mobility": 17,
+    "moving_joints": 17
+  },
+  "joints": [
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "powertrain.differential",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "differential_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "powertrain.differential_mount",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.door_hinge_front_upper_left",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "door_hinge_front_left",
+      "limits": [
+        -1.15,
+        0.0
+      ],
+      "max_displacement_m": 0.849073812225,
+      "parent_id": "body.a_pillar_left",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -1.15,
+        -0.8625,
+        -0.575,
+        -0.2875,
+        0.0
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.door_hinge_front_upper_right",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "door_hinge_front_right",
+      "limits": [
+        0.0,
+        1.15
+      ],
+      "max_displacement_m": 0.849073812225,
+      "parent_id": "body.a_pillar_right",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        0.0,
+        0.2875,
+        0.575,
+        0.8625,
+        1.15
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.door_hinge_rear_upper_left",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "door_hinge_rear_left",
+      "limits": [
+        -1.15,
+        0.0
+      ],
+      "max_displacement_m": 0.816471362436,
+      "parent_id": "body.b_pillar_left",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -1.15,
+        -0.8625,
+        -0.575,
+        -0.2875,
+        0.0
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "body.door_hinge_rear_upper_right",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "door_hinge_rear_right",
+      "limits": [
+        0.0,
+        1.15
+      ],
+      "max_displacement_m": 0.816471362436,
+      "parent_id": "body.b_pillar_right",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        0.0,
+        0.2875,
+        0.575,
+        0.8625,
+        1.15
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.driveshaft",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "driveshaft_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "powertrain.transmission",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "thermal.fan_motor",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "fan_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.332999894416,
+      "parent_id": "thermal.fan_shroud",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "powertrain.input_shaft",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "input_shaft_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "powertrain.transmission",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "steering.wheel_ring",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "steering_wheel_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.149499952598,
+      "parent_id": "steering.column",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_left_shock",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "suspension_travel_front_left",
+      "limits": [
+        -0.02,
+        0.02
+      ],
+      "max_displacement_m": 0.02,
+      "parent_id": "suspension.front_left_lower_arm",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.02,
+        -0.01,
+        0.0,
+        0.01,
+        0.02
+      ],
+      "type": "prismatic"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.front_right_shock",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "suspension_travel_front_right",
+      "limits": [
+        -0.02,
+        0.02
+      ],
+      "max_displacement_m": 0.02,
+      "parent_id": "suspension.front_right_lower_arm",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.02,
+        -0.01,
+        0.0,
+        0.01,
+        0.02
+      ],
+      "type": "prismatic"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_left_shock",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "suspension_travel_rear_left",
+      "limits": [
+        -0.02,
+        0.02
+      ],
+      "max_displacement_m": 0.02,
+      "parent_id": "suspension.rear_left_lower_arm",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.02,
+        -0.01,
+        0.0,
+        0.01,
+        0.02
+      ],
+      "type": "prismatic"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "suspension.rear_right_shock",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "suspension_travel_rear_right",
+      "limits": [
+        -0.02,
+        0.02
+      ],
+      "max_displacement_m": 0.02,
+      "parent_id": "suspension.rear_right_lower_arm",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.02,
+        -0.01,
+        0.0,
+        0.01,
+        0.02
+      ],
+      "type": "prismatic"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_left_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_spin_front_left",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.13999995561,
+      "parent_id": "wheels.front_axle",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_right_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_spin_front_right",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.13999995561,
+      "parent_id": "wheels.front_axle",
+      "parent_index": 1,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_left_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_spin_rear_left",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.13999995561,
+      "parent_id": "wheels.rear_axle",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_right_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_spin_rear_right",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.13999995561,
+      "parent_id": "wheels.rear_axle",
+      "parent_index": 1,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    }
+  ],
+  "motion": {
+    "angular_tolerance_rad": 0.3,
+    "clearance_is_exact_within_horizon": false,
+    "clearance_method": "Deterministic estimate: full-mesh tessellated vertex-distance ranking, then exact OCC minimum distance on the 8 candidate pairs with the smallest vertex distance inside the 0.02 m AABB-gap horizon. Closest means vertex distance, not true surface distance, so a small solid near the middle of a sparse face can be missed. Not a global-minimum proof. min_clearance_m is null when no pair is within the horizon; min_clearance_at_least_m is then 0.02 m.",
+    "clearance_search_m": 0.02,
+    "collision_method": "AABB sweep-and-prune, OBB prefilter, then VTK triangle-contact or explicit nested-AABB containment prefilter, then exact OCC boolean common volume for prefilter-flagged candidates (catches partial overlap and full containment); prefilter_reason is recorded per pair",
+    "collision_pairs": 0,
+    "collision_pairs_listed": 0,
+    "collisions": [],
+    "collisions_truncated": false,
+    "geometry_checked": true,
+    "joints_checked": 17,
+    "min_clearance_at_least_m": null,
+    "min_clearance_m": 0.0,
+    "min_clearance_pair": {
+      "clearance_m": 0.0,
+      "joint_id": "door_hinge_front_left",
+      "moved_instance": "body.front_door_left",
+      "other_instance": "body.sill_left",
+      "sample_value": 0.0
+    },
+    "note": null,
+    "overlap_volume_tolerance_m3": 1e-09,
+    "sample_count_per_joint": 5,
+    "samples_checked": 85,
+    "tessellation_tolerance_mm": 0.5
+  },
+  "passed": true,
+  "schema": "loop.assembly-kinematics.v1"
+}

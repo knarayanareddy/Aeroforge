@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-12-30T20:25:18Z",
+  "generated_at": "2026-12-31T14:29:24Z",
   "limits": [
     "Strict mode runs exact OCC minimum distance on every unflagged OBB candidate; summary.full_exact_scan must be true.",
     "Touching contacts are reported separately and do not fail the check.",
     "This is a concept-pack interference check, not a full pairwise clearance, contact-stress, certification, airworthiness, or road-legality sign-off."
   ],
   "mode": "strict",
+  "note": "The bicycle, car, and truck records are from the 2026-12-30T20:25:18Z full run (their specs did not change). The airbus_a380_800 record is from the strict run at 2026-12-31T14:20Z against the final geometry. The boeing_757_200 record is from the strict rerun at 2026-12-31T14:29Z after the wing-tip/winglet clearance fix.",
   "overall": {
     "packs_passed": 5,
     "packs_total": 5,
@@ -95,7 +96,7 @@
       "touching_list_count": 22
     },
     {
-      "elapsed_s": 675.72,
+      "elapsed_s": 379.075,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -103,24 +104,24 @@
       "pack": "boeing_757_200",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 2188,
-        "clearance_checked_pairs": 1265,
-        "distance_checked_pairs": 1405,
-        "exact_boolean_pairs": 140,
+        "aabb_candidate_pairs": 2132,
+        "clearance_checked_pairs": 1270,
+        "distance_checked_pairs": 1426,
+        "exact_boolean_pairs": 156,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
-        "mesh_flagged_pairs": 140,
-        "minimum_clearance_m": 0.003615295366,
-        "obb_candidate_pairs": 1405,
-        "solid_count": 1360,
+        "mesh_flagged_pairs": 156,
+        "minimum_clearance_m": 0.003870749801,
+        "obb_candidate_pairs": 1426,
+        "solid_count": 1376,
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 140
+        "touching_pairs": 156
       },
-      "touching_list_count": 140
+      "touching_list_count": 156
     },
     {
-      "elapsed_s": 1124.596,
+      "elapsed_s": 1120.459,
       "errors": [],
       "ok": true,
       "overlap_pairs": [],
@@ -128,21 +129,21 @@
       "pack": "airbus_a380_800",
       "pairs_list_count": 0,
       "summary": {
-        "aabb_candidate_pairs": 4861,
-        "clearance_checked_pairs": 2857,
-        "distance_checked_pairs": 3167,
-        "exact_boolean_pairs": 311,
+        "aabb_candidate_pairs": 4762,
+        "clearance_checked_pairs": 2897,
+        "distance_checked_pairs": 3226,
+        "exact_boolean_pairs": 330,
         "full_exact_scan": true,
         "interference_pairs": 0,
         "max_overlap_fraction": 0.0,
-        "mesh_flagged_pairs": 309,
+        "mesh_flagged_pairs": 329,
         "minimum_clearance_m": 0.000750076699,
-        "obb_candidate_pairs": 3167,
-        "solid_count": 2983,
+        "obb_candidate_pairs": 3226,
+        "solid_count": 3001,
         "total_overlap_volume_m3": 0.0,
-        "touching_pairs": 310
+        "touching_pairs": 329
       },
-      "touching_list_count": 310
+      "touching_list_count": 329
     }
   ],
   "packs_requested": [

@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "bounds_within_envelope": true,
+    "instance_budget": true,
+    "mass_budget": true,
+    "materials_resolved": true,
+    "scale_match": true,
+    "solid_count_match": true,
+    "subsystems_present": true,
+    "valid_solids": true,
+    "volume_match": true
+  },
+  "errors": [],
+  "expected": {
+    "component_types": 97,
+    "envelope_m": {
+      "height": 1.1,
+      "length": 1.8,
+      "width": 0.62
+    },
+    "instance_count": 115,
+    "mass_budget_kg": 20.0,
+    "mass_kg": 14.525109279751,
+    "subsystems": [
+      "brakes",
+      "cockpit",
+      "drivetrain",
+      "electrical",
+      "frame",
+      "wheels"
+    ],
+    "volume_m3": 0.00680962883119
+  },
+  "measured": {
+    "bounds_m": {
+      "x": [
+        -1e-10,
+        1.8000000001
+      ],
+      "y": [
+        -0.31,
+        0.31
+      ],
+      "z": [
+        -1e-10,
+        1.1
+      ]
+    },
+    "extents_m": {
+      "height": 1.1000000001,
+      "length": 1.8000000002,
+      "width": 0.62
+    },
+    "scale_ratio": {
+      "height": 1.0,
+      "length": 1.0,
+      "width": 1.0
+    },
+    "solid_count": 115,
+    "surface_area_m2": 3.003646567075,
+    "valid_solids": 115,
+    "volume_m3": 0.00681045902992
+  },
+  "passed": true,
+  "schema": "loop.assembly-qa.v1"
+}

@@ -158,7 +158,7 @@
     },
     "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
     "schema": "loop.fastener-schedule.v1",
-    "total_component_instances": 2983,
+    "total_component_instances": 3001,
     "total_scheduled_instances": 234,
     "vehicle_class": "airliner"
   },
@@ -289,7 +289,7 @@
     },
     "note": "Representative concept fastener counts derived from component pattern counts. Not a complete OEM fastener schedule, preload, or thread-engagement model.",
     "schema": "loop.fastener-schedule.v1",
-    "total_component_instances": 1360,
+    "total_component_instances": 1376,
     "total_scheduled_instances": 190,
     "vehicle_class": "airliner"
   }

@@ -1,0 +1,54 @@
+{
+  "assembly_id": "boeing-757-200-concept",
+  "bounds_m": {
+    "x": [
+      -1e-10,
+      47.3200000001
+    ],
+    "y": [
+      -19.025,
+      19.025
+    ],
+    "z": [
+      -1e-10,
+      13.56
+    ]
+  },
+  "bounds_mm": {
+    "x": [
+      -1e-07,
+      47320.0000001
+    ],
+    "y": [
+      -19025.0,
+      19025.0
+    ],
+    "z": [
+      -1e-07,
+      13560.0
+    ]
+  },
+  "component_types": 306,
+  "engine": {
+    "name": "cadquery",
+    "version": "2.8.0"
+  },
+  "envelope_m": {
+    "height": 13.56,
+    "length": 47.32,
+    "width": 38.05
+  },
+  "extents_m": {
+    "x": 47.3200000002,
+    "y": 38.05,
+    "z": 13.5600000001
+  },
+  "instance_count": 1376,
+  "mass_kg": 89852.33610087787,
+  "max_depth": 8,
+  "parent_links": 298,
+  "roots": 8,
+  "schema": "loop.assembly-build-meta.v1",
+  "vehicle_class": "airliner",
+  "volume_m3": 57.05285995368364
+}

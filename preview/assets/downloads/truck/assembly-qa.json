@@ -1,0 +1,74 @@
+{
+  "checks": {
+    "bounds_within_envelope": true,
+    "instance_budget": true,
+    "mass_budget": true,
+    "materials_resolved": true,
+    "scale_match": true,
+    "solid_count_match": true,
+    "subsystems_present": true,
+    "valid_solids": true,
+    "volume_match": true
+  },
+  "errors": [],
+  "expected": {
+    "component_types": 377,
+    "envelope_m": {
+      "height": 3.4,
+      "length": 8.5,
+      "width": 2.5
+    },
+    "instance_count": 553,
+    "mass_budget_kg": 12000.0,
+    "mass_kg": 10422.512863503276,
+    "subsystems": [
+      "brakes",
+      "cab",
+      "cabin",
+      "cargo",
+      "chassis",
+      "electrical",
+      "exhaust",
+      "fuel",
+      "lighting",
+      "powertrain",
+      "steering",
+      "suspension",
+      "thermal",
+      "wheels"
+    ],
+    "volume_m3": 3.683365156075942
+  },
+  "measured": {
+    "bounds_m": {
+      "x": [
+        0.0,
+        8.5
+      ],
+      "y": [
+        -1.2500000001,
+        1.2500000001
+      ],
+      "z": [
+        -1e-10,
+        3.4
+      ]
+    },
+    "extents_m": {
+      "height": 3.4000000001,
+      "length": 8.5,
+      "width": 2.5000000002
+    },
+    "scale_ratio": {
+      "height": 1.0,
+      "length": 1.0,
+      "width": 1.0
+    },
+    "solid_count": 553,
+    "surface_area_m2": 297.809627217643,
+    "valid_solids": 553,
+    "volume_m3": 3.683380065806395
+  },
+  "passed": true,
+  "schema": "loop.assembly-qa.v1"
+}

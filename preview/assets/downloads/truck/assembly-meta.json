@@ -1,0 +1,54 @@
+{
+  "assembly_id": "truck-box-01",
+  "bounds_m": {
+    "x": [
+      0.0,
+      8.5
+    ],
+    "y": [
+      -1.2500000001,
+      1.2500000001
+    ],
+    "z": [
+      -1e-10,
+      3.4
+    ]
+  },
+  "bounds_mm": {
+    "x": [
+      0.0,
+      8500.0
+    ],
+    "y": [
+      -1250.0000001,
+      1250.0000001
+    ],
+    "z": [
+      -1e-07,
+      3400.0
+    ]
+  },
+  "component_types": 377,
+  "engine": {
+    "name": "cadquery",
+    "version": "2.8.0"
+  },
+  "envelope_m": {
+    "height": 3.4,
+    "length": 8.5,
+    "width": 2.5
+  },
+  "extents_m": {
+    "x": 8.5,
+    "y": 2.5000000002,
+    "z": 3.4000000001
+  },
+  "instance_count": 553,
+  "mass_kg": 10422.512863503276,
+  "max_depth": 7,
+  "parent_links": 363,
+  "roots": 14,
+  "schema": "loop.assembly-build-meta.v1",
+  "vehicle_class": "truck",
+  "volume_m3": 3.683380065806487
+}

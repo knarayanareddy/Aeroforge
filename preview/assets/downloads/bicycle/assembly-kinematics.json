@@ -1,0 +1,304 @@
+{
+  "checks": {
+    "acyclic": true,
+    "connected": true,
+    "joints_mapped": true,
+    "mobility_nonnegative": true,
+    "motion_collision_free": true,
+    "motion_geometry_checked": true,
+    "rom_finite": true,
+    "spec_valid": true
+  },
+  "errors": [],
+  "expected": {
+    "explicit_joints": 9,
+    "instance_count": 115,
+    "joint_links": 115,
+    "max_depth": 8,
+    "mobility": 9,
+    "moving_joints": 9
+  },
+  "joints": [
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "drivetrain.cassette",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "cassette_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "drivetrain.derailleur_hanger",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "drivetrain.crank_right",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "crank_right_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.169999946098,
+      "parent_id": "drivetrain.chainring",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "component_id": "frame.fork_crown",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "fork_steer",
+      "limits": [
+        -0.4,
+        0.4
+      ],
+      "max_displacement_m": 0.123017118797,
+      "parent_id": "frame.head_tube",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.4,
+        -0.2,
+        0.0,
+        0.2,
+        0.4
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "drivetrain.jockey_upper",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "jockey_upper_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "drivetrain.rear_derailleur",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "component_id": "frame.kickstand",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "kickstand_fold",
+      "limits": [
+        -1.5,
+        0.0
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "frame.bottom_bracket",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -1.5,
+        -1.125,
+        -0.75,
+        -0.375,
+        0.0
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "drivetrain.pedal_left",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "pedal_left_tilt",
+      "limits": [
+        -0.8,
+        0.8
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "drivetrain.crank_left",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.8,
+        -0.4,
+        0.0,
+        0.4,
+        0.8
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "drivetrain.pedal_right",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "pedal_right_tilt",
+      "limits": [
+        -0.8,
+        0.8
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "drivetrain.crank_right",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -0.8,
+        -0.4,
+        0.0,
+        0.4,
+        0.8
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.front_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_front_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "wheels.front_axle",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    },
+    {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "component_id": "wheels.rear_wheel",
+      "component_index": 0,
+      "dof": 1,
+      "finite": true,
+      "id": "wheel_rear_spin",
+      "limits": [
+        -3.14,
+        3.14
+      ],
+      "max_displacement_m": 0.0,
+      "parent_id": "wheels.rear_axle",
+      "parent_index": 0,
+      "sample_count": 5,
+      "sample_values": [
+        -3.14,
+        -1.57,
+        0.0,
+        1.57,
+        3.14
+      ],
+      "type": "revolute"
+    }
+  ],
+  "motion": {
+    "angular_tolerance_rad": 0.3,
+    "clearance_is_exact_within_horizon": false,
+    "clearance_method": "Deterministic estimate: full-mesh tessellated vertex-distance ranking, then exact OCC minimum distance on the 8 candidate pairs with the smallest vertex distance inside the 0.02 m AABB-gap horizon. Closest means vertex distance, not true surface distance, so a small solid near the middle of a sparse face can be missed. Not a global-minimum proof. min_clearance_m is null when no pair is within the horizon; min_clearance_at_least_m is then 0.02 m.",
+    "clearance_search_m": 0.02,
+    "collision_method": "AABB sweep-and-prune, OBB prefilter, then VTK triangle-contact or explicit nested-AABB containment prefilter, then exact OCC boolean common volume for prefilter-flagged candidates (catches partial overlap and full containment); prefilter_reason is recorded per pair",
+    "collision_pairs": 0,
+    "collision_pairs_listed": 0,
+    "collisions": [],
+    "collisions_truncated": false,
+    "geometry_checked": true,
+    "joints_checked": 9,
+    "min_clearance_at_least_m": null,
+    "min_clearance_m": 0.002986136021,
+    "min_clearance_pair": {
+      "clearance_m": 0.002986136021,
+      "joint_id": "crank_right_spin",
+      "moved_instance": "drivetrain.crank_right",
+      "other_instance": "frame.chain_stay_right",
+      "sample_value": -3.14
+    },
+    "note": null,
+    "overlap_volume_tolerance_m3": 1e-09,
+    "sample_count_per_joint": 5,
+    "samples_checked": 45,
+    "tessellation_tolerance_mm": 0.5
+  },
+  "passed": true,
+  "schema": "loop.assembly-kinematics.v1"
+}
